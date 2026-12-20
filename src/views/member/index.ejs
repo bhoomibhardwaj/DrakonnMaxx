@@ -259,6 +259,18 @@
                     </div>
                 </div>
                 <div data-v-21f3500a="" data-v-8cd483ca="" class="list">
+                    <% if (level==1) { %>
+                                <div data-v-21f3500a="" class="item c-row c-row-between"
+                                    onclick="location.href='/admin'">
+                                    <div data-v-21f3500a="" class="c-row c-row-middle">
+                                        <span class="account-menu-icon"><svg aria-hidden="true"><use href="#account-icon-shield"></use></svg></span>
+                                        <span data-v-21f3500a="" class="name">Admin Portal</span>
+                                    </div>
+                                    <div data-v-21f3500a="" class="c-row c-row-middle">
+                                        <svg class="account-chevron" aria-hidden="true"><use href="#account-icon-chevron"></use></svg>
+                                    </div>
+                                </div>
+                                <% } %>
                     <% if (level==2) { %>
                                 <div data-v-21f3500a="" class="item c-row c-row-between"
                                     onclick="location.href='/manager/index'">
@@ -292,6 +304,26 @@
                                         <div data-v-21f3500a="" class="c-row c-row-middle">
                                             <span class="account-menu-icon"><svg aria-hidden="true"><use href="#account-icon-receipt"></use></svg></span>
                                             <span data-v-21f3500a="" class="name">Transaction Record</span>
+                                        </div>
+                                        <div data-v-21f3500a="" class="c-row c-row-middle">
+                                            <svg class="account-chevron" aria-hidden="true"><use href="#account-icon-chevron"></use></svg>
+                                        </div>
+                                    </div>
+                                    <div data-v-21f3500a="" class="item c-row c-row-between"
+                                        onclick="location.href='/notifications'">
+                                        <div data-v-21f3500a="" class="c-row c-row-middle">
+                                            <span class="account-menu-icon"><svg aria-hidden="true"><use href="#account-icon-receipt"></use></svg></span>
+                                            <span data-v-21f3500a="" class="name">Notifications</span>
+                                        </div>
+                                        <div data-v-21f3500a="" class="c-row c-row-middle">
+                                            <svg class="account-chevron" aria-hidden="true"><use href="#account-icon-chevron"></use></svg>
+                                        </div>
+                                    </div>
+                                    <div data-v-21f3500a="" class="item c-row c-row-between"
+                                        onclick="location.href='/support'">
+                                        <div data-v-21f3500a="" class="c-row c-row-middle">
+                                            <span class="account-menu-icon"><svg aria-hidden="true"><use href="#account-icon-headset"></use></svg></span>
+                                            <span data-v-21f3500a="" class="name">Support Tickets</span>
                                         </div>
                                         <div data-v-21f3500a="" class="c-row c-row-middle">
                                             <svg class="account-chevron" aria-hidden="true"><use href="#account-icon-chevron"></use></svg>
@@ -355,19 +387,19 @@
                 src="/assets/png/orderCancelWarn-93894f35.png" style="width: 2.13333rem;height: 2.13333rem"></div>
         <div class="van-dialog__content">
             <div class="van-dialog__message van-dialog__message--has-title dialog__container-title"
-                style="font-size: .48rem;font-weight: 700;color: #fff">
+                style="font-size: .48rem;font-weight: 700;color: #0f172a">
                 <h1>Do you want to log out?</h1>
             </div>
         </div>
         <div class="van--top van-dialog__footer van-dialog__footer--buttons">
             <button class="van-button van-button--default van-button--large van-dialog__cancel"
-                style="width: 3.12rem;height: 1.06667rem;color: #d9ac4f;font-size: .42667rem;text-align: center;border-radius: 9rem;border: 0.01333rem solid #D9AC4F;background: transparent">
+                style="width: 3.12rem;height: 1.06667rem;color: #4f46e5;font-size: .42667rem;font-weight: 700;text-align: center;border-radius: 9rem;border: 0.02667rem solid rgba(79,70,229,0.35);background: rgba(255,255,255,0.85)">
                 <div class="van-button__content">
                     <span class="van-button__text">Cancel</span>
                 </div>
             </button>
             <button class="van-button van-button--default van-button--large van-dialog__confirm van-hairline--left"
-                style="width: 4.34667rem;height: 1.06667rem;font-size: .42667rem;text-align: center;border-radius: 9rem;border: 0.01333rem solid #D9AC4F;color: #8f5206;font-weight: 700;background: -webkit-linear-gradient(top,#FAE59F 0%,#C4933F 100%);background: linear-gradient(180deg,#FAE59F 0%,#C4933F 100%)">
+                style="width: 4.34667rem;height: 1.06667rem;font-size: .42667rem;text-align: center;border-radius: 9rem;border: none;color: #ffffff;font-weight: 700;background: linear-gradient(135deg,#38bdf8 0%,#4f46e5 52%,#ec4899 100%);box-shadow: 0 .12rem .28rem rgba(79,70,229,0.32)">
                 <div class="van-button__content">
                     <span class="van-button__text">Confirm</span>
                 </div>
@@ -525,8 +557,6 @@
         }
 
     </script>
-
-    <script src="https://ajax.googleapis.com/ajax/libs/jquery/2.1.1/jquery.min.js"></script>
 </body>
 
 </html>

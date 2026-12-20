@@ -1,13 +1,23 @@
-//const mysql = require('mysql2/promise');
+import "dotenv/config";
 import mysql from "mysql2/promise";
 import md5 from "md5";
 
-// const connection = mysql.createPool({
-//     host: 'localhost',
-//     user: 'root',
-//     password: '',
-//     database: 'lawra',
-// });
+const hasMySqlConfig = Boolean(
+  (process.env.MYSQLHOST || "").trim() ||
+    (process.env.DB_HOST || "").trim() ||
+    (process.env.DATABASE_HOST || "").trim(),
+);
+const explicitSkipDb = (process.env.SKIP_DB || "").toString().trim().toLowerCase();
+const _SKIP_DB =
+  explicitSkipDb === "true" || explicitSkipDb === "false"
+    ? explicitSkipDb
+    : hasMySqlConfig
+      ? "false"
+      : "true";
+if (!process.env.SKIP_DB && _SKIP_DB === "true") {
+  process.env.SKIP_DB = "true";
+}
+
 const dbConfig = {
   host:
     process.env.MYSQLHOST ||
@@ -39,8 +49,6 @@ const dbConfig = {
   connectionLimit: Number(process.env.DB_CONNECTION_LIMIT || 10),
   queueLimit: 0,
 };
-
-const _SKIP_DB = (process.env.SKIP_DB || "").toString().trim().toLowerCase();
 
 const clone = (value) => JSON.parse(JSON.stringify(value));
 const normalizePhone = (value) => String(value || "").replace(/\D/g, "");
@@ -91,7 +99,7 @@ const createMockConnection = () => {
       status: 1,
       time: Date.now(),
       token: "",
-      level: 0,
+      level: 1,
       user_level: 0,
       free_bonus: 0,
       first_deposit: 0,
@@ -149,6 +157,19 @@ const createMockConnection = () => {
       app: "Drakon",
       telegram: "",
       cskh: "",
+      wingo1: "-1",
+      wingo3: "-1",
+      wingo5: "-1",
+      wingo10: "-1",
+      k5d: "-1",
+      k5d3: "-1",
+      k5d5: "-1",
+      k5d10: "-1",
+      k3d: "-1",
+      k3d3: "-1",
+      k3d5: "-1",
+      k3d10: "-1",
+      win_rate: 80,
     },
   ];
   const recharges = [];
@@ -158,6 +179,49 @@ const createMockConnection = () => {
 
   const selectUsers = (sql, params = []) => {
     let rows = users;
+    if (/count\(\s*(?:\*|id)\s*\)\s+as\s+total/i.test(sql)) {
+      if (/where\s+status\s*=\s*0/i.test(sql)) {
+        return [{ total: users.filter((user) => Number(user.status) === 0).length }];
+      }
+      if (/where\s+status\s*=\s*1/i.test(sql)) {
+        return [{ total: users.filter((user) => Number(user.status) === 1).length }];
+      }
+      if (/where\s+veri\s*=\s*1/i.test(sql)) {
+        return [{ total: users.filter((user) => Number(user.veri) === 1).length }];
+      }
+      return [{ total: users.length }];
+    }
+    if (/left\s+join\s+users\s+inviter/i.test(sql)) {
+      const offset = Number(params[0] || 0);
+      const limit = Number(params[1] || 30);
+      const inviteCounts = new Map();
+      users.forEach((user) => {
+        if (Number(user.veri) === 1 && user.invite) {
+          inviteCounts.set(user.invite, (inviteCounts.get(user.invite) || 0) + 1);
+        }
+      });
+      return users
+        .filter((user) => Number(user.veri) === 1)
+        .sort((a, b) => Number(b.id) - Number(a.id))
+        .slice(offset, offset + limit)
+        .map((user) => {
+          const inviter = users.find((entry) => entry.code && entry.code === user.invite);
+          return {
+            ...clone(user),
+            referral_phone: inviter?.phone || null,
+            direct_count: inviteCounts.get(user.code) || 0,
+          };
+        });
+    }
+    if (/where\s+veri\s*=\s*1\s+and\s+level\s*=\s*2/i.test(sql)) {
+      const offset = Number(params[0] || 0);
+      const limit = Number(params[1] || 30);
+      return users
+        .filter((user) => Number(user.veri) === 1 && Number(user.level) === 2)
+        .sort((a, b) => Number(b.id) - Number(a.id))
+        .slice(offset, offset + limit)
+        .map((row) => clone(row));
+    }
     if (/where\s+phone\s*=\s*\?\s+and\s+password\s*=\s*\?/i.test(sql)) {
       const [phone, password] = params;
       rows = users.filter(
@@ -646,10 +710,19 @@ const createMockConnection = () => {
       return [selectPointList(sql, params), []];
     }
     if (/^\s*select/i.test(sql) && /from\s+recharge/i.test(sql)) {
+      if (/sum\(\s*money\s*\)\s+as\s+total/i.test(sql)) {
+        return [[{ total: recharges.reduce((sum, row) => sum + Number(row.money || 0), 0) }], []];
+      }
       return [selectRowsByPhone(recharges, sql, params), []];
     }
     if (/^\s*select/i.test(sql) && /from\s+withdraw/i.test(sql)) {
+      if (/sum\(\s*money\s*\)\s+as\s+total/i.test(sql)) {
+        return [[{ total: withdraws.reduce((sum, row) => sum + Number(row.money || 0), 0) }], []];
+      }
       return [selectRowsByPhone(withdraws, sql, params), []];
+    }
+    if (/^\s*select/i.test(sql) && /from\s+minutes_1/i.test(sql) && /sum\(\s*money\s*\)\s+as\s+total/i.test(sql)) {
+      return [[{ total: 0 }], []];
     }
     if (/^\s*select/i.test(sql) && /from\s+fixed_deposits/i.test(sql)) {
       return [selectFixedDeposits(sql, params), []];
@@ -705,55 +778,12 @@ if (_SKIP_DB === "true") {
 
 async function testConnection() {
   try {
-    fetch("http://127.0.0.1:7649/ingest/72535e89-2a7a-4c39-982e-04a2064b08bf", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "X-Debug-Session-Id": "109959",
-      },
-      body: JSON.stringify({
-        sessionId: "109959",
-        runId: process.env.VERCEL ? "vercel-runtime" : "local-runtime",
-        hypothesisId: "H5",
-        location: "src/config/connectDB.js:30",
-        message: "Testing database connectivity",
-        data: {
-          isVercel: !!process.env.VERCEL,
-          hasHost: !!dbConfig.host,
-          hasUser: !!dbConfig.user,
-          hasDatabase: !!dbConfig.database,
-          port: dbConfig.port,
-        },
-        timestamp: Date.now(),
-      }),
-    }).catch(() => {});
-
     const [rows] = await connection.query("SELECT 1 + 1 AS solution");
     console.log(
       "Database connection successful. Test query result:",
       rows[0].solution,
     );
   } catch (error) {
-    fetch("http://127.0.0.1:7649/ingest/72535e89-2a7a-4c39-982e-04a2064b08bf", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "X-Debug-Session-Id": "109959",
-      },
-      body: JSON.stringify({
-        sessionId: "109959",
-        runId: process.env.VERCEL ? "vercel-runtime" : "local-runtime",
-        hypothesisId: "H5",
-        location: "src/config/connectDB.js:36",
-        message: "Database connection failed",
-        data: {
-          isVercel: !!process.env.VERCEL,
-          errorCode: error?.code || null,
-          errorMessage: error?.message || null,
-        },
-        timestamp: Date.now(),
-      }),
-    }).catch(() => {});
     console.error("Error connecting to the database:", error);
   }
 }
@@ -762,4 +792,5 @@ if (!process.env.VERCEL && _SKIP_DB !== "true") {
   testConnection();
 }
 
+export const isMockDatabase = _SKIP_DB === "true";
 export default connection;

@@ -19,102 +19,156 @@
         crossorigin="anonymous" referrerpolicy="no-referrer">
         </script>
     <style>
-        .form-group {
-            margin-top: 20px;
-            padding: 20px;
-            border-radius: 5px;
-            box-shadow: 0 0 5px #2ecc71;
+        .adm-settings-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 20px;
+            padding-bottom: 48px;
         }
-
-        .form-group button {
-            margin-top: 30px;
+        @media (max-width: 991.98px) {
+            .adm-settings-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        .adm-settings-grid .form-group {
+            margin: 0;
+            padding: 22px;
+            background: var(--adm-surface);
+            border: 1px solid var(--adm-border);
+            border-radius: 14px;
+            box-shadow: var(--adm-shadow);
+        }
+        .adm-settings-grid .form-group .section-heading {
+            font-family: "Plus Jakarta Sans", sans-serif;
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--adm-text);
+            margin: 0 0 4px;
+        }
+        .adm-settings-grid .form-group .section-sub {
+            font-size: 12.5px;
+            color: var(--adm-text-muted);
+            margin: 0 0 18px;
+        }
+        .adm-settings-grid .form-group button {
+            margin-top: 16px;
+        }
+        .adm-settings-divider {
+            height: 1px;
+            background: var(--adm-border-subtle);
+            margin: 22px 0;
         }
     </style>
+    <link rel="stylesheet" href="/css/admin-modern.css">
 </head>
 
-<body class="hold-transition sidebar-mini">
+<body class="hold-transition sidebar-mini layout-fixed layout-navbar-fixed">
     <div class="wrapper">
         <%- include('nav') %>
             <div class="content-wrapper">
-                <section class="content-header">
-                    <div class="container-fluid">
-                        <div class="row mb-2">
-                            <div class="col-sm-6">
-                                <h1>Settings</h1>
-                            </div>
+                <div class="adm-page-header">
+                    <div>
+                        <h1 class="adm-page-title">Platform settings</h1>
+                        <p class="adm-page-subtitle">Manage balance adjustments, payment accounts, and support links</p>
+                    </div>
+                </div>
+
+                <div class="adm-settings-grid">
+                    <div class="form-group">
+                        <p class="section-heading">Balance adjustment</p>
+                        <p class="section-sub">Credit or debit a member wallet directly by account ID</p>
+                        <label for="buff-id">Account ID</label>
+                        <input type="text" class="form-control mb-3" oninput="value=value.replace(/\D/g,'')"
+                            id="buff-id" placeholder="Enter account ID">
+                        <label for="buff-acc">Operation</label>
+                        <select class="form-select form-control mb-3" id="buff-acc" aria-label="Select adjustment type">
+                            <option selected value="">Select operation</option>
+                            <option value="1">Increase balance (+)</option>
+                            <option value="2">Decrease balance (-)</option>
+                        </select>
+                        <label for="buff-money">Amount</label>
+                        <input type="text" class="form-control" oninput="value=value.replace(/\D/g,'')"
+                            id="buff-money" placeholder="Enter amount">
+                        <button type="submit" class="btn btn-primary" id="buff-username"
+                            style="width: 100%;">Apply adjustment</button>
+
+                        <div class="adm-settings-divider"></div>
+
+                        <p class="section-heading">Support & app links</p>
+                        <p class="section-sub">Configure links shown inside the member app</p>
+                        <label for="telegram">Telegram link</label>
+                        <input type="text" class="form-control mb-3" id="telegram"
+                            placeholder="https://t.me/..." value="">
+                        <label for="cskh">Customer support URL</label>
+                        <input type="text" class="form-control mb-3" id="cskh" placeholder="https://..."
+                            value="">
+                        <label for="myapp_web">App download link</label>
+                        <input type="text" class="form-control" id="myapp_web" placeholder="https://..."
+                            value="">
+                        <button type="submit" class="btn btn-primary telegram"
+                            style="width: 100%;">Save links</button>
+                    </div>
+
+                    <div class="form-group">
+                        <p class="section-heading">Bank deposit details</p>
+                        <p class="section-sub">Bank account shown to members during recharge</p>
+                        <label for="edit-banking-name_bank">Bank name</label>
+                        <input type="text" class="form-control mb-3" placeholder="Enter bank name"
+                            id="edit-banking-name_bank" value="">
+                        <label for="edit-banking-name">Account holder name</label>
+                        <input type="text" class="form-control mb-3" placeholder="Enter account name"
+                            id="edit-banking-name" value="">
+                        <label for="edit-banking-info">Account number</label>
+                        <input type="text" class="form-control" placeholder="Enter account number"
+                            id="edit-banking-info" value="">
+                        <button type="submit" class="btn btn-primary edit-banking"
+                            style="width: 100%;">Save bank details</button>
+
+                        <div class="adm-settings-divider"></div>
+
+                        <p class="section-heading">UPI & USDT details</p>
+                        <p class="section-sub">Digital payment destinations for manual deposits</p>
+                        <label for="edit-momo-name_bank">Provider / bank name</label>
+                        <input type="text" class="form-control mb-3" placeholder="Bank name"
+                            id="edit-momo-name_bank" value="">
+                        <label for="edit-momo-name">Wallet owner name</label>
+                        <input type="text" class="form-control mb-3" placeholder="Wallet owner name"
+                            id="edit-momo-name" value="">
+                        <label for="edit-momo-info">UPI ID</label>
+                        <input type="text" class="form-control mb-3" placeholder="name@bank" id="edit-momo-info"
+                            value="">
+                        <label for="edit-momo-qr">USDT wallet address</label>
+                        <input type="text" class="form-control" placeholder="Enter USDT TRC20 address"
+                            id="edit-momo-qr" value="">
+                        <button type="submit" class="btn btn-primary edit-momo"
+                            style="width: 100%;">Save UPI & USDT details</button>
+                    </div>
+                </div>
+
+                <div class="adm-card" style="max-width: 680px; margin-bottom: 48px;">
+                    <div class="adm-card-header">
+                        <div>
+                            <h2 class="adm-card-title">Admin Security & Profile Password</h2>
+                            <p class="adm-card-desc">Update your administrator display name or rotate your sign-in password</p>
                         </div>
                     </div>
-                    <!-- /.container-fluid -->
-                </section>
-
-                <div class="container-fluid">
-                    <div class="row">
-                        <div class="col-md-12">
-                            <div style="padding: 10px 20px;margin-bottom: 200px;">
-                                <div class="form-group">
-                                    <div class="text-center">
-                                        <label for="quantity">Increase | Drecrease For Members</label>
-                                    </div>
-                                    <input type="text" class="form-control" oninput="value=value.replace(/\D/g,'')"
-                                        id="buff-id" placeholder="Enter account ID"><br>
-                                    <select class="form-select mb-4" id="buff-acc" aria-label="Default select example">
-                                        <option selected value="">----------- Select Function ----------</option>
-                                        <option value="1">Increase (+)</option>
-                                        <option value="2">Drecrease (-)</option>
-                                    </select>
-
-                                    <input type="text" class="form-control" oninput="value=value.replace(/\D/g,'')"
-                                        id="buff-money" placeholder="Enter Amount">
-                                    <button type="submit" class="btn btn-primary" id="buff-username"
-                                        style="width: 100%;">Submit</button>
-                                </div>
-
-                                <div class="form-group">
-                                    <div class="text-center">
-                                        <label for="quantity">Change Deposit Information</label>
-                                    </div>
-                                    <label for="quantity" style="color: #3498db;">BANKING</label>
-                                    <input type="text" class="form-control" placeholder="Enter Bank Name"
-                                        id="edit-banking-name_bank" value=""><br>
-                                    <input type="text" class="form-control" placeholder="Enter Account Name"
-                                        id="edit-banking-name" value=""><br>
-                                    <input type="text" class="form-control" placeholder="Enter Account Number"
-                                        id="edit-banking-info" value=""><br>
-                                    <button type="submit" class="btn btn-primary edit-banking"
-                                        style="width: 100%;margin-bottom: 20px;">Submit</button>
-                                    <!---------------------------------------------------------------->
-                                    <label for="quantity" style="color: #a50064;">UPI</label>
-                                    <input type="text" class="form-control" placeholder="Bank Name"
-                                        id="edit-momo-name_bank" value=""><br>
-                                    <input type="text" class="form-control" placeholder="Wallet Owner Name"
-                                        id="edit-momo-name" value=""><br>
-                                    <input type="text" class="form-control" placeholder="UPI ID" id="edit-momo-info"
-                                        value=""><br>
-                                    <input type="text" class="form-control" placeholder="USDT Wallet Address"
-                                        id="edit-momo-qr" value=""><br>
-                                    <button type="submit" class="btn btn-primary edit-momo"
-                                        style="width: 100%;">Submit</button>
-                                </div>
-
-                                <div class="form-group">
-                                    <div class="text-center">
-                                        <label for="telegram">Telegram</label>
-                                    </div>
-                                    <label for="telegram" style="color: #3498db;">Telegram</label>
-                                    <input type="text" class="form-control" id="telegram"
-                                        placeholder="Enter Telegram Link" value=""><br>
-                                    <label for="cskh" style="color: #3498db;">Online Services</label>
-                                    <input type="text" class="form-control" id="cskh" placeholder="Online Services"
-                                        value=""><br>
-                                    <label for="myapp_web" style="color: #3498db;">App Download Link</label>
-                                    <input type="text" class="form-control" id="myapp_web" placeholder="Enter App Link"
-                                        value=""><br>
-                                    <button type="submit" class="btn btn-primary telegram"
-                                        style="width: 100%;">Submit</button>
-                                </div>
-
+                    <div class="adm-card-body">
+                        <div id="adminSecMsg" style="display:none;margin-bottom:14px;padding:10px 12px;border-radius:9px;font-size:13px;"></div>
+                        <form id="adminSecurityForm">
+                            <div class="adm-field">
+                                <label class="adm-label" for="secDisplayName">Display name (optional)</label>
+                                <input type="text" class="adm-input" id="secDisplayName" placeholder="Drakon Administrator">
                             </div>
-                        </div>
+                            <div class="adm-field">
+                                <label class="adm-label" for="secCurrentPassword">Current password</label>
+                                <input type="password" class="adm-input" id="secCurrentPassword" placeholder="Enter current password" autocomplete="current-password" required>
+                            </div>
+                            <div class="adm-field">
+                                <label class="adm-label" for="secNewPassword">New password (8+ characters)</label>
+                                <input type="password" class="adm-input" id="secNewPassword" placeholder="Choose a new strong password" minlength="8" autocomplete="new-password" required>
+                            </div>
+                            <button type="submit" class="adm-btn adm-btn-primary">Update Security Settings</button>
+                        </form>
                     </div>
                 </div>
             </div>
@@ -338,6 +392,40 @@
                     icon: 'error',
                     title: 'Please enter complete information',
                 })
+            }
+        });
+
+        $('#adminSecurityForm').on('submit', async function (e) {
+            e.preventDefault();
+            const msgEl = document.getElementById('adminSecMsg');
+            msgEl.style.display = 'none';
+            try {
+                const res = await fetch('/api/admin/profile/password', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        displayName: document.getElementById('secDisplayName').value.trim(),
+                        currentPassword: document.getElementById('secCurrentPassword').value,
+                        newPassword: document.getElementById('secNewPassword').value,
+                    }),
+                });
+                const data = await res.json();
+                msgEl.style.display = 'block';
+                const ok = res.ok && data.status === true;
+                msgEl.style.border = ok ? '1px solid rgba(5,150,105,0.35)' : '1px solid rgba(225,29,72,0.35)';
+                msgEl.style.background = ok ? '#ecfdf5' : '#fff1f2';
+                msgEl.style.color = ok ? '#047857' : '#be123c';
+                msgEl.textContent = data.message || (ok ? 'Security settings updated.' : 'Unable to update password.');
+                if (ok) {
+                    document.getElementById('secCurrentPassword').value = '';
+                    document.getElementById('secNewPassword').value = '';
+                }
+            } catch {
+                msgEl.style.display = 'block';
+                msgEl.style.border = '1px solid rgba(225,29,72,0.35)';
+                msgEl.style.background = '#fff1f2';
+                msgEl.style.color = '#be123c';
+                msgEl.textContent = 'Network error updating security settings.';
             }
         });
     </script>

@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Notifications | Drakon Maxx</title>
+  <link rel="stylesheet" href="/css/drakon-luxury.css">
+</head>
+
+<body>
+  <main class="dk-page-shell">
+    <div class="dk-page-topbar">
+      <a href="/mian" class="dk-back-link">&larr; Account</a>
+      <a href="/home" class="dk-back-link">Home</a>
+    </div>
+
+    <div style="display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:18px;">
+      <div>
+        <h1 class="dk-page-heading">Notifications</h1>
+        <p class="dk-page-sub" style="margin-bottom:0;">Deposits, withdrawals, promotions, support replies, and security alerts</p>
+      </div>
+      <button type="button" class="dk-btn dk-btn-gold" id="markAllBtn">Mark all read</button>
+    </div>
+
+    <div class="dk-glass-card">
+      <div class="dk-tabs" style="justify-content:space-between;">
+        <div style="display:flex;flex-wrap:wrap;gap:8px;">
+          <button type="button" class="dk-tab is-active" data-filter="all">All</button>
+          <button type="button" class="dk-tab" data-filter="unread">Unread</button>
+          <button type="button" class="dk-tab" data-filter="read">Read</button>
+        </div>
+        <select class="dk-select" id="catFilter" style="width:auto;min-width:150px;">
+          <option value="">All categories</option>
+          <option value="announcement">Announcements</option>
+          <option value="deposit">Deposits</option>
+          <option value="withdrawal">Withdrawals</option>
+          <option value="transaction">Transactions</option>
+          <option value="promotion">Promotions</option>
+          <option value="bonus">Bonuses</option>
+          <option value="referral">Referrals</option>
+          <option value="game">Games</option>
+          <option value="support">Support</option>
+          <option value="security">Security</option>
+        </select>
+      </div>
+
+      <div id="feedContainer">
+        <div class="dk-empty-box">Loading notifications…</div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      const esc = (v) => String(v ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+      let currentFilter = 'all';
+
+      function formatTime(val) {
+        if (!val) return '';
+        const d = new Date(val);
+        if (isNaN(d.getTime())) return String(val);
+        return d.toLocaleString();
+      }
+
+      async function load() {
+        const res = await fetch('/api/notifications?filter=' + encodeURIComponent(currentFilter), { credentials: 'same-origin', cache: 'no-store' });
+        const data = await res.json();
+        const cat = document.getElementById('catFilter').value;
+        let items = Array.isArray(data.items)
+          ? data.items
+          : Array.isArray(data.notifications)
+            ? data.notifications
+            : [];
+        if (cat) items = items.filter((i) => String(i.category).toLowerCase() === cat);
+
+        const el = document.getElementById('feedContainer');
+        if (!items.length) {
+          el.innerHTML = '<div class="dk-empty-box">No notifications in this view right now.</div>';
+          return;
+        }
+        el.innerHTML = items.map((n) => `
+          <div class="dk-notif-feed-row ${n.is_read ? '' : 'is-unread'}">
+            <div style="min-width:0;flex:1;">
+              <div style="display:flex;gap:10px;align-items:center;font-size:11.5px;color:var(--dk-ink-muted);margin-bottom:5px;">
+                <span style="color:var(--dk-gold-light);font-weight:600;text-transform:capitalize;">${esc(n.category)}</span>
+                <span class="dk-mono">${esc(formatTime(n.created_at))}</span>
+                ${n.is_read ? '' : '<span style="color:var(--dk-gold-light);font-weight:600;">Unread</span>'}
+              </div>
+              <div style="font-family:var(--dk-font-display);font-size:15px;font-weight:700;margin-bottom:4px;">${esc(n.title)}</div>
+              <div style="font-size:13.5px;color:var(--dk-ink-secondary);line-height:1.5;">${esc(n.message)}</div>
+            </div>
+            <div style="display:flex;gap:8px;flex-shrink:0;">
+              ${n.is_read ? '' : `<button type="button" class="dk-btn dk-btn-ghost" data-read="${esc(n.id)}" style="padding:6px 11px;font-size:12px;">Mark read</button>`}
+              <button type="button" class="dk-btn dk-btn-ghost" data-dismiss="${esc(n.id)}" style="padding:6px 11px;font-size:12px;">Dismiss</button>
+            </div>
+          </div>`).join('');
+
+        el.querySelectorAll('[data-read]').forEach((b) => {
+          b.addEventListener('click', async () => {
+            await fetch(`/api/notifications/${encodeURIComponent(b.getAttribute('data-read'))}/read`, { method: 'POST', credentials: 'same-origin' });
+            load();
+          });
+        });
+        el.querySelectorAll('[data-dismiss]').forEach((b) => {
+          b.addEventListener('click', async () => {
+            await fetch(`/api/notifications/${encodeURIComponent(b.getAttribute('data-dismiss'))}`, { method: 'DELETE', credentials: 'same-origin' });
+            load();
+          });
+        });
+      }
+
+      document.querySelectorAll('[data-filter]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          currentFilter = btn.getAttribute('data-filter');
+          document.querySelectorAll('[data-filter]').forEach((b) => b.classList.toggle('is-active', b === btn));
+          load();
+        });
+      });
+      document.getElementById('catFilter').addEventListener('change', load);
+      document.getElementById('markAllBtn').addEventListener('click', async () => {
+        await fetch('/api/notifications/read-all', { method: 'POST', credentials: 'same-origin' });
+        load();
+      });
+      window.addEventListener('drakon:notification', load);
+      load();
+    })();
+  </script>
+</body>
+
+</html>

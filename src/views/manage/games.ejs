@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Game Management | Drakon Maxx Admin</title>
+  <link rel="stylesheet" href="/plugins/fontawesome-free/css/all.min.css">
+  <link rel="stylesheet" href="/plugins/overlayScrollbars/css/OverlayScrollbars.min.css">
+  <link rel="stylesheet" href="/dist/css/adminlte.min.css">
+  <link rel="stylesheet" href="/css/admin.css">
+  <link rel="stylesheet" href="/css/admin-modern.css">
+</head>
+
+<body class="hold-transition sidebar-mini layout-fixed layout-navbar-fixed">
+  <div class="wrapper">
+    <%- include('nav') %>
+
+    <div class="content-wrapper">
+      <div class="adm-page-header">
+        <div>
+          <h1 class="adm-page-title">Game Management</h1>
+          <p class="adm-page-subtitle">Monitor WinGo, K3 Dice, 5D Lottery, and TRX WinGo activity and availability</p>
+        </div>
+        <div class="adm-header-actions">
+          <div class="adm-toggle-bar" id="gamesMasterBar">
+            <span class="adm-toggle-label">Platform games</span>
+            <span class="adm-toggle-state" id="gamesMasterState">Checking…</span>
+            <label class="adm-switch">
+              <input type="checkbox" id="gamesMasterToggle" disabled>
+              <span class="adm-switch-track"></span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <section class="adm-two-col" id="gamesGrid">
+        <div class="adm-card"><div class="adm-card-body"><div class="adm-skeleton" style="width:100%;height:110px;"></div></div></div>
+        <div class="adm-card"><div class="adm-card-body"><div class="adm-skeleton" style="width:100%;height:110px;"></div></div></div>
+      </section>
+    </div>
+  </div>
+
+  <script src="/plugins/jquery/jquery.min.js"></script>
+  <script src="/plugins/bootstrap/js/bootstrap.bundle.min.js"></script>
+  <script src="/dist/js/adminlte.js"></script>
+  <script>
+    (function () {
+      const esc = (v) => String(v ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+      const bar = document.getElementById('gamesMasterBar');
+      const stateEl = document.getElementById('gamesMasterState');
+      const toggle = document.getElementById('gamesMasterToggle');
+
+      function applyStatus(enabled) {
+        toggle.checked = Boolean(enabled);
+        stateEl.textContent = enabled ? 'Live' : 'Paused';
+        bar.classList.toggle('is-live', Boolean(enabled));
+      }
+
+      async function loadStatus() {
+        try {
+          const r = await fetch('/api/webapi/games/status', { cache: 'no-store' });
+          const d = await r.json();
+          if (d && d.status) {
+            applyStatus(d.enabled === true);
+            toggle.disabled = false;
+          }
+        } catch {
+          stateEl.textContent = 'Unavailable';
+        }
+      }
+
+      toggle.addEventListener('change', async () => {
+        const next = toggle.checked;
+        toggle.disabled = true;
+        try {
+          const r = await fetch('/api/webapi/admin/games/status', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ enabled: next }),
+          });
+          const d = await r.json();
+          applyStatus(d && d.enabled === true);
+        } catch {
+          applyStatus(!next);
+        } finally {
+          toggle.disabled = false;
+        }
+      });
+
+      async function loadGames() {
+        const r = await fetch('/api/admin/games/overview', { cache: 'no-store' });
+        const d = await r.json();
+        const games = Array.isArray(d.games) ? d.games : [];
+        document.getElementById('gamesGrid').innerHTML = games.map((g) => `
+          <div class="adm-card" style="margin-bottom:0;">
+            <div class="adm-card-header">
+              <div>
+                <h2 class="adm-card-title">${esc(g.name)}</h2>
+                <p class="adm-card-desc">${esc(g.modes)}</p>
+              </div>
+              <a href="${esc(g.consoleHref)}" class="adm-btn adm-btn-primary adm-btn-sm">Open Console</a>
+            </div>
+            <div class="adm-card-body">
+              <p class="adm-kpi-label" style="margin-bottom:4px;">Recorded rounds</p>
+              <p class="adm-kpi-value" style="margin-bottom:0;">${Number(g.rounds || 0).toLocaleString('en-IN')}</p>
+            </div>
+          </div>`).join('');
+      }
+
+      loadStatus();
+      loadGames();
+    })();
+  </script>
+</body>
+
+</html>

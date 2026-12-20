@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Referral Management | Drakon Maxx Admin</title>
+  <link rel="stylesheet" href="/plugins/fontawesome-free/css/all.min.css">
+  <link rel="stylesheet" href="/plugins/overlayScrollbars/css/OverlayScrollbars.min.css">
+  <link rel="stylesheet" href="/dist/css/adminlte.min.css">
+  <link rel="stylesheet" href="/css/admin.css">
+  <link rel="stylesheet" href="/css/admin-modern.css">
+</head>
+
+<body class="hold-transition sidebar-mini layout-fixed layout-navbar-fixed">
+  <div class="wrapper">
+    <%- include('nav') %>
+
+    <div class="content-wrapper">
+      <div class="adm-page-header">
+        <div>
+          <h1 class="adm-page-title">Referral Management</h1>
+          <p class="adm-page-subtitle">Direct referrals, invite codes, and commission payouts across your member network</p>
+        </div>
+        <div class="adm-header-actions">
+          <a href="/admin/manager/copyGamingCommissions" class="adm-btn adm-btn-secondary">Commission Ledger</a>
+          <a href="/admin/manager/levelSetting" class="adm-btn adm-btn-primary">Level Settings</a>
+        </div>
+      </div>
+
+      <section class="adm-kpi-grid" style="grid-template-columns: repeat(3, minmax(0, 1fr));">
+        <div class="adm-kpi-card">
+          <p class="adm-kpi-label">Total members tracked</p>
+          <p class="adm-kpi-value" id="refTotalMembers">—</p>
+        </div>
+        <div class="adm-kpi-card">
+          <p class="adm-kpi-label">Total direct invites</p>
+          <p class="adm-kpi-value" id="refTotalDirects">—</p>
+        </div>
+        <div class="adm-kpi-card">
+          <p class="adm-kpi-label">Commission paid</p>
+          <p class="adm-kpi-value" id="refTotalPaid">—</p>
+        </div>
+      </section>
+
+      <div class="adm-card">
+        <div class="adm-card-header">
+          <div>
+            <h2 class="adm-card-title">Member referral directory</h2>
+            <p class="adm-card-desc">Sorted by direct referrals and total earned commission</p>
+          </div>
+        </div>
+        <div class="adm-table-wrap">
+          <table class="adm-table">
+            <thead>
+              <tr>
+                <th>UID</th>
+                <th>Member</th>
+                <th>Phone</th>
+                <th>Invite Code</th>
+                <th>Role</th>
+                <th class="adm-text-right">Direct Invites</th>
+                <th class="adm-text-right">Total Commission</th>
+              </tr>
+            </thead>
+            <tbody id="refBody">
+              <tr><td colspan="7"><div class="adm-skeleton" style="width:100%;height:22px;"></div></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/plugins/jquery/jquery.min.js"></script>
+  <script src="/plugins/bootstrap/js/bootstrap.bundle.min.js"></script>
+  <script src="/dist/js/adminlte.js"></script>
+  <script>
+    (function () {
+      const esc = (v) => String(v ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+      const fmtMoney = (v) => '₹' + Number(v || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 });
+
+      fetch('/api/admin/referrals', { cache: 'no-store' })
+        .then((r) => r.json())
+        .then((d) => {
+          const list = Array.isArray(d.referrers) ? d.referrers : [];
+          document.getElementById('refTotalMembers').textContent = list.length.toLocaleString('en-IN');
+          document.getElementById('refTotalDirects').textContent = list.reduce((s, x) => s + Number(x.directReferrals || 0), 0).toLocaleString('en-IN');
+          document.getElementById('refTotalPaid').textContent = fmtMoney(d.totalCommissionPaid || 0);
+
+          const tbody = document.getElementById('refBody');
+          if (!list.length) {
+            tbody.innerHTML = `<tr><td colspan="7"><div class="adm-empty"><p class="adm-empty-title">No referral data yet</p><p class="adm-empty-desc" style="margin-bottom:0;">Member invite networks will appear here once accounts register.</p></div></td></tr>`;
+            return;
+          }
+          tbody.innerHTML = list.map((u) => `
+            <tr>
+              <td class="adm-mono">${esc(u.uid)}</td>
+              <td style="font-weight:500;">${esc(u.name)}</td>
+              <td class="adm-mono" style="color:var(--adm-text-secondary);">${esc(u.phone)}</td>
+              <td class="adm-mono" style="color:var(--adm-primary-light);">${esc(u.code)}</td>
+              <td style="color:var(--adm-text-secondary);">${esc(u.role)}</td>
+              <td class="adm-text-right adm-mono">${Number(u.directReferrals || 0)}</td>
+              <td class="adm-text-right adm-mono" style="font-weight:600;color:var(--adm-primary-light);">${fmtMoney(u.totalCommission)}</td>
+            </tr>`).join('');
+        });
+    })();
+  </script>
+</body>
+
+</html>

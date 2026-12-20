@@ -10,6 +10,7 @@ import k5Controller from '../controllers/k5Controller.js';
 import k3Controller from '../controllers/k3Controller.js';
 import paymentController from '../controllers/paymentController.js';
 import gameAccessController from '../controllers/gameAccessController.js';
+import * as platformController from '../controllers/platformController.js';
 
 let router = express.Router();
 
@@ -177,7 +178,58 @@ const initWebRouter = (app) => {
     router.post('/api/webapi/manager/buff', dailyController.middlewareDailyController, dailyController.buffMoney); // get info account
 
 
-    // admin
+    // user notifications & support
+    router.get('/notifications', platformController.userNotificationsPage);
+    router.get('/support', platformController.userSupportPage);
+    router.get('/api/notifications', platformController.apiUserNotifications);
+    router.post('/api/notifications/read-all', platformController.apiUserMarkAllRead);
+    router.post('/api/notifications/:id/read', platformController.apiUserMarkNotificationRead);
+    router.delete('/api/notifications/:id', platformController.apiUserDismissNotification);
+    router.get('/api/promotions/active', platformController.apiPublicPromotions);
+    router.get('/api/support/tickets', platformController.apiUserListTickets);
+    router.post('/api/support/tickets', platformController.apiUserCreateTicket);
+    router.get('/api/support/tickets/:id', platformController.apiUserTicketDetail);
+    router.post('/api/support/tickets/:id/reply', platformController.apiUserReplyTicket);
+
+    // admin authentication (separate portal login)
+    router.get('/admin/login', platformController.adminLoginPage);
+    router.get('/admin/logout', platformController.adminLogout);
+    router.post('/admin/logout', platformController.adminLogout);
+    router.get('/api/admin/auth/status', platformController.adminAuthStatus);
+    router.post('/api/admin/auth/setup', platformController.adminSetupSubmit);
+    router.post('/api/admin/auth/login', platformController.adminLoginSubmit);
+    router.post('/api/admin/auth/logout', platformController.adminLogout);
+
+    // admin portal pages
+    router.get('/admin', adminController.middlewareAdminController, adminController.dashboardPage);
+    router.get('/admin/dashboard', adminController.middlewareAdminController, adminController.dashboardPage);
+    router.get('/admin/notifications', adminController.middlewareAdminController, platformController.adminNotificationsPage);
+    router.get('/admin/transactions', adminController.middlewareAdminController, platformController.adminTransactionsPage);
+    router.get('/admin/games', adminController.middlewareAdminController, platformController.adminGamesPage);
+    router.get('/admin/promotions', adminController.middlewareAdminController, platformController.adminPromotionsPage);
+    router.get('/admin/referrals', adminController.middlewareAdminController, platformController.adminReferralsPage);
+    router.get('/admin/support', adminController.middlewareAdminController, platformController.adminSupportPage);
+    router.get('/admin/logs', adminController.middlewareAdminController, platformController.adminLogsPage);
+
+    // admin portal extended APIs
+    router.get('/api/admin/summary', adminController.middlewareAdminController, platformController.apiAdminDashboardSummary);
+    router.get('/api/admin/notifications', adminController.middlewareAdminController, platformController.apiAdminNotificationsList);
+    router.post('/api/admin/notifications', adminController.middlewareAdminController, platformController.apiAdminCreateNotification);
+    router.put('/api/admin/notifications/templates/:id', adminController.middlewareAdminController, platformController.apiAdminUpdateTemplate);
+    router.put('/api/admin/notifications/categories/:code', adminController.middlewareAdminController, platformController.apiAdminToggleCategory);
+    router.get('/api/admin/promotions', adminController.middlewareAdminController, platformController.apiAdminListPromotions);
+    router.post('/api/admin/promotions', adminController.middlewareAdminController, platformController.apiAdminCreatePromotion);
+    router.put('/api/admin/promotions/:id/status', adminController.middlewareAdminController, platformController.apiAdminTogglePromotion);
+    router.get('/api/admin/support/tickets', adminController.middlewareAdminController, platformController.apiAdminListTickets);
+    router.get('/api/admin/support/tickets/:id', adminController.middlewareAdminController, platformController.apiAdminTicketDetail);
+    router.post('/api/admin/support/tickets/:id/reply', adminController.middlewareAdminController, platformController.apiAdminReplyTicket);
+    router.put('/api/admin/support/tickets/:id/status', adminController.middlewareAdminController, platformController.apiAdminTicketStatus);
+    router.get('/api/admin/logs', adminController.middlewareAdminController, platformController.apiAdminAuditLogs);
+    router.get('/api/admin/transactions', adminController.middlewareAdminController, platformController.apiAdminTransactions);
+    router.get('/api/admin/referrals', adminController.middlewareAdminController, platformController.apiAdminReferrals);
+    router.get('/api/admin/games/overview', adminController.middlewareAdminController, platformController.apiAdminGamesOverview);
+    router.post('/api/admin/profile/password', adminController.middlewareAdminController, platformController.adminUpdatePassword);
+
     router.get('/admin-page', adminController.middlewareAdminController, adminController.adminPage);
     router.get('/admin/manager/index', adminController.middlewareAdminController, adminController.adminPage); // get info account
     router.get('/admin/manager/index/3', adminController.middlewareAdminController, adminController.adminPage3); // get info account

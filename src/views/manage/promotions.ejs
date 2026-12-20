@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Promotions Management | Drakon Maxx Admin</title>
+  <link rel="stylesheet" href="/plugins/fontawesome-free/css/all.min.css">
+  <link rel="stylesheet" href="/plugins/overlayScrollbars/css/OverlayScrollbars.min.css">
+  <link rel="stylesheet" href="/dist/css/adminlte.min.css">
+  <link rel="stylesheet" href="/css/admin.css">
+  <link rel="stylesheet" href="/css/admin-modern.css">
+</head>
+
+<body class="hold-transition sidebar-mini layout-fixed layout-navbar-fixed">
+  <div class="wrapper">
+    <%- include('nav') %>
+
+    <div class="content-wrapper">
+      <div class="adm-page-header">
+        <div>
+          <h1 class="adm-page-title">Promotions Management</h1>
+          <p class="adm-page-subtitle">Launch campaigns, bonuses, and promotional announcements for members</p>
+        </div>
+        <div class="adm-header-actions">
+          <a href="/admin/manager/createBonus" class="adm-btn adm-btn-secondary">Giftcodes</a>
+        </div>
+      </div>
+
+      <div class="adm-main-grid">
+        <div class="adm-card">
+          <div class="adm-card-header">
+            <div>
+              <h2 class="adm-card-title">Create promotion</h2>
+              <p class="adm-card-desc">Optionally notify all members instantly upon publishing</p>
+            </div>
+          </div>
+          <div class="adm-card-body">
+            <div id="promoMsg" style="display:none;margin-bottom:14px;padding:10px 12px;border-radius:9px;font-size:13px;"></div>
+            <form id="promoForm">
+              <div class="adm-field">
+                <label class="adm-label" for="pTitle">Campaign title</label>
+                <input class="adm-input" id="pTitle" placeholder="e.g. Weekend Reload Bonus" required>
+              </div>
+              <div class="adm-field">
+                <label class="adm-label" for="pSubtitle">Short subtitle</label>
+                <input class="adm-input" id="pSubtitle" placeholder="e.g. Extra rewards on qualifying deposits">
+              </div>
+              <div class="adm-field">
+                <label class="adm-label" for="pDesc">Description</label>
+                <textarea class="adm-textarea" rows="3" id="pDesc" placeholder="Explain eligibility and key terms clearly…"></textarea>
+              </div>
+              <div class="adm-two-col" style="margin-bottom:0;gap:12px;">
+                <div class="adm-field">
+                  <label class="adm-label" for="pBonusType">Type</label>
+                  <select class="adm-select" id="pBonusType">
+                    <option value="announcement">Announcement</option>
+                    <option value="deposit_bonus">Deposit Bonus</option>
+                    <option value="referral_campaign">Referral Campaign</option>
+                    <option value="cashback">Cashback</option>
+                  </select>
+                </div>
+                <div class="adm-field">
+                  <label class="adm-label" for="pBonusValue">Bonus label / value</label>
+                  <input class="adm-input" id="pBonusValue" placeholder="e.g. 5% or ₹100">
+                </div>
+              </div>
+              <label style="display:flex;align-items:center;gap:9px;margin:6px 0 16px;font-size:13px;color:var(--adm-text-secondary);cursor:pointer;">
+                <input type="checkbox" id="pBroadcast" style="width:16px;height:16px;">
+                Broadcast a live notification to all members
+              </label>
+              <button type="submit" class="adm-btn adm-btn-primary" style="width:100%;">Publish Promotion</button>
+            </form>
+          </div>
+        </div>
+
+        <div class="adm-card">
+          <div class="adm-card-header">
+            <div>
+              <h2 class="adm-card-title">All campaigns</h2>
+              <p class="adm-card-desc">Toggle active and inactive promotions</p>
+            </div>
+          </div>
+          <div class="adm-card-body" id="promoList">
+            <div class="adm-skeleton" style="width:100%;height:70px;"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/plugins/jquery/jquery.min.js"></script>
+  <script src="/plugins/bootstrap/js/bootstrap.bundle.min.js"></script>
+  <script src="/dist/js/adminlte.js"></script>
+  <script>
+    (function () {
+      const esc = (v) => String(v ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+
+      function showMsg(msg, ok) {
+        const el = document.getElementById('promoMsg');
+        el.style.display = 'block';
+        el.style.border = ok ? '1px solid rgba(5,150,105,0.35)' : '1px solid rgba(225,29,72,0.35)';
+        el.style.background = ok ? '#ecfdf5' : '#fff1f2';
+        el.style.color = ok ? '#047857' : '#be123c';
+        el.textContent = msg;
+      }
+
+      async function load() {
+        const r = await fetch('/api/admin/promotions', { cache: 'no-store' });
+        const d = await r.json();
+        const items = Array.isArray(d.promotions) ? d.promotions : [];
+        const el = document.getElementById('promoList');
+        if (!items.length) {
+          el.innerHTML = `<div class="adm-empty"><p class="adm-empty-title">No promotions yet</p><p class="adm-empty-desc" style="margin-bottom:0;">Create your first campaign on the left.</p></div>`;
+          return;
+        }
+        el.innerHTML = items.map((p) => {
+          const isActive = p.status === 'active';
+          return `
+            <div class="adm-queue-item" style="align-items:flex-start;">
+              <div style="min-width:0;flex:1;">
+                <p class="adm-queue-title">${esc(p.title)}</p>
+                <p class="adm-queue-sub">${esc(p.subtitle || p.description || '')}</p>
+                <p class="adm-queue-sub" style="margin-top:4px;">
+                  <span class="${isActive ? 'adm-status-live' : 'adm-status-muted'}">${isActive ? 'Active' : 'Inactive'}</span>
+                  · ${esc(String(p.bonus_type || '').replace(/_/g, ' '))}
+                  ${p.bonus_value ? ' · ' + esc(p.bonus_value) : ''}
+                </p>
+              </div>
+              <button type="button" class="adm-btn adm-btn-secondary adm-btn-sm" data-toggle-id="${esc(p.id)}" data-next="${isActive ? 'inactive' : 'active'}">
+                ${isActive ? 'Pause' : 'Activate'}
+              </button>
+            </div>`;
+        }).join('');
+
+        el.querySelectorAll('[data-toggle-id]').forEach((btn) => {
+          btn.addEventListener('click', async () => {
+            const id = btn.getAttribute('data-toggle-id');
+            const status = btn.getAttribute('data-next');
+            await fetch(`/api/admin/promotions/${encodeURIComponent(id)}/status`, {
+              method: 'PUT',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ status }),
+            });
+            load();
+          });
+        });
+      }
+
+      document.getElementById('promoForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const res = await fetch('/api/admin/promotions', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            title: document.getElementById('pTitle').value.trim(),
+            subtitle: document.getElementById('pSubtitle').value.trim(),
+            description: document.getElementById('pDesc').value.trim(),
+            bonusType: document.getElementById('pBonusType').value,
+            bonusValue: document.getElementById('pBonusValue').value.trim(),
+            status: 'active',
+            broadcast: document.getElementById('pBroadcast').checked,
+          }),
+        });
+        const d = await res.json();
+        if (res.ok && d.status) {
+          showMsg('Promotion published.', true);
+          document.getElementById('promoForm').reset();
+          load();
+        } else {
+          showMsg(d.message || 'Unable to publish promotion.', false);
+        }
+      });
+
+      load();
+    })();
+  </script>
+</body>
+
+</html>

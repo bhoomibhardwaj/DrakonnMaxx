@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Admin Portal | Drakon Maxx</title>
+  <link rel="stylesheet" href="/plugins/fontawesome-free/css/all.min.css">
+  <link rel="stylesheet" href="/plugins/overlayScrollbars/css/OverlayScrollbars.min.css">
+  <link rel="stylesheet" href="/dist/css/adminlte.min.css">
+  <link rel="stylesheet" href="/css/admin.css">
+  <link rel="stylesheet" href="/css/admin-modern.css">
+  <link href="//cdn.jsdelivr.net/npm/@sweetalert2/theme-dark@4/dark.css" rel="stylesheet">
+</head>
+
+<body class="hold-transition sidebar-mini layout-fixed layout-navbar-fixed">
+  <div class="wrapper">
+    <%- include('nav') %>
+
+    <div class="content-wrapper">
+      <div class="adm-page-header">
+        <div>
+          <h1 class="adm-page-title">Executive Overview</h1>
+          <p class="adm-page-subtitle" id="admHeaderDate">Live platform operations, approvals, and member activity</p>
+        </div>
+        <div class="adm-header-actions">
+          <div class="adm-toggle-bar" id="admGamesControl">
+            <span class="adm-toggle-label">All games</span>
+            <span class="adm-toggle-state" id="admGamesState">Checking…</span>
+            <label class="adm-switch" title="Pause or resume WinGo, 5D, and K3">
+              <input type="checkbox" id="admGamesToggle" aria-label="Pause or resume all games" disabled>
+              <span class="adm-switch-track"></span>
+            </label>
+          </div>
+          <a href="/admin/notifications" class="adm-btn adm-btn-secondary">Send Notification</a>
+          <a href="/admin/manager/members" class="adm-btn adm-btn-primary">View Users</a>
+        </div>
+      </div>
+
+      <!-- Primary KPI Strip -->
+      <section class="adm-kpi-grid" aria-label="Key platform metrics">
+        <div class="adm-kpi-card">
+          <p class="adm-kpi-label">Active users</p>
+          <p class="adm-kpi-value" id="kpiUsersOnline">—</p>
+          <p class="adm-kpi-meta">
+            <span id="kpiUsersOffline">0 inactive</span>
+            <span class="sep">·</span>
+            <a href="/admin/manager/members" style="color: var(--adm-primary-light); text-decoration: none;">Manage</a>
+          </p>
+        </div>
+
+        <div class="adm-kpi-card">
+          <p class="adm-kpi-label">Total deposits</p>
+          <p class="adm-kpi-value" id="kpiRecharges">—</p>
+          <p class="adm-kpi-meta">
+            <span id="kpiRechargeToday">Today: ₹0</span>
+            <span class="sep">·</span>
+            <a href="/admin/manager/recharge" style="color: var(--adm-primary-light); text-decoration: none;">Deposits</a>
+          </p>
+        </div>
+
+        <div class="adm-kpi-card">
+          <p class="adm-kpi-label">Total withdrawals</p>
+          <p class="adm-kpi-value" id="kpiWithdraws">—</p>
+          <p class="adm-kpi-meta">
+            <span id="kpiWithdrawToday">Today: ₹0</span>
+            <span class="sep">·</span>
+            <a href="/admin/manager/withdraw" style="color: var(--adm-primary-light); text-decoration: none;">Withdrawals</a>
+          </p>
+        </div>
+
+        <div class="adm-kpi-card">
+          <p class="adm-kpi-label">Pending approvals</p>
+          <p class="adm-kpi-value" id="kpiPendingTotal">—</p>
+          <p class="adm-kpi-meta">
+            <span id="kpiPendingBreakdown">0 deposits · 0 withdrawals</span>
+          </p>
+        </div>
+      </section>
+
+      <!-- Secondary Operations Summary Strip -->
+      <section class="adm-kpi-grid" aria-label="Operations summary">
+        <div class="adm-kpi-card">
+          <p class="adm-kpi-label">Open support tickets</p>
+          <p class="adm-kpi-value" id="kpiOpenTickets">—</p>
+          <p class="adm-kpi-meta">
+            <span id="kpiTotalTickets">0 total</span>
+            <span class="sep">·</span>
+            <a href="/admin/support" style="color: var(--adm-primary-light); text-decoration: none;">Respond</a>
+          </p>
+        </div>
+
+        <div class="adm-kpi-card">
+          <p class="adm-kpi-label">Active promotions</p>
+          <p class="adm-kpi-value" id="kpiActivePromos">—</p>
+          <p class="adm-kpi-meta">
+            <a href="/admin/promotions" style="color: var(--adm-primary-light); text-decoration: none;">Manage campaigns</a>
+          </p>
+        </div>
+
+        <div class="adm-kpi-card">
+          <p class="adm-kpi-label">Recent notifications</p>
+          <p class="adm-kpi-value" id="kpiNotifCount">—</p>
+          <p class="adm-kpi-meta">
+            <a href="/admin/notifications" style="color: var(--adm-primary-light); text-decoration: none;">Notifications centre</a>
+          </p>
+        </div>
+
+        <div class="adm-kpi-card">
+          <p class="adm-kpi-label">Recorded admin actions</p>
+          <p class="adm-kpi-value" id="kpiLogCount">—</p>
+          <p class="adm-kpi-meta">
+            <a href="/admin/logs" style="color: var(--adm-primary-light); text-decoration: none;">Audit logs</a>
+          </p>
+        </div>
+      </section>
+
+      <!-- Main Workspace -->
+      <section class="adm-main-grid">
+        <div class="adm-card">
+          <div class="adm-card-header">
+            <div>
+              <h2 class="adm-card-title">Financial & game volume</h2>
+              <p class="adm-card-desc">Live totals across deposits, withdrawals, game wins, and losses</p>
+            </div>
+            <button type="button" class="adm-btn adm-btn-secondary adm-btn-sm" id="admRefreshBtn">Refresh</button>
+          </div>
+          <div class="adm-card-body">
+            <div class="adm-chart-legend">
+              <span class="adm-chart-legend-item"><span class="adm-legend-swatch" style="background: #4f46e5;"></span>Deposits</span>
+              <span class="adm-chart-legend-item"><span class="adm-legend-swatch" style="background: #0ea5e9;"></span>Withdrawals</span>
+              <span class="adm-chart-legend-item"><span class="adm-legend-swatch" style="background: #10b981;"></span>Game wins</span>
+              <span class="adm-chart-legend-item"><span class="adm-legend-swatch" style="background: #ec4899;"></span>Game losses</span>
+            </div>
+            <div id="admVolumeChart" style="min-height: 210px; display: flex; align-items: center; justify-content: center;">
+              <div class="adm-skeleton" style="width: 100%; height: 180px;"></div>
+            </div>
+
+            <div class="adm-game-list">
+              <a href="/admin/manager/index" class="adm-game-tile">
+                <div>
+                  <span class="adm-game-tile-name">WinGo</span>
+                  <span class="adm-game-tile-sub">1m · 3m · 5m · 10m</span>
+                </div>
+                <i class="fas fa-arrow-right adm-game-tile-arrow"></i>
+              </a>
+              <a href="/admin/manager/5d" class="adm-game-tile">
+                <div>
+                  <span class="adm-game-tile-name">5D Lottery</span>
+                  <span class="adm-game-tile-sub">Live draw console</span>
+                </div>
+                <i class="fas fa-arrow-right adm-game-tile-arrow"></i>
+              </a>
+              <a href="/admin/manager/k3" class="adm-game-tile">
+                <div>
+                  <span class="adm-game-tile-name">K3 Dice</span>
+                  <span class="adm-game-tile-sub">Live draw console</span>
+                </div>
+                <i class="fas fa-arrow-right adm-game-tile-arrow"></i>
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <div class="adm-card">
+          <div class="adm-card-header">
+            <div>
+              <h2 class="adm-card-title">Approval queue</h2>
+              <p class="adm-card-desc">Awaiting deposit or withdrawal review</p>
+            </div>
+            <a href="/admin/manager/recharge" class="adm-btn adm-btn-secondary adm-btn-sm">Review all</a>
+          </div>
+          <div class="adm-card-body" id="admPendingQueue">
+            <div class="adm-skeleton" style="width: 100%; height: 42px; margin-bottom: 12px;"></div>
+            <div class="adm-skeleton" style="width: 100%; height: 42px; margin-bottom: 12px;"></div>
+            <div class="adm-skeleton" style="width: 85%; height: 42px;"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Notifications & Activity Logs Row -->
+      <section class="adm-two-col">
+        <div class="adm-card">
+          <div class="adm-card-header">
+            <div>
+              <h2 class="adm-card-title">Recent notifications</h2>
+              <p class="adm-card-desc">Latest broadcasts and automated member alerts</p>
+            </div>
+            <a href="/admin/notifications" class="adm-btn adm-btn-secondary adm-btn-sm">Manage</a>
+          </div>
+          <div class="adm-card-body" id="admRecentNotifs">
+            <div class="adm-skeleton" style="width: 100%; height: 40px; margin-bottom: 10px;"></div>
+            <div class="adm-skeleton" style="width: 90%; height: 40px;"></div>
+          </div>
+        </div>
+
+        <div class="adm-card">
+          <div class="adm-card-header">
+            <div>
+              <h2 class="adm-card-title">Recent admin activity</h2>
+              <p class="adm-card-desc">Security events, approvals, and configuration changes</p>
+            </div>
+            <a href="/admin/logs" class="adm-btn adm-btn-secondary adm-btn-sm">View all</a>
+          </div>
+          <div class="adm-card-body" id="admRecentLogs">
+            <div class="adm-skeleton" style="width: 100%; height: 40px; margin-bottom: 10px;"></div>
+            <div class="adm-skeleton" style="width: 90%; height: 40px;"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Recent Members Table -->
+      <section class="adm-card">
+        <div class="adm-card-header">
+          <div>
+            <h2 class="adm-card-title">Members directory</h2>
+            <p class="adm-card-desc">Recently registered accounts and live wallet balances</p>
+          </div>
+          <a href="/admin/manager/members" class="adm-btn adm-btn-secondary adm-btn-sm">Open full list</a>
+        </div>
+        <div class="adm-table-wrap">
+          <table class="adm-table">
+            <thead>
+              <tr>
+                <th>UID</th>
+                <th>Member</th>
+                <th>Phone</th>
+                <th>Role</th>
+                <th>Status</th>
+                <th class="adm-text-right">Balance</th>
+                <th class="adm-text-right">Action</th>
+              </tr>
+            </thead>
+            <tbody id="admMembersBody">
+              <tr><td colspan="7"><div class="adm-skeleton" style="width: 100%; height: 22px;"></div></td></tr>
+              <tr><td colspan="7"><div class="adm-skeleton" style="width: 100%; height: 22px;"></div></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script src="/plugins/jquery/jquery.min.js"></script>
+  <script src="/plugins/bootstrap/js/bootstrap.bundle.min.js"></script>
+  <script src="/plugins/overlayScrollbars/js/jquery.overlayScrollbars.min.js"></script>
+  <script src="/dist/js/adminlte.js"></script>
+  <script src="//cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.js"></script>
+  <script src="/js/admin/admin.js"></script>
+  <script>
+    (function () {
+      const fmtMoney = (val) => '₹' + Number(val || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 });
+      const fmtTime = (val) => {
+        if (!val) return '';
+        const d = new Date(Number(val) || val);
+        return isNaN(d.getTime()) ? String(val) : d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      };
+      const escapeHtml = (str) => String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+
+      const headerDate = document.getElementById('admHeaderDate');
+      if (headerDate) {
+        headerDate.textContent = new Date().toLocaleDateString('en-US', {
+          weekday: 'long', year: 'numeric', month: 'long', day: 'numeric',
+        }) + ' · Live platform operations';
+      }
+
+      const gamesControl = document.getElementById('admGamesControl');
+      const gamesState = document.getElementById('admGamesState');
+      const gamesToggle = document.getElementById('admGamesToggle');
+
+      const renderGamesStatus = (enabled) => {
+        gamesToggle.checked = Boolean(enabled);
+        gamesState.textContent = enabled ? 'Live' : 'Paused';
+        gamesControl.classList.toggle('is-live', Boolean(enabled));
+      };
+
+      const loadGamesStatus = async () => {
+        gamesToggle.disabled = true;
+        try {
+          const res = await fetch('/api/webapi/games/status', { cache: 'no-store' });
+          const data = await res.json();
+          if (!res.ok || data.status !== true) throw new Error('Unable to read status');
+          renderGamesStatus(data.enabled === true);
+          gamesToggle.disabled = false;
+        } catch {
+          gamesState.textContent = 'Unavailable';
+        }
+      };
+
+      gamesToggle.addEventListener('change', async () => {
+        const nextState = gamesToggle.checked;
+        gamesToggle.disabled = true;
+        try {
+          const res = await fetch('/api/webapi/admin/games/status', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ enabled: nextState }),
+          });
+          const data = await res.json();
+          if (!res.ok || data.status !== true) throw new Error(data.message || 'Update failed');
+          renderGamesStatus(data.enabled === true);
+        } catch {
+          renderGamesStatus(!nextState);
+          if (window.Swal) Swal.fire({ icon: 'error', title: 'Update failed', text: 'Could not update game status.' });
+        } finally {
+          gamesToggle.disabled = false;
+        }
+      });
+
+      const renderVolumeChart = (stats) => {
+        const container = document.getElementById('admVolumeChart');
+        const series = [
+          { label: 'Deposits', value: Number(stats.recharges || 0), color: '#4f46e5' },
+          { label: 'Withdrawals', value: Number(stats.withdraws || 0), color: '#0ea5e9' },
+          { label: 'Game wins', value: Number(stats.win || 0), color: '#10b981' },
+          { label: 'Game losses', value: Number(stats.loss || 0), color: '#ec4899' },
+        ];
+        const maxVal = Math.max(...series.map((s) => s.value), 0);
+
+        if (maxVal <= 0) {
+          container.innerHTML = `
+            <div class="adm-empty" style="padding: 28px 16px; width: 100%;">
+              <p class="adm-empty-title">No transaction volume yet</p>
+              <p class="adm-empty-desc" style="margin-bottom: 0;">Completed deposits, withdrawals, and game rounds will appear here automatically.</p>
+            </div>`;
+          return;
+        }
+
+        const chartHeight = 156;
+        const bars = series.map((item, idx) => {
+          const x = 44 + idx * 124;
+          const barHeight = Math.max(4, Math.round((item.value / maxVal) * chartHeight));
+          const y = 24 + (chartHeight - barHeight);
+          return `
+            <g>
+              <rect x="${x}" y="${y}" width="64" height="${barHeight}" rx="10" fill="${item.color}"></rect>
+              <text x="${x + 32}" y="${y - 8}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="700" fill="#0f172a">${fmtMoney(item.value)}</text>
+              <text x="${x + 32}" y="204" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="12.5" font-weight="600" fill="#475569">${item.label}</text>
+            </g>`;
+        }).join('');
+
+        container.innerHTML = `
+          <svg viewBox="0 0 560 220" width="100%" height="210" role="img" aria-label="Financial and game volume chart">
+            <line x1="20" y1="180" x2="540" y2="180" stroke="rgba(79,70,229,0.22)" stroke-width="1"></line>
+            <line x1="20" y1="102" x2="540" y2="102" stroke="rgba(79,70,229,0.1)" stroke-width="1" stroke-dasharray="4 4"></line>
+            <line x1="20" y1="24" x2="540" y2="24" stroke="rgba(79,70,229,0.1)" stroke-width="1" stroke-dasharray="4 4"></line>
+            ${bars}
+          </svg>`;
+      };
+
+      const renderPendingQueue = (deposits, withdrawals) => {
+        const queueEl = document.getElementById('admPendingQueue');
+        const items = [
+          ...deposits.slice(0, 3).map((d) => ({ type: 'Deposit', phone: d.phone || '—', amount: d.money || 0, href: '/admin/manager/recharge' })),
+          ...withdrawals.slice(0, 3).map((w) => ({ type: 'Withdrawal', phone: w.phone || '—', amount: w.money || 0, href: '/admin/manager/withdraw' })),
+        ].slice(0, 5);
+
+        if (!items.length) {
+          queueEl.innerHTML = `
+            <div class="adm-empty" style="padding: 36px 12px;">
+              <p class="adm-empty-title">All caught up</p>
+              <p class="adm-empty-desc">No pending deposit or withdrawal requests awaiting review.</p>
+              <a href="/admin/transactions" class="adm-btn adm-btn-secondary adm-btn-sm">View transactions</a>
+            </div>`;
+          return;
+        }
+
+        queueEl.innerHTML = items.map((item) => `
+          <div class="adm-queue-item">
+            <div>
+              <p class="adm-queue-title">${escapeHtml(item.type)} · ${escapeHtml(item.phone)}</p>
+              <p class="adm-queue-sub"><span class="adm-status-warn">Pending</span> · <a href="${item.href}" style="color: var(--adm-primary-light); text-decoration: none;">Review</a></p>
+            </div>
+            <span class="adm-queue-amount">${fmtMoney(item.amount)}</span>
+          </div>`).join('');
+      };
+
+      const renderSummaryPanels = (summary) => {
+        const notifs = Array.isArray(summary.notifications) ? summary.notifications : [];
+        const logs = Array.isArray(summary.recentLogs) ? summary.recentLogs : [];
+        document.getElementById('kpiOpenTickets').textContent = Number(summary.unreadTickets || 0).toLocaleString('en-IN');
+        document.getElementById('kpiTotalTickets').textContent = `${Number(summary.totalTickets || 0)} total`;
+        document.getElementById('kpiActivePromos').textContent = Number(summary.activePromotions || 0).toLocaleString('en-IN');
+        document.getElementById('kpiNotifCount').textContent = notifs.length.toLocaleString('en-IN');
+        document.getElementById('kpiLogCount').textContent = logs.length.toLocaleString('en-IN');
+
+        const notifEl = document.getElementById('admRecentNotifs');
+        if (!notifs.length) {
+          notifEl.innerHTML = `<div class="adm-empty" style="padding: 20px 10px;"><p class="adm-empty-title">No notifications sent yet</p><p class="adm-empty-desc" style="margin-bottom:0;">Broadcasts and account alerts will appear here.</p></div>`;
+        } else {
+          notifEl.innerHTML = notifs.slice(0, 4).map((n) => `
+            <div class="adm-queue-item">
+              <div style="min-width:0;">
+                <p class="adm-queue-title">${escapeHtml(n.title)}</p>
+                <p class="adm-queue-sub">${escapeHtml(n.category)} · ${escapeHtml(n.status)} · ${Number(n.read_count || 0)} reads</p>
+              </div>
+              <span class="adm-status-gold" style="font-size:12px;">${escapeHtml(n.target_type)}</span>
+            </div>`).join('');
+        }
+
+        const logEl = document.getElementById('admRecentLogs');
+        if (!logs.length) {
+          logEl.innerHTML = `<div class="adm-empty" style="padding: 20px 10px;"><p class="adm-empty-title">No activity logged yet</p><p class="adm-empty-desc" style="margin-bottom:0;">Sign-ins and admin actions are recorded automatically.</p></div>`;
+        } else {
+          logEl.innerHTML = logs.slice(0, 4).map((l) => `
+            <div class="adm-queue-item">
+              <div style="min-width:0;">
+                <p class="adm-queue-title">${escapeHtml(l.action)}</p>
+                <p class="adm-queue-sub">${escapeHtml(l.actor)} · ${escapeHtml(l.details || '')}</p>
+              </div>
+              <span class="adm-mono" style="font-size:11.5px;color:var(--adm-text-muted);">${escapeHtml(fmtTime(l.created_at) || 'Now')}</span>
+            </div>`).join('');
+        }
+      };
+
+      const renderMembers = (members) => {
+        const tbody = document.getElementById('admMembersBody');
+        if (!members.length) {
+          tbody.innerHTML = `<tr><td colspan="7"><div class="adm-empty"><p class="adm-empty-title">No members found</p><p class="adm-empty-desc" style="margin-bottom:0;">Verified member accounts will appear here once registered.</p></div></td></tr>`;
+          return;
+        }
+        tbody.innerHTML = members.slice(0, 8).map((u) => {
+          const roleLabel = Number(u.level) === 1 ? 'Admin' : Number(u.level) === 2 ? 'Collaborator' : 'Member';
+          const isActive = Number(u.status) === 1;
+          return `
+            <tr>
+              <td class="adm-mono">${escapeHtml(u.id_user || u.id)}</td>
+              <td style="font-weight:500;">${escapeHtml(u.name_user || 'Member')}</td>
+              <td class="adm-mono" style="color:var(--adm-text-secondary);">${escapeHtml(u.phone || '—')}</td>
+              <td style="color:var(--adm-text-secondary);">${roleLabel}</td>
+              <td><span class="${isActive ? 'adm-status-live' : 'adm-status-danger'}">${isActive ? 'Active' : 'Suspended'}</span></td>
+              <td class="adm-text-right adm-mono" style="font-weight:600;color:var(--adm-primary-light);">${fmtMoney(u.money)}</td>
+              <td class="adm-text-right">
+                <a href="/admin/member/info/${encodeURIComponent(u.phone || u.id)}" class="adm-btn adm-btn-secondary adm-btn-sm">Manage</a>
+              </td>
+            </tr>`;
+        }).join('');
+      };
+
+      const loadDashboard = async () => {
+        try {
+          const [statsRes, reqRes, memRes, sumRes] = await Promise.all([
+            fetch('/api/webapi/admin/statistical', { method: 'POST' }),
+            fetch('/api/webapi/admin/recharge', { method: 'POST' }),
+            fetch('/api/webapi/admin/listMember', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ pageno: 0, limit: 8 }),
+            }),
+            fetch('/api/admin/summary', { cache: 'no-store' }),
+          ]);
+
+          const stats = await statsRes.json();
+          const reqs = await reqRes.json();
+          const mems = await memRes.json();
+          const summary = await sumRes.json();
+
+          if (stats && stats.status) {
+            document.getElementById('kpiUsersOnline').textContent = Number(stats.usersOnline || 0).toLocaleString('en-IN');
+            document.getElementById('kpiUsersOffline').textContent = `${Number(stats.usersOffline || 0).toLocaleString('en-IN')} inactive`;
+            document.getElementById('kpiRecharges').textContent = fmtMoney(stats.recharges);
+            document.getElementById('kpiRechargeToday').textContent = `Today: ${fmtMoney(stats.rechargeToday)}`;
+            document.getElementById('kpiWithdraws').textContent = fmtMoney(stats.withdraws);
+            document.getElementById('kpiWithdrawToday').textContent = `Today: ${fmtMoney(stats.withdrawToday)}`;
+            renderVolumeChart(stats);
+          }
+
+          const pendingDeposits = Array.isArray(reqs?.datas) ? reqs.datas : [];
+          const pendingWithdraws = Array.isArray(reqs?.datas3) ? reqs.datas3 : [];
+          document.getElementById('kpiPendingTotal').textContent = (pendingDeposits.length + pendingWithdraws.length).toLocaleString('en-IN');
+          document.getElementById('kpiPendingBreakdown').textContent = `${pendingDeposits.length} deposits · ${pendingWithdraws.length} withdrawals`;
+          renderPendingQueue(pendingDeposits, pendingWithdraws);
+
+          renderMembers(Array.isArray(mems?.datas) ? mems.datas : []);
+          if (summary && summary.status) renderSummaryPanels(summary);
+        } catch (err) {
+          console.error('Dashboard load error:', err);
+          document.getElementById('admMembersBody').innerHTML = `<tr><td colspan="7" style="text-align:center;color:var(--adm-danger);padding:24px;">Unable to load dashboard data. Please try refreshing.</td></tr>`;
+        }
+      };
+
+      document.getElementById('admRefreshBtn').addEventListener('click', () => {
+        loadDashboard();
+        loadGamesStatus();
+      });
+
+      loadGamesStatus();
+      loadDashboard();
+    })();
+  </script>
+</body>
+
+</html>

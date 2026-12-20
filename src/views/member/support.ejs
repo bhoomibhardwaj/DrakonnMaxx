@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Customer Support | Drakon Maxx</title>
+  <link rel="stylesheet" href="/css/drakon-luxury.css">
+</head>
+
+<body>
+  <main class="dk-page-shell">
+    <div class="dk-page-topbar">
+      <a href="/mian" class="dk-back-link">&larr; Account</a>
+      <a href="/notifications" class="dk-back-link">Notifications</a>
+    </div>
+
+    <h1 class="dk-page-heading">Support Centre</h1>
+    <p class="dk-page-sub">Submit a request or continue an existing conversation with Drakon Maxx support</p>
+
+    <div class="dk-glass-card">
+      <h2 style="margin:0 0 14px;font-family:var(--dk-font-display);font-size:17px;">New support request</h2>
+      <div id="supMsg" style="display:none;margin-bottom:12px;padding:10px 12px;border-radius:10px;font-size:13px;"></div>
+      <form id="ticketForm">
+        <div style="margin-bottom:12px;">
+          <label class="dk-label" for="sSubject">Subject</label>
+          <input class="dk-input" id="sSubject" placeholder="Briefly describe your question" required>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px;">
+          <div>
+            <label class="dk-label" for="sCategory">Category</label>
+            <select class="dk-select" id="sCategory">
+              <option value="account">Account</option>
+              <option value="deposit">Deposit</option>
+              <option value="withdrawal">Withdrawal</option>
+              <option value="game">Games</option>
+              <option value="promotion">Promotions</option>
+              <option value="other">Other</option>
+            </select>
+          </div>
+          <div>
+            <label class="dk-label" for="sPriority">Priority</label>
+            <select class="dk-select" id="sPriority">
+              <option value="normal">Normal</option>
+              <option value="high">High</option>
+            </select>
+          </div>
+        </div>
+        <div style="margin-bottom:14px;">
+          <label class="dk-label" for="sMessage">Details</label>
+          <textarea class="dk-textarea" id="sMessage" rows="3" placeholder="Include relevant dates, order IDs, or details…" required></textarea>
+        </div>
+        <button type="submit" class="dk-btn dk-btn-gold">Submit Ticket</button>
+      </form>
+    </div>
+
+    <div class="dk-glass-card">
+      <h2 style="margin:0 0 12px;font-family:var(--dk-font-display);font-size:17px;">Your requests</h2>
+      <div id="myTickets"><div class="dk-empty-box">Loading your tickets…</div></div>
+    </div>
+
+    <div class="dk-glass-card" id="threadCard" hidden>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;">
+        <h2 style="margin:0;font-family:var(--dk-font-display);font-size:17px;" id="threadTitle">Conversation</h2>
+        <span id="threadStatus" style="font-size:12.5px;text-transform:capitalize;"></span>
+      </div>
+      <div id="threadMessages" style="margin-bottom:14px;"></div>
+      <form id="replyForm">
+        <textarea class="dk-textarea" id="replyText" rows="2" placeholder="Write a follow-up reply…" required style="margin-bottom:10px;"></textarea>
+        <button type="submit" class="dk-btn dk-btn-gold">Send Reply</button>
+      </form>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      const esc = (v) => String(v ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+      const fmtDate = (v) => {
+        if (!v) return '';
+        const d = new Date(Number(v) || v);
+        return isNaN(d.getTime()) ? String(v) : d.toLocaleString();
+      };
+      let openId = null;
+
+      function showMsg(txt, ok) {
+        const el = document.getElementById('supMsg');
+        el.style.display = 'block';
+        el.style.border = ok ? '1px solid rgba(5,150,105,0.35)' : '1px solid rgba(225,29,72,0.35)';
+        el.style.background = ok ? '#ecfdf5' : '#fff1f2';
+        el.style.color = ok ? '#047857' : '#be123c';
+        el.textContent = txt;
+      }
+
+      async function loadTickets() {
+        const r = await fetch('/api/support/tickets', { credentials: 'same-origin', cache: 'no-store' });
+        const d = await r.json();
+        const items = Array.isArray(d.tickets) ? d.tickets : [];
+        const el = document.getElementById('myTickets');
+        if (!items.length) {
+          el.innerHTML = '<div class="dk-empty-box">No support tickets yet. Submit a request above if you need assistance.</div>';
+          return;
+        }
+        el.innerHTML = items.map((t) => `
+          <div class="dk-notif-feed-row" style="cursor:pointer;" data-open="${esc(t.id)}">
+            <div>
+              <div style="font-weight:700;margin-bottom:3px;">#${esc(t.id)} · ${esc(t.subject)}</div>
+              <div style="font-size:12px;color:var(--dk-ink-muted);text-transform:capitalize;">${esc(t.category)} · ${esc(fmtDate(t.created_at))}</div>
+            </div>
+            <span class="dk-status-text-${esc(t.status)}" style="text-transform:capitalize;font-size:12.5px;">${esc(t.status)}</span>
+          </div>`).join('');
+
+        el.querySelectorAll('[data-open]').forEach((row) => {
+          row.addEventListener('click', () => openTicket(row.getAttribute('data-open')));
+        });
+      }
+
+      async function openTicket(id) {
+        openId = id;
+        const r = await fetch(`/api/support/tickets/${encodeURIComponent(id)}`, { credentials: 'same-origin', cache: 'no-store' });
+        const d = await r.json();
+        if (!r.ok || !d.status) return;
+        document.getElementById('threadCard').hidden = false;
+        document.getElementById('threadTitle').textContent = `#${d.ticket.id} · ${d.ticket.subject}`;
+        const st = document.getElementById('threadStatus');
+        st.textContent = d.ticket.status;
+        st.className = 'dk-status-text-' + d.ticket.status;
+        document.getElementById('threadMessages').innerHTML = (d.messages || []).map((m) => `
+          <div class="dk-msg-bubble ${m.sender_role === 'admin' ? 'is-admin' : ''}">
+            <div style="display:flex;justify-content:space-between;font-size:11.5px;color:var(--dk-ink-muted);margin-bottom:4px;">
+              <strong style="color:${m.sender_role === 'admin' ? 'var(--dk-gold-light)' : 'var(--dk-ink)'};">${esc(m.sender_name)}</strong>
+              <span class="dk-mono">${esc(fmtDate(m.created_at))}</span>
+            </div>
+            <div style="font-size:13.5px;line-height:1.45;">${esc(m.body)}</div>
+          </div>`).join('');
+      }
+
+      document.getElementById('ticketForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const r = await fetch('/api/support/tickets', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'same-origin',
+          body: JSON.stringify({
+            subject: document.getElementById('sSubject').value.trim(),
+            category: document.getElementById('sCategory').value,
+            priority: document.getElementById('sPriority').value,
+            message: document.getElementById('sMessage').value.trim(),
+          }),
+        });
+        const d = await r.json();
+        if (r.ok && d.status) {
+          showMsg('Your support request has been submitted.', true);
+          document.getElementById('ticketForm').reset();
+          await loadTickets();
+          if (d.ticket && d.ticket.id) openTicket(d.ticket.id);
+        } else {
+          showMsg(d.message || 'Could not submit request.', false);
+        }
+      });
+
+      document.getElementById('replyForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (!openId) return;
+        const body = document.getElementById('replyText').value.trim();
+        if (!body) return;
+        await fetch(`/api/support/tickets/${encodeURIComponent(openId)}/reply`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'same-origin',
+          body: JSON.stringify({ body }),
+        });
+        document.getElementById('replyText').value = '';
+        openTicket(openId);
+      });
+
+      loadTickets();
+    })();
+  </script>
+</body>
+
+</html>

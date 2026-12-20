@@ -1,138 +1,264 @@
 <div id="preloader">
     <div class="loadingPlaceholder"></div>
 </div>
-<nav class="main-header navbar navbar-expand navbar-dark">
-    <ul class="navbar-nav">
+<nav class="main-header navbar navbar-expand">
+    <ul class="navbar-nav align-items-center" style="min-width: 0; flex: 1;">
         <li class="nav-item">
-            <a class="nav-link" data-widget="pushmenu" href="#" role="button"><i class="fas fa-bars"></i></a>
+            <a class="nav-link" data-widget="pushmenu" href="#" role="button" aria-label="Toggle navigation"><i class="fas fa-bars"></i></a>
+        </li>
+        <li class="nav-item" style="min-width: 0;">
+            <div class="adm-topbar-breadcrumb">
+                <a href="/admin">Admin Portal</a>
+                <span aria-hidden="true">/</span>
+                <span class="adm-crumb-current" id="admTopbarCurrent">Overview</span>
+            </div>
         </li>
     </ul>
-    <ul class="navbar-nav ml-auto">
+    <ul class="navbar-nav ml-auto align-items-center" style="gap: 8px;">
         <li class="nav-item">
-            <a class="nav-link" data-widget="fullscreen" href="#" role="button">
-                <i class="fas fa-expand-arrows-alt"></i>
+            <a class="adm-topbar-action" href="/admin/notifications" title="Notifications Manager">
+                <i class="fas fa-bell" style="font-size: 11px;"></i>
+                <span class="d-none d-sm-inline">Alerts</span>
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="adm-topbar-action" href="/home">
+                <i class="fas fa-external-link-alt" style="font-size: 11px;"></i>
+                <span class="d-none d-sm-inline">Open website</span>
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="adm-topbar-action adm-topbar-action-danger" href="/admin/logout">
+                <i class="fas fa-sign-out-alt" style="font-size: 11px;"></i>
+                <span class="d-none d-sm-inline">Sign out</span>
             </a>
         </li>
     </ul>
 </nav>
-<aside class="main-sidebar sidebar-dark-primary elevation-4">
-    <div class="sidebar" style="margin-top: 0;">
-        <div class="user-panel mt-3 pb-3 mb-3 d-flex">
-            <div class="image">
-                <img src="/images/avatar.svg" class="img-circle elevation-2" alt="User Image">
+<aside class="main-sidebar sidebar-dark-primary">
+    <div class="sidebar">
+        <a href="/admin" class="adm-brand-link">
+            <span class="adm-brand-mark">D</span>
+            <span>
+                <span class="adm-brand-name">Drakon Maxx</span>
+                <span class="adm-brand-sub">Admin Portal</span>
+            </span>
+        </a>
+
+        <nav style="flex: 1;">
+            <div class="adm-nav-group">
+                <div class="adm-nav-group-label">Overview</div>
+                <ul class="nav nav-pills nav-sidebar flex-column" data-widget="treeview" role="menu" data-accordion="false">
+                    <li class="nav-item">
+                        <a href="/admin" class="nav-link">
+                            <i class="nav-icon fas fa-th-large"></i>
+                            <p>Dashboard</p>
+                        </a>
+                    </li>
+                </ul>
             </div>
-            <div class="info">
-                <a href="#" class="d-block">Admin | DigiSlay</a>
+
+            <div class="adm-nav-group">
+                <div class="adm-nav-group-label">Users & Finance</div>
+                <ul class="nav nav-pills nav-sidebar flex-column" role="menu">
+                    <li class="nav-item">
+                        <a href="/admin/manager/members" class="nav-link">
+                            <i class="nav-icon fas fa-user-friends"></i>
+                            <p>Users</p>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="/admin/manager/recharge" class="nav-link">
+                            <i class="nav-icon fas fa-arrow-down"></i>
+                            <p>Deposits</p>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="/admin/manager/withdraw" class="nav-link">
+                            <i class="nav-icon fas fa-arrow-up"></i>
+                            <p>Withdrawals</p>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="/admin/transactions" class="nav-link">
+                            <i class="nav-icon fas fa-exchange-alt"></i>
+                            <p>Transaction History</p>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="/admin/manager/ctv" class="nav-link">
+                            <i class="nav-icon fas fa-users"></i>
+                            <p>Collaborators</p>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="/admin/referrals" class="nav-link">
+                            <i class="nav-icon fas fa-sitemap"></i>
+                            <p>Referrals</p>
+                        </a>
+                    </li>
+                </ul>
             </div>
-        </div>
-        <nav class="mt-2">
-            <ul class="nav nav-pills nav-sidebar flex-column" data-widget="treeview" role="menu" data-accordion="false">
+
+            <div class="adm-nav-group">
+                <div class="adm-nav-group-label">Games</div>
+                <ul class="nav nav-pills nav-sidebar flex-column" role="menu">
+                    <li class="nav-item">
+                        <a href="/admin/games" class="nav-link">
+                            <i class="nav-icon fas fa-gamepad"></i>
+                            <p>Game Overview</p>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="/admin/manager/index" class="nav-link">
+                            <i class="nav-icon fas fa-bullseye"></i>
+                            <p>WinGo</p>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="/admin/manager/5d" class="nav-link">
+                            <i class="nav-icon fas fa-layer-group"></i>
+                            <p>5D Lottery</p>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="/admin/manager/k3" class="nav-link">
+                            <i class="nav-icon fas fa-dice"></i>
+                            <p>K3 Dice</p>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="adm-nav-group">
+                <div class="adm-nav-group-label">Engagement & Care</div>
+                <ul class="nav nav-pills nav-sidebar flex-column" role="menu">
+                    <li class="nav-item">
+                        <a href="/admin/notifications" class="nav-link">
+                            <i class="nav-icon fas fa-bell"></i>
+                            <p>Notifications</p>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="/admin/promotions" class="nav-link">
+                            <i class="nav-icon fas fa-bullhorn"></i>
+                            <p>Promotions</p>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="/admin/support" class="nav-link">
+                            <i class="nav-icon fas fa-headset"></i>
+                            <p>Customer Support</p>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="/admin/manager/createBonus" class="nav-link">
+                            <i class="nav-icon fas fa-gift"></i>
+                            <p>Giftcodes</p>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="adm-nav-group">
+                <div class="adm-nav-group-label">System & Security</div>
+                <ul class="nav nav-pills nav-sidebar flex-column" role="menu">
+                    <li class="nav-item">
+                        <a href="/admin/logs" class="nav-link">
+                            <i class="nav-icon fas fa-clipboard-list"></i>
+                            <p>Activity Logs</p>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="/admin/manager/levelSetting" class="nav-link">
+                            <i class="nav-icon fas fa-sliders-h"></i>
+                            <p>Level Settings</p>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="/admin/manager/CreatedSalaryRecord" class="nav-link">
+                            <i class="nav-icon fas fa-wallet"></i>
+                            <p>Salary Records</p>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="/admin/manager/settings" class="nav-link">
+                            <i class="nav-icon fas fa-cog"></i>
+                            <p>Settings & Security</p>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </nav>
+
+        <div class="adm-sidebar-footer">
+            <ul class="nav nav-pills nav-sidebar flex-column" role="menu">
                 <li class="nav-item">
-                    <a href="/admin/manager/index" class="nav-link">
-                        <i class="nav-icon fas fa-tachometer-alt"></i>
-                        <p>Wingo</p>
-                        <span class="right badge badge-primary">Vip</span>
+                    <a href="/admin/logout" class="nav-link">
+                        <i class="nav-icon fas fa-sign-out-alt"></i>
+                        <p>Sign Out</p>
                     </a>
                 </li>
-                <li class="nav-item">
-                    <a href="/admin/manager/5d" class="nav-link">
-                        <i class="nav-icon fas fa-tachometer-alt"></i>
-                        <p>5D</p>
-                        <span class="right badge badge-danger">New</span>
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a href="/admin/manager/k3" class="nav-link">
-                        <i class="nav-icon fas fa-tachometer-alt"></i>
-                        <p>K3</p>
-                        <span class="right badge badge-danger">New</span>
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a href="/admin/manager/members" class="nav-link">
-                        <i class="nav-icon fa fa-user-circle"></i>
-                        <p>Members</p>
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a href="/admin/manager/ctv" class="nav-link">
-                        <i class="nav-icon fa fa-users"></i>
-                        <p>Collaborator</p>
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a href="/admin/manager/statistical" class="nav-link">
-                        <i class="nav-icon fas fa-chart-pie"></i>
-                        <p>Create Collaborator</p>
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a href="/admin/manager/recharge" class="nav-link">
-                        <i class="nav-icon fa fa-credit-card-alt"></i>
-                        <p>Browse Recharge</p>
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a href="/admin/manager/withdraw" class="nav-link">
-                        <i class="nav-icon fa fa-bank"></i>
-                        <p>Browse Withdrawal</p>
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a href="/admin/manager/levelSetting" class="nav-link">
-                        <i class="nav-icon fa fa-cogs"></i>
-                        <p>Level Setting</p>
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a href="/admin/manager/copyGamingCommissions" class="nav-link">
-                        <i class="nav-icon fa fa-list"></i>
-                        <p>Copy Gaming Commissions</p>
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a href="/admin/manager/CreatedSalaryRecord" class="nav-link">
-                        <i class="nav-icon fa fa-cogs"></i>
-                        <p>Created Salary</p>
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a href="/admin/manager/rechargeRecord" class="nav-link">
-                        <i class="nav-icon fa fa-list"></i>
-                        <p>Recharge (Approved)</p>
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a href="/admin/manager/withdrawRecord" class="nav-link">
-                        <i class="nav-icon fa fa-list"></i>
-                        <p>Withdrawal (Approved)</p>
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a href="/admin/manager/createBonus" class="nav-link">
-                        <i class="nav-icon fa fa-gift"></i>
-                        <p>Create Giftcode</p>
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a href="/admin/manager/settings" class="nav-link">
-                        <i class="nav-icon fa fa-cog"></i>
-                        <p>Settings</p>
-                    </a>
-                </li>
-              <!--   <li class="nav-item">
-                    <a href="/admin/manager/api" class="nav-link">
-                        <i class="nav-icon fa fa-link" aria-hidden="true"></i>
-                        <p>API</p>
-                    </a>
-                </li> -->
                 <li class="nav-item">
                     <a href="/home" class="nav-link">
-                        <i class="nav-icon fa fa-sign-out" aria-hidden="true"></i>
-                        <p>Go To Website</p>
+                        <i class="nav-icon fas fa-arrow-left"></i>
+                        <p>Back to website</p>
                     </a>
                 </li>
             </ul>
-        </nav>
+        </div>
     </div>
 </aside>
+<script>
+  (function () {
+    var path = window.location.pathname;
+    var labels = {
+      '/admin': 'Dashboard',
+      '/admin/dashboard': 'Dashboard',
+      '/admin-page': 'WinGo',
+      '/admin/manager/index': 'WinGo',
+      '/admin/manager/index/3': 'WinGo 3m',
+      '/admin/manager/index/5': 'WinGo 5m',
+      '/admin/manager/index/10': 'WinGo 10m',
+      '/admin/games': 'Game Overview',
+      '/admin/manager/5d': '5D Lottery',
+      '/admin/manager/k3': 'K3 Dice',
+      '/admin/manager/members': 'Users',
+      '/admin/manager/ctv': 'Collaborators',
+      '/admin/manager/statistical': 'Create collaborator',
+      '/admin/manager/copyGamingCommissions': 'Copy gaming commissions',
+      '/admin/referrals': 'Referrals',
+      '/admin/manager/recharge': 'Deposits',
+      '/admin/manager/withdraw': 'Withdrawals',
+      '/admin/manager/rechargeRecord': 'Deposit history',
+      '/admin/manager/withdrawRecord': 'Withdrawal history',
+      '/admin/transactions': 'Transaction History',
+      '/admin/notifications': 'Notifications',
+      '/admin/promotions': 'Promotions',
+      '/admin/support': 'Customer Support',
+      '/admin/logs': 'Activity Logs',
+      '/admin/manager/levelSetting': 'Level Settings',
+      '/admin/manager/CreatedSalaryRecord': 'Salary Records',
+      '/admin/manager/createBonus': 'Giftcodes',
+      '/admin/manager/settings': 'Settings & Security',
+    };
+    var crumb = document.getElementById('admTopbarCurrent');
+    if (crumb) {
+      crumb.textContent = labels[path] || (path.indexOf('/admin/member/info') === 0 ? 'Member profile' : 'Dashboard');
+    }
+    var links = document.querySelectorAll('.main-sidebar .nav-link');
+    links.forEach(function (link) {
+      var href = link.getAttribute('href');
+      if (
+        href === path ||
+        (path === '/admin/dashboard' && href === '/admin') ||
+        (path.indexOf('/admin/manager/index/') === 0 && href === '/admin/manager/index') ||
+        (path === '/admin/manager/rechargeRecord' && href === '/admin/manager/recharge') ||
+        (path === '/admin/manager/withdrawRecord' && href === '/admin/manager/withdraw') ||
+        (path === '/admin/manager/copyGamingCommissions' && href === '/admin/referrals')
+      ) {
+        link.classList.add('adm-active');
+      }
+    });
+  })();
+</script>

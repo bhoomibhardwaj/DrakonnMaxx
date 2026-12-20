@@ -3463,26 +3463,20 @@
         <div data-v-58c5e826="" data-v-9bebd08e="" class="navbar">
           <div
             data-v-58c5e826=""
-            class="navbar-fixed"
-            style="background: rgb(63, 63, 63)"
+            class="navbar-fixed dk-glass-navbar"
+            style="background: rgba(255, 255, 255, 0.72)"
           >
             <div data-v-58c5e826="" class="navbar__content">
               <div data-v-58c5e826="" class="navbar__content-left">
                 <div
                   data-v-9bebd08e=""
                   class="logo"
-                  style="
-                    background-image: url(/images/drakon-logo.svg);
-                    position: absolute;
-                    left: 50%;
-                    transform: translateX(-50%);
-                    width: 5.5rem;
-                    height: 1.18rem;
-                    background-repeat: no-repeat;
-                    background-size: contain;
-                    background-position: center;
-                  "
-                ></div>
+                  role="button"
+                  tabindex="0"
+                  aria-label="Drakon Home"
+                  onclick="window.location.href='/home'"
+                  onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();window.location.href='/home';}"
+                ><span class="dk-royal-wordmark">DRAKON</span></div>
                 <div data-v-9bebd08e="" class="languages">
                   <div data-v-187d09fa="" data-v-9bebd08e="">
                     <div data-v-187d09fa="" class="right">
@@ -3522,48 +3516,78 @@
           data-v-9bebd08e=""
           class="swiper swiper-initialized swiper-horizontal swiper-pointer-events my-swipe swiper-backface-hidden"
         >
-          <div class="slideshow-container">
-            <div class="mySlides">
+          <div class="slideshow-container dk-hero-stage">
+            <div class="mySlides dk-hero-slide">
               <img
-                src="./index_files/Banner_20240110082959xdnc.png"
+                src="/images/3d/drakon_hero_3d.jpg"
+                alt="Drakon 3D Glass Arena"
+                class="dk-hero-img"
                 style="width: 100%"
               />
+              <div class="dk-hero-overlay">
+                <span class="dk-hero-kicker">Drakon 3D Lounge</span>
+                <h2>Play in Luminous 3D</h2>
+                <p>Win Go · 5D · K3 · Live Rewards</p>
+              </div>
             </div>
-            <!-- <div class="mySlides ">
-            <img src="./index_files/Banner_20231125140847kw1d.png" style="width:100%">
-          </div> -->
-            <div class="mySlides">
-              <img
-                src="./index_files/Banner_20231104194139qiih.png"
-                style="width: 100%"
-              />
+            <div class="mySlides dk-hero-slide dk-hero-slide--mint">
+              <div class="dk-hero-split">
+                <div class="dk-hero-split-copy">
+                  <span class="dk-hero-kicker">Featured Arena</span>
+                  <h2>Win Go 3D</h2>
+                  <p>Fast color &amp; number rounds with instant results</p>
+                </div>
+                <img
+                  src="/images/3d/wingo_3d.jpg"
+                  alt="Win Go 3D Spheres"
+                  class="dk-hero-split-art"
+                />
+              </div>
             </div>
-            <!-- <div class="mySlides ">
-            <img src="./index_files/Banner_202311251408377776.png" style="width:100%">
-          </div> -->
-            <div class="mySlides">
-              <img
-                src="./index_files/Banner_20231128182652ptr8.png"
-                style="width: 100%"
-              />
+            <div class="mySlides dk-hero-slide dk-hero-slide--lavender">
+              <div class="dk-hero-split">
+                <div class="dk-hero-split-copy">
+                  <span class="dk-hero-kicker">Crystal Draw</span>
+                  <h2>5D &amp; K3 Dice</h2>
+                  <p>Colorful 3D rounds built for crisp, lively play</p>
+                </div>
+                <img
+                  src="/images/3d/fived_3d.jpg"
+                  alt="5D Crystal Cubes"
+                  class="dk-hero-split-art"
+                />
+              </div>
             </div>
-            <div class="mySlides">
-              <img
-                src="./index_files/Banner_20240110083058enng.png"
-                style="width: 100%"
-              />
+            <div class="mySlides dk-hero-slide dk-hero-slide--peach">
+              <div class="dk-hero-split">
+                <div class="dk-hero-split-copy">
+                  <span class="dk-hero-kicker">Triple Tumble</span>
+                  <h2>K3 Glass Dice</h2>
+                  <p>Vibrant translucent dice rolling every round</p>
+                </div>
+                <img
+                  src="/images/3d/k3_3d.jpg"
+                  alt="K3 3D Glass Dice"
+                  class="dk-hero-split-art"
+                />
+              </div>
             </div>
-            <div class="mySlides">
-              <img
-                src="./index_files/Banner_20240110083018keqf.png"
-                style="width: 100%"
-              />
+            <div class="mySlides dk-hero-slide dk-hero-slide--sky">
+              <div class="dk-hero-split">
+                <div class="dk-hero-split-copy">
+                  <span class="dk-hero-kicker">Coming Soon</span>
+                  <h2>Aviator Sky Jet</h2>
+                  <p>High-altitude thrills soaring into Drakon soon</p>
+                </div>
+                <img
+                  src="/images/3d/aviator_3d.jpg"
+                  alt="Aviator 3D Jet"
+                  class="dk-hero-split-art"
+                />
+              </div>
             </div>
           </div>
-          <br />
-          <div style="text-align: center">
-            <span class="dot"></span>
-            <span class="dot"></span>
+          <div class="dk-hero-dots" style="text-align: center">
             <span class="dot"></span>
             <span class="dot"></span>
             <span class="dot"></span>
@@ -3604,7 +3628,7 @@
             <div
               data-v-2f7ed6fa=""
               class="noticeBar__container-body-text"
-              style="color: #ffffff !important"
+              style="color: #0f172a !important"
             >
               <span>Welcome to Drakon Games</span>
             </div>
@@ -3651,76 +3675,90 @@
             >
               <div data-v-f0612e6a="" class="lottery_container-tab"></div>
               <div data-v-f0612e6a="" class="lottery_container-list">
-                <div data-v-f0612e6a="" class="lotterySlotItem" role="button" tabindex="0" onclick="openControlledGame('/win')" onkeydown="openControlledGameFromKeyboard(event, '/win')">
+                <div data-v-f0612e6a="" class="lotterySlotItem dk-game-tile dk-tile-1" role="button" tabindex="0" onclick="openControlledGame('/win')" onkeydown="openControlledGameFromKeyboard(event, '/win')">
                   <div data-v-f0612e6a="" class="lotterySlotItem_img">
                     <img
                       data-v-f0612e6a=""
-                      class=""
-                      data-origin="https://ossimg.bdgadminbdg.com/IndiaBDG/lotterycategory/lotterycategory_20240110062051do1k.png"
-                      src="./index_files/lotterycategory_20240110062051do1k.png"
+                      alt="Win Go 3D"
+                      src="/images/3d/wingo_3d.jpg"
                     />
                   </div>
                   <span data-v-f0612e6a="">Win Go</span>
                 </div>
-                <div data-v-f0612e6a="" class="lotterySlotItem" role="button" tabindex="0" onclick="openControlledGame('/5d')" onkeydown="openControlledGameFromKeyboard(event, '/5d')">
+                <div data-v-f0612e6a="" class="lotterySlotItem dk-game-tile dk-tile-2" role="button" tabindex="0" onclick="openControlledGame('/5d')" onkeydown="openControlledGameFromKeyboard(event, '/5d')">
                   <div data-v-f0612e6a="" class="lotterySlotItem_img">
                     <img
                       data-v-f0612e6a=""
-                      class=""
-                      data-origin="https://ossimg.bdgadminbdg.com/IndiaBDG/lotterycategory/lotterycategory_20240110062118e9kt.png"
-                      src="./index_files/lotterycategory_20240110062118e9kt.png"
+                      alt="5D 3D"
+                      src="/images/3d/fived_3d.jpg"
                     />
                   </div>
                   <span data-v-f0612e6a="">5D</span>
                 </div>
-                <div data-v-f0612e6a="" class="lotterySlotItem" role="button" tabindex="0" onclick="openControlledGame('/k3')" onkeydown="openControlledGameFromKeyboard(event, '/k3')">
+                <div data-v-f0612e6a="" class="lotterySlotItem dk-game-tile dk-tile-3" role="button" tabindex="0" onclick="openControlledGame('/k3')" onkeydown="openControlledGameFromKeyboard(event, '/k3')">
                   <div data-v-f0612e6a="" class="lotterySlotItem_img">
                     <img
                       data-v-f0612e6a=""
-                      class=""
-                      data-origin="https://ossimg.bdgadminbdg.com/IndiaBDG/lotterycategory/lotterycategory_20240110062111bt8e.png"
-                      src="./index_files/lotterycategory_20240110062111bt8e.png"
+                      alt="K3 3D"
+                      src="/images/3d/k3_3d.jpg"
                     />
                   </div>
                   <span data-v-f0612e6a="">K3</span>
                 </div>
-                <div data-v-f0612e6a="" class="lotterySlotItem">
+                <div data-v-f0612e6a="" class="lotterySlotItem dk-game-tile dk-tile-4">
                   <div data-v-f0612e6a="" class="lotterySlotItem_img">
                     <img
                       data-v-f0612e6a=""
-                      style="border-radius: 5px"
-                      class=""
-                      data-origin="https://ossimg.bdgadminbdg.com/IndiaBDG/lotterycategory/lotterycategory_20240110062111bt8e.png"
-                      src="./index_files/aviator.png"
+                      alt="Aviator 3D"
+                      src="/images/3d/aviator_3d.jpg"
                     />
                   </div>
-                  <span data-v-f0612e6a="">Aviator (Coming Soon)</span>
+                  <span data-v-f0612e6a="">Aviator (Soon)</span>
                 </div>
-                <div data-v-f0612e6a="" class="lotterySlotItem">
-                  <div data-v-f0612e6a="" class="lotterySlotItem_img">
-                    <img
-                      data-v-f0612e6a=""
-                      style="border-radius: 5px"
-                      class=""
-                      data-origin="https://ossimg.bdgadminbdg.com/IndiaBDG/lotterycategory/lotterycategory_20240110062111bt8e.png"
-                      src="./index_files/rou.png"
-                      onclick="window.location = '#'"
-                    />
+                <div data-v-f0612e6a="" class="lotterySlotItem dk-game-tile dk-tile-5">
+                  <div data-v-f0612e6a="" class="lotterySlotItem_img dk-roulette-art">
+                    <svg class="dk-3d-wheel-svg" viewBox="0 0 120 120" aria-label="Roulette Prism Coming Soon">
+                      <defs>
+                        <radialGradient id="dkWheelBg" cx="35%" cy="28%" r="78%">
+                          <stop offset="0%" stop-color="#fff1f2"/>
+                          <stop offset="52%" stop-color="#e9d5ff"/>
+                          <stop offset="100%" stop-color="#bae6fd"/>
+                        </radialGradient>
+                        <linearGradient id="dkRim" x1="0%" y1="0%" x2="100%" y2="100%">
+                          <stop offset="0%" stop-color="#38bdf8"/>
+                          <stop offset="50%" stop-color="#8b5cf6"/>
+                          <stop offset="100%" stop-color="#f472b6"/>
+                        </linearGradient>
+                        <radialGradient id="dkCore" cx="35%" cy="30%" r="70%">
+                          <stop offset="0%" stop-color="#ffffff"/>
+                          <stop offset="55%" stop-color="#fde68a"/>
+                          <stop offset="100%" stop-color="#f59e0b"/>
+                        </radialGradient>
+                      </defs>
+                      <rect width="120" height="120" fill="url(#dkWheelBg)"/>
+                      <g class="dk-wheel-spin">
+                        <circle cx="60" cy="56" r="36" fill="none" stroke="url(#dkRim)" stroke-width="11" opacity="0.92"/>
+                        <path d="M60 20 A36 36 0 0 1 96 56 L60 56 Z" fill="#38bdf8" opacity="0.55"/>
+                        <path d="M96 56 A36 36 0 0 1 60 92 L60 56 Z" fill="#f472b6" opacity="0.55"/>
+                        <path d="M60 92 A36 36 0 0 1 24 56 L60 56 Z" fill="#34d399" opacity="0.55"/>
+                        <path d="M24 56 A36 36 0 0 1 60 20 L60 56 Z" fill="#a78bfa" opacity="0.55"/>
+                        <circle cx="60" cy="56" r="24" fill="rgba(255,255,255,0.52)" stroke="#ffffff" stroke-width="2"/>
+                        <circle cx="60" cy="56" r="11" fill="url(#dkCore)" stroke="#ffffff" stroke-width="2"/>
+                      </g>
+                      <polygon points="60,12 54,23 66,23" fill="#ec4899" stroke="#ffffff" stroke-width="1.5"/>
+                    </svg>
                   </div>
-                  <span data-v-f0612e6a="">Coming Soon...</span>
+                  <span data-v-f0612e6a="">Spin (Soon)</span>
                 </div>
-                <div data-v-f0612e6a="" class="lotterySlotItem">
+                <div data-v-f0612e6a="" class="lotterySlotItem dk-game-tile dk-tile-6">
                   <div data-v-f0612e6a="" class="lotterySlotItem_img">
                     <img
                       data-v-f0612e6a=""
-                      style="border-radius: 5px"
-                      class=""
-                      data-origin="https://ossimg.bdgadminbdg.com/IndiaBDG/lotterycategory/lotterycategory_20240110062111bt8e.png"
-                      src="./index_files/trxh.png"
-                      onclick="window.location = '#'"
+                      alt="TRX Prism 3D"
+                      src="/images/3d/trx_3d.jpg"
                     />
                   </div>
-                  <span data-v-f0612e6a="">Coming Soon...</span>
+                  <span data-v-f0612e6a="">TRX (Soon)</span>
                 </div>
               </div>
             </div>
@@ -3827,7 +3865,7 @@
                 >
                   <img
                     data-v-84210c68=""
-                    src="https://www.bigdaddygame2.com/assets/png/1-c7e4efc8.png"
+                    src="/assets/png/1-c7e4efc8.png"
                     class="ar-lazyload"
                     data-origin="https://www.bigdaddygame2.com/assets/png/6-7c7f5203.png"
                   />
@@ -3947,7 +3985,8 @@
                 >
                   <img
                     data-v-84210c68=""
-                    data-img="https://www.bigdaddygame2.com/assets/png/avatar-fa220f51.png"
+                    src="/assets/png/avatar-fa220f51.png"
+                    data-img="/assets/png/avatar-fa220f51.png"
                     class="ar-lazyload"
                     data-origin="https://www.bigdaddygame2.com/assets/png/10-29a6603e.png"
                   />
@@ -4495,7 +4534,7 @@
         var images = [
           "/assets/png/8-ea087ede.png",
           "/assets/png/avatar-fa220f51.png",
-          "https://www.bigdaddygame2.com/assets/png/1-c7e4efc8.png",
+          "/assets/png/1-c7e4efc8.png",
           "/assets/png/4-12a0d0c5.png",
           "/assets/png/16-cf8e1441.png",
         ];
@@ -4616,65 +4655,40 @@
       });
     </script>
     <script>
-      // Define the URL
-      const url = "https://91trade.club/api/webapi/GetUserInfo";
+      (function () {
+        const url = "/api/webapi/GetUserInfo";
+        fetch(url, { credentials: "same-origin", cache: "no-store" })
+          .then((response) => {
+            if (!response.ok) return null;
+            return response.json();
+          })
+          .then((payload) => {
+            if (!payload || payload.status !== true || !payload.data) return;
+            const totalRecharge = Number(payload.data.totalRecharge || 0);
+            const totals = [200000, 100000, 28000, 12000, 6000, 3000, 300];
 
-      // Send a GET request using fetch
-      fetch(url)
-        .then((response) => {
-          // Check if response is successful
-          if (!response.ok) {
-            throw new Error("Network response was not ok");
-          }
-          // Parse the JSON response
-          return response.json();
-        })
-        .then((data) => {
-          // Display the response data
-          console.log(data);
-          // Access and display the totalRecharge value
-          console.log("totalRecharge:", data.totalRecharge);
-          const totalRecharge = data.totalRecharge;
-
-          // Array of total values
-          const totals = [200000, 100000, 28000, 12000, 6000, 3000, 300];
-
-          // Function to fetch data from the API and update progress bars
-          function updateProgressBars(total, progressBarId, progressTextId) {
-            let progressBar = document.getElementById(progressBarId);
-            let progressText = document.getElementById(progressTextId);
-            let progress = 0;
-            let intervalMs = 100;
-
-            function updateProgress() {
-              let percentage = (progress / total) * 100;
+            function updateProgressBars(total, progressBarId, progressTextId) {
+              const progressBar = document.getElementById(progressBarId);
+              const progressText = document.getElementById(progressTextId);
+              if (!progressBar || !progressText) return;
+              const clamped = Math.max(0, Math.min(totalRecharge, total));
+              const percentage = (clamped / total) * 100;
               progressBar.style.width = percentage + "%";
-              progressText.textContent = progress + "/" + total;
+              progressText.textContent = clamped + "/" + total;
             }
 
-            let interval = setInterval(() => {
-              if (progress >= totalRecharge) {
-                clearInterval(interval);
-              }
-
-              updateProgress();
-              progress += 10;
-            }, intervalMs);
-          }
-
-          // Iterate over the totals array and update progress bars
-          for (let i = 0; i < totals.length; i++) {
-            updateProgressBars(
-              totals[i],
-              "progressBar" + i,
-              "progressText" + i,
-            );
-          }
-        })
-        .catch((error) => {
-          // Handle any errors
-          console.error("There was a problem with the fetch operation:", error);
-        });
+            for (let i = 0; i < totals.length; i++) {
+              updateProgressBars(
+                totals[i],
+                "progressBar" + i,
+                "progressText" + i,
+              );
+            }
+          })
+          .catch(() => {
+            // Silently ignore when member is unauthenticated or offline
+          });
+      })();
     </script>
 
     <script>
@@ -4685,6 +4699,7 @@
         let i;
         let slides = document.getElementsByClassName("mySlides");
         let dots = document.getElementsByClassName("dot");
+        if (!slides.length) return;
         for (i = 0; i < slides.length; i++) {
           slides[i].style.display = "none";
         }
@@ -4696,19 +4711,24 @@
           dots[i].className = dots[i].className.replace(" active", "");
         }
         slides[slideIndex - 1].style.display = "block";
-        dots[slideIndex - 1].className += " active";
+        if (dots[slideIndex - 1]) {
+          dots[slideIndex - 1].className += " active";
+        }
         setTimeout(showSlides, 5000); // Change image every 5 seconds
       }
     </script>
-    <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.9.1/dist/umd/popper.min.js"></script>
     <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
     <script>
-      document
-        .querySelector(".van-button__text")
-        .addEventListener("click", function () {
-          document.querySelector(".van-popup").style.display = "none";
-        });
+      (function () {
+        var closePopupBtn = document.querySelector(".van-button__text");
+        var popupEl = document.querySelector(".van-popup");
+        if (closePopupBtn && popupEl) {
+          closePopupBtn.addEventListener("click", function () {
+            popupEl.style.display = "none";
+          });
+        }
+      })();
     </script>
   </body>
 </html>

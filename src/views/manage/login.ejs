@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= needsSetup ? 'Setup Admin Portal' : 'Admin Sign In' %> | Drakon Maxx</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f1f5ff;
+      --surface: linear-gradient(145deg, rgba(255, 255, 255, 0.9) 0%, rgba(255, 255, 255, 0.68) 100%);
+      --border: rgba(255, 255, 255, 0.96);
+      --border-subtle: rgba(79, 70, 229, 0.16);
+      --primary: #4f46e5;
+      --cyan: #0ea5e9;
+      --pink: #ec4899;
+      --text: #0f172a;
+      --text-secondary: #334155;
+      --text-muted: #64748b;
+      --danger: #e11d48;
+      --success: #059669;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      min-height: 100%;
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(ellipse 60% 50% at 10% 10%, rgba(56, 189, 248, 0.36), transparent 62%),
+        radial-gradient(ellipse 52% 48% at 92% 12%, rgba(244, 114, 182, 0.28), transparent 60%),
+        radial-gradient(ellipse 55% 46% at 85% 90%, rgba(52, 211, 153, 0.28), transparent 60%),
+        radial-gradient(ellipse 52% 46% at 14% 88%, rgba(251, 191, 36, 0.22), transparent 60%);
+      color: var(--text);
+      font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+    }
+    .auth-shell {
+      width: min(450px, 100%);
+      perspective: 1200px;
+    }
+    .auth-brand {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 13px;
+      margin-bottom: 24px;
+    }
+    .auth-mark {
+      width: 46px;
+      height: 46px;
+      border-radius: 15px;
+      background: linear-gradient(135deg, #38bdf8 0%, #4f46e5 56%, #ec4899 100%);
+      color: #ffffff;
+      border: 1.5px solid rgba(255, 255, 255, 0.78);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 22px;
+      font-weight: 800;
+      box-shadow: 0 5px 0 #3730a3, 0 14px 28px rgba(79, 70, 229, 0.34);
+    }
+    .auth-brand-title {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      background: linear-gradient(135deg, #0f172a 0%, #4f46e5 65%, #db2777 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .auth-brand-sub {
+      display: block;
+      font-size: 11px;
+      color: var(--primary);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      font-weight: 700;
+    }
+    .auth-card {
+      background: var(--surface);
+      backdrop-filter: blur(26px) saturate(190%);
+      -webkit-backdrop-filter: blur(26px) saturate(190%);
+      border: 1.5px solid var(--border);
+      border-radius: 24px;
+      padding: 32px 30px;
+      box-shadow:
+        0 28px 60px -16px rgba(79, 70, 229, 0.22),
+        0 10px 24px -8px rgba(236, 72, 153, 0.14),
+        inset 0 2px 2px rgba(255, 255, 255, 1),
+        inset 0 -3px 10px rgba(79, 70, 229, 0.06);
+      transition: transform 0.25s ease;
+    }
+    .auth-card:hover {
+      transform: translateY(-2px);
+    }
+    .auth-heading {
+      margin: 0 0 6px;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 23px;
+      font-weight: 800;
+      color: var(--text);
+    }
+    .auth-desc {
+      margin: 0 0 22px;
+      font-size: 13.5px;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+    .auth-notice {
+      padding: 12px 14px;
+      border-radius: 13px;
+      border: 1px solid rgba(79, 70, 229, 0.22);
+      background: linear-gradient(135deg, rgba(224, 242, 254, 0.85) 0%, rgba(237, 233, 254, 0.8) 100%);
+      font-size: 12.5px;
+      color: #3730a3;
+      margin-bottom: 18px;
+      line-height: 1.45;
+      font-weight: 500;
+    }
+    .auth-error {
+      padding: 11px 13px;
+      border-radius: 12px;
+      border: 1px solid rgba(225, 29, 72, 0.3);
+      background: #fff1f2;
+      font-size: 12.5px;
+      color: var(--danger);
+      margin-bottom: 16px;
+      font-weight: 600;
+    }
+    .auth-error[hidden] { display: none; }
+    .field { margin-bottom: 15px; }
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+    input {
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: 12px;
+      border: 1px solid var(--border-subtle);
+      background: rgba(255, 255, 255, 0.92);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 14px;
+      outline: none;
+      box-shadow: inset 0 2px 4px rgba(15, 23, 42, 0.04);
+      transition: border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+    input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.16);
+    }
+    .submit-btn {
+      width: 100%;
+      margin-top: 10px;
+      padding: 13px 18px;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.72);
+      background: linear-gradient(135deg, #38bdf8 0%, #4f46e5 56%, #ec4899 100%);
+      color: #ffffff;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 14.5px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 5px 0 #3730a3, 0 14px 26px rgba(79, 70, 229, 0.34);
+      transition: transform 0.14s ease, box-shadow 0.14s ease, opacity 0.14s ease;
+    }
+    .submit-btn:hover { transform: translateY(-2px); box-shadow: 0 7px 0 #3730a3, 0 18px 30px rgba(236, 72, 153, 0.34); }
+    .submit-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 #3730a3, 0 8px 16px rgba(79, 70, 229, 0.24); }
+    .submit-btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+    .auth-foot {
+      margin-top: 20px;
+      text-align: center;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+    .auth-foot a {
+      color: var(--primary);
+      text-decoration: none;
+      font-weight: 700;
+    }
+    .auth-foot a:hover { color: var(--pink); text-decoration: underline; }
+  </style>
+</head>
+
+<body>
+  <main class="auth-shell">
+    <div class="auth-brand">
+      <span class="auth-mark">D</span>
+      <div>
+        <span class="auth-brand-title">Drakon Maxx</span>
+        <span class="auth-brand-sub">Admin Console</span>
+      </div>
+    </div>
+
+    <section class="auth-card">
+      <h1 class="auth-heading"><%= needsSetup ? 'Claim administrator access' : 'Administrator sign in' %></h1>
+      <p class="auth-desc">
+        <% if (needsSetup) { %>
+          Create the primary administrator credentials for this workspace. Once saved, this setup form locks automatically.
+        <% } else { %>
+          Sign in with your administrator credentials to manage users, approvals, games, notifications, and support.
+        <% } %>
+      </p>
+
+      <% if (needsSetup) { %>
+        <div class="auth-notice">
+          First-run security setup: choose a strong password (8+ characters). You can also manage this later via Platform Settings.
+        </div>
+      <% } %>
+
+      <div class="auth-error" id="authError" hidden role="alert"></div>
+
+      <form id="adminAuthForm" data-mode="<%= needsSetup ? 'setup' : 'login' %>" data-next="<%= nextPath || '/admin' %>">
+        <% if (needsSetup) { %>
+          <div class="field">
+            <label for="displayName">Display name</label>
+            <input id="displayName" name="displayName" type="text" placeholder="Platform Owner" value="Drakon Administrator" autocomplete="name" required>
+          </div>
+        <% } %>
+
+        <div class="field">
+          <label for="email">Administrator email</label>
+          <input id="email" name="email" type="email" value="<%= adminEmail || 'admin@drakonmaxx.local' %>" placeholder="admin@drakonmaxx.local" autocomplete="username" required>
+        </div>
+
+        <div class="field">
+          <label for="password"><%= needsSetup ? 'Create password' : 'Password' %></label>
+          <input id="password" name="password" type="password" placeholder="Enter password" autocomplete="<%= needsSetup ? 'new-password' : 'current-password' %>" minlength="<%= needsSetup ? 8 : 1 %>" required>
+        </div>
+
+        <% if (needsSetup) { %>
+          <div class="field">
+            <label for="confirmPassword">Confirm password</label>
+            <input id="confirmPassword" name="confirmPassword" type="password" placeholder="Re-enter password" autocomplete="new-password" minlength="8" required>
+          </div>
+        <% } %>
+
+        <button type="submit" class="submit-btn" id="submitBtn">
+          <%= needsSetup ? 'Create Admin Account & Enter Portal' : 'Sign In to Admin Portal' %>
+        </button>
+      </form>
+    </section>
+
+    <div class="auth-foot">
+      <a href="/home">&larr; Return to Drakon Maxx website</a>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      var form = document.getElementById('adminAuthForm');
+      var errEl = document.getElementById('authError');
+      var btn = document.getElementById('submitBtn');
+      var mode = form.getAttribute('data-mode');
+      var nextPath = form.getAttribute('data-next') || '/admin';
+
+      function showError(msg) {
+        errEl.textContent = msg || 'Unable to sign in.';
+        errEl.hidden = false;
+      }
+
+      form.addEventListener('submit', async function (e) {
+        e.preventDefault();
+        errEl.hidden = true;
+        var email = document.getElementById('email').value.trim();
+        var password = document.getElementById('password').value;
+        var payload = { email: email, password: password, next: nextPath };
+        var endpoint = '/api/admin/auth/login';
+
+        if (mode === 'setup') {
+          var confirmPassword = document.getElementById('confirmPassword').value;
+          if (password !== confirmPassword) {
+            return showError('Passwords do not match.');
+          }
+          payload.displayName = document.getElementById('displayName').value.trim();
+          payload.confirmPassword = confirmPassword;
+          endpoint = '/api/admin/auth/setup';
+        }
+
+        btn.disabled = true;
+        var prevText = btn.textContent;
+        btn.textContent = mode === 'setup' ? 'Securing account…' : 'Signing in…';
+
+        try {
+          var res = await fetch(endpoint, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+            credentials: 'same-origin',
+            body: JSON.stringify(payload),
+          });
+          var data = await res.json().catch(function () { return {}; });
+          if (!res.ok || data.status !== true) {
+            showError(data.message || 'Authentication failed.');
+            btn.disabled = false;
+            btn.textContent = prevText;
+            return;
+          }
+          window.location.href = data.redirect || '/admin';
+        } catch (err) {
+          showError('Network error. Please try again.');
+          btn.disabled = false;
+          btn.textContent = prevText;
+        }
+      });
+    })();
+  </script>
+</body>
+
+</html>

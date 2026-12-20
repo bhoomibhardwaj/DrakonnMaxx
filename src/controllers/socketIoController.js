@@ -1,5 +1,11 @@
 const sendMessageAdmin = (io) => {
     io.on('connection', (socket) => {
+        socket.on('notification:subscribe', (payload) => {
+            const userKey = String(payload?.userKey || '').trim().slice(0, 64);
+            if (userKey && userKey !== 'guest') {
+                socket.join(`user:${userKey}`);
+            }
+        });
         socket.on('data-server_2', (msg) => {
             io.emit('data-server_2', msg);
         });
@@ -9,11 +15,9 @@ const sendMessageAdmin = (io) => {
         socket.on('data-server-3', (msg) => {
             io.emit('data-server-3', msg);
         });
-        // socket.on("disconnect", () => {
-        // console.log('a user disconnect ' + socket.id);
-        // });
     });
-} 
+};
+
 export default {
     sendMessageAdmin,
-}
+};

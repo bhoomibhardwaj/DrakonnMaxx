@@ -21,7 +21,7 @@
 
   <style>
     .active {
-      background-color: #007bff !important;
+      background-color: #2563eb !important;
     }
 
     /* Chrome, Safari, Edge, Opera */
@@ -39,40 +39,44 @@
     }
 
     #list-orders .item {
-      padding: 5px 0;
+      padding: 8px 0;
       text-align: center;
+      border-bottom: 1px solid #f1f5f9;
+      font-family: "JetBrains Mono", monospace;
+      font-variant-numeric: tabular-nums;
+      font-size: 13px;
     }
 
     .box .li[data-v-a9660e98] {
       display: block;
-      height: 13px;
-      width: 13px;
+      height: 12px;
+      width: 12px;
       border-radius: 50%;
       margin: 0 0.13333rem;
     }
 
     .van-col .goItem .c-tc .green {
-      background-color: #5cba47;
+      background-color: #16a34a;
     }
 
     .van-col .goItem .c-tc .red {
-      background-color: #fb4e4e;
+      background-color: #dc2626;
     }
 
     .van-col .goItem .c-tc .violet {
-      background-color: #eb43dd;
+      background-color: #7c3aed;
     }
 
     .van-col .c-tc .green {
-      color: #5cba47;
+      color: #16a34a;
     }
 
     .van-col .c-tc .red {
-      color: #fb4e4e;
+      color: #dc2626;
     }
 
     .van-col .c-tc .violet {
-      color: #eb43dd;
+      color: #7c3aed;
     }
 
     .goItem .c-row-center {
@@ -81,23 +85,24 @@
     }
 
     .game {
-      background-color: #e67e22 !important;
+      background-color: #eff6ff !important;
+      color: #2563eb !important;
       cursor: pointer;
     }
   </style>
 </head>
 
-<body class="hold-transition dark-mode sidebar-mini layout-fixed layout-navbar-fixed layout-footer-fixed">
+<body class="hold-transition sidebar-mini layout-fixed layout-navbar-fixed">
   <div class="wrapper">
     <%- include('nav') %>
       <div class="content-wrapper">
-        <div class="content-header">
-          <div class="container-fluid">
-            <div class="row mb-2">
-              <div class="col-sm-6">
-                <h1 class="m-0">Dashboard V5</h1>
-              </div>
-            </div>
+        <div class="adm-page-header">
+          <div>
+            <h1 class="adm-page-title">Wingo control</h1>
+            <p class="adm-page-subtitle">Live bet distribution, round history, and next-result overrides</p>
+          </div>
+          <div class="adm-header-actions">
+            <a href="/admin" class="adm-btn adm-btn-secondary adm-btn-sm">Back to overview</a>
           </div>
         </div>
         <section class="content">

@@ -1,11 +1,9 @@
 $(window).on('load', function () {
-    setTimeout(() => {
-        $('#preloader').fadeOut(0);
-    }, 100);
-})
+    $('#preloader').fadeOut(120);
+});
 $(document).ready(function () {
-    $(`a[href="${window.location.pathname}"]`).addClass('active');
-    $(`a[href="${window.location.pathname}"]`).css('pointerEvents', 'none');
+    setTimeout(() => { $('#preloader').fadeOut(120); }, 250);
+    $(`a[href="${window.location.pathname}"]`).addClass('adm-active');
 });
 
 $('.back-to-tops').click(function() {

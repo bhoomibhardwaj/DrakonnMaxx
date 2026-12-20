@@ -6,7 +6,7 @@ import { FIXED_DEPOSIT_PLANS, REFERRAL_MAX_LEVEL } from "../config/copyGamingPla
 
 const homePage = async (req, res) => {
     const [settings] = await connection.query('SELECT `app` FROM admin');
-    let app = settings[0].app;
+    let app = settings[0]?.app || "Drakon";
     return res.render("home/index.ejs", { app });
 }
 
@@ -77,7 +77,8 @@ const transfer = async (req, res) => {
 const mianPage = async (req, res) => {
     let auth = req.cookies.auth;
     const [user] = await connection.query('SELECT `level` FROM users WHERE `token` = ? ', [auth]);
-    let level = user[0].level;
+    const isMockMode = (process.env.SKIP_DB || '').toString().trim().toLowerCase() === 'true';
+    let level = user[0]?.level ?? (isMockMode ? 1 : 0);
     return res.render("member/index.ejs", { level });
 }
 const aboutPage = async (req, res) => {

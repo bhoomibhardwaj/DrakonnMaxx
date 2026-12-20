@@ -1,5 +1,7 @@
 import connection from "../config/connectDB.js";
 import { REFERRAL_MAX_LEVEL } from "../config/copyGamingPlans.js";
+import { getAdminSessionFromReq, getClientIp, verifySameOriginRequest } from "../utils/adminAuth.js";
+import { sendTemplateNotification, logAdminAction } from "../utils/platformStore.js";
 import jwt from 'jsonwebtoken'
 import md5 from "md5";
 import dotenv from 'dotenv';
@@ -74,6 +76,10 @@ const addMoneyToUser = async (db, phone, amount) => {
 
     params.push(phone);
     return db.query(`UPDATE users SET ${assignments.join(', ')} WHERE phone = ?`, params);
+}
+
+const dashboardPage = async (req, res) => {
+    return res.render("manage/dashboard.ejs");
 }
 
 const adminPage = async (req, res) => {
@@ -225,33 +231,41 @@ const settings = async (req, res) => {
 }
 
 
-// xác nhận admin
+// Verify authenticated administrator session (RBAC protected)
 const middlewareAdminController = async (req, res, next) => {
-    if (isLocalBypass) {
+    const wantsJson = req.path.startsWith('/api/') || String(req.headers.accept || '').includes('application/json');
+    if (!verifySameOriginRequest(req)) {
+        return res.status(403).json({ status: false, message: 'Invalid request origin.' });
+    }
+
+    // 1. Primary path: dedicated signed Admin Portal session cookie
+    const adminSession = getAdminSessionFromReq(req);
+    if (adminSession) {
+        req.adminSession = adminSession;
         return next();
     }
-    // xác nhận token
+
+    // 2. Secondary path: existing level-1 admin user authenticated via app cookie (when DB connected)
     const auth = req.cookies.auth;
-    if (!auth) {
-        return res.redirect("/login");
-    }
-    const [rows] = await connection.execute('SELECT `token`,`level`, `status` FROM `users` WHERE `token` = ? AND veri = 1', [auth]);
-    if (!rows) {
-        return res.redirect("/login");
-    }
-    try {
-        if (auth == rows[0].token && rows[0].status == 1) {
-            if (isLocalBypass || rows[0].level == 1) {
-                next();
-            } else {
-                return res.redirect("/home");
+    if (auth && !isLocalBypass) {
+        try {
+            const [rows] = await connection.execute('SELECT `token`,`level`,`status`,`phone`,`name_user` FROM `users` WHERE `token` = ? AND veri = 1', [auth]);
+            if (rows && rows[0] && auth == rows[0].token && rows[0].status == 1 && Number(rows[0].level) === 1) {
+                req.adminSession = {
+                    email: rows[0].phone,
+                    displayName: rows[0].name_user || 'Admin',
+                    role: 'admin',
+                };
+                return next();
             }
-        } else {
-            return res.redirect("/login");
-        }
-    } catch (error) {
-        return res.redirect("/login");
+        } catch {}
     }
+
+    if (wantsJson) {
+        return res.status(401).json({ status: false, message: 'Administrator sign-in required.' });
+    }
+    const nextUrl = encodeURIComponent(req.originalUrl || '/admin');
+    return res.redirect(`/admin/login?next=${nextUrl}`);
 }
 
 const totalJoin = async (req, res) => {
@@ -329,7 +343,8 @@ const listMember = async (req, res) => {
         ORDER BY u.id DESC
         LIMIT ?, ?
     `, [pageno, safeLimit]);
-    const [[total_users]] = await connection.query(`SELECT COUNT(*) AS total FROM users WHERE veri = 1`);
+    const [totalUserRows] = await connection.query(`SELECT COUNT(*) AS total FROM users WHERE veri = 1`);
+    const total_users = totalUserRows[0] || { total: 0 };
     return res.status(200).json({
         message: 'Success',
         status: true,
@@ -465,12 +480,12 @@ const statistical2 = async (req, res) => {
     const [recharge_today] = await connection.query(`SELECT SUM(money) as total FROM recharge WHERE status = 1 AND today = ?`, [timerJoin2()]);
     const [withdraw_today] = await connection.query(`SELECT SUM(money) as total FROM withdraw WHERE status = 1 AND today = ?`, [timerJoin2()]);
 
-    let win = wingo[0].total;
-    let loss = wingo2[0].total;
-    let usersOnline = users[0].total;
-    let usersOffline = users2[0].total;
-    let recharges = recharge[0].total;
-    let withdraws = withdraw[0].total;
+    let win = wingo[0]?.total || 0;
+    let loss = wingo2[0]?.total || 0;
+    let usersOnline = users[0]?.total || 0;
+    let usersOffline = users2[0]?.total || 0;
+    let recharges = recharge[0]?.total || 0;
+    let withdraws = withdraw[0]?.total || 0;
     return res.status(200).json({
         message: 'Success',
         status: true,
@@ -480,8 +495,8 @@ const statistical2 = async (req, res) => {
         usersOffline: usersOffline,
         recharges: recharges,
         withdraws: withdraws,
-        rechargeToday: recharge_today[0].total,
-        withdrawToday: withdraw_today[0].total,
+        rechargeToday: recharge_today[0]?.total || 0,
+        withdrawToday: withdraw_today[0]?.total || 0,
     });
 }
 
@@ -707,8 +722,8 @@ const userInfo = async (req, res) => {
 
 const recharge = async (req, res) => {
     let auth = req.cookies.auth;
-    if (!auth) {
-        return res.status(200).json({
+    if (!auth && !req.adminSession && !isLocalBypass) {
+        return res.status(401).json({
             message: 'Failed',
             status: false,
             timeStamp: timeNow,
@@ -734,8 +749,8 @@ const settingGet = async (req, res) => {
 
 
         let auth = req.cookies.auth;
-        if (!auth) {
-            return res.status(200).json({
+        if (!auth && !req.adminSession && !isLocalBypass) {
+            return res.status(401).json({
                 message: 'Failed',
                 status: false,
                 timeStamp: timeNow,
@@ -788,7 +803,7 @@ const rechargeDuyet = async (req, res) => {
     };
     const formattedTime = timeIST.toLocaleString("en-US", options);
     // console.log(id);
-    if (!auth || !id || !type) {
+    if ((!auth && !req.adminSession) || !id || !type) {
         return res.status(200).json({
             message: 'Failed',
             status: false,
@@ -845,6 +860,20 @@ const rechargeDuyet = async (req, res) => {
             }
 
             await db.commit();
+            await sendTemplateNotification({
+                code: 'deposit_approved',
+                vars: { amount: baseMoney },
+                targetUserKey: String(userPhone),
+                io: req.app.get('io'),
+            });
+            await logAdminAction({
+                actor: req.adminSession?.email || 'admin',
+                actorRole: req.adminSession?.role || 'admin',
+                action: 'deposit_approved',
+                target: `recharge#${id}`,
+                details: `Approved deposit of ₹${baseMoney} for ${userPhone}.`,
+                ip: getClientIp(req),
+            });
             return res.status(200).json({
                 message: 'Successful application confirmation',
                 status: true,
@@ -863,7 +892,24 @@ const rechargeDuyet = async (req, res) => {
         }
     }
     if (type == 'delete') {
+        const [existing] = await connection.query(`SELECT * FROM recharge WHERE id = ? LIMIT 1`, [id]);
         const result = await connection.query(`UPDATE recharge SET status = 2 WHERE id = ? AND status = 0`, [id]);
+        if (getAffectedRows(result) > 0 && existing?.[0]) {
+            await sendTemplateNotification({
+                code: 'deposit_rejected',
+                vars: { amount: Number(existing[0].money || 0) },
+                targetUserKey: String(existing[0].phone || ''),
+                io: req.app.get('io'),
+            });
+            await logAdminAction({
+                actor: req.adminSession?.email || 'admin',
+                actorRole: req.adminSession?.role || 'admin',
+                action: 'deposit_rejected',
+                target: `recharge#${id}`,
+                details: `Rejected deposit of ₹${existing[0].money || 0} for ${existing[0].phone || ''}.`,
+                ip: getClientIp(req),
+            });
+        }
 
         return res.status(200).json({
             message: getAffectedRows(result) ? 'Cancellation successful' : 'Recharge was already processed',
@@ -910,7 +956,7 @@ const handlWithdraw = async (req, res) => {
     let id = req.body.id;
     let type = req.body.type;
     let remark = req.body.remark; // Get the remark from the request body
-    if (!auth || !id || !type) {
+    if ((!auth && !req.adminSession) || !id || !type) {
         return res.status(200).json({
             message: 'Failed',
             status: false,
@@ -918,8 +964,24 @@ const handlWithdraw = async (req, res) => {
         });
     }
     if (type == 'confirm') {
-        await connection.query(`UPDATE withdraw SET status = 1 WHERE id = ?`, [id]);
+        const [result] = await connection.query(`UPDATE withdraw SET status = 1 WHERE id = ? AND status = 0`, [id]);
         const [info] = await connection.query(`SELECT * FROM withdraw WHERE id = ?`, [id]);
+        if (info?.[0] && Number(result?.affectedRows || 0) > 0) {
+            await sendTemplateNotification({
+                code: 'withdrawal_approved',
+                vars: { amount: Number(info[0].money || 0) },
+                targetUserKey: String(info[0].phone || ''),
+                io: req.app.get('io'),
+            });
+            await logAdminAction({
+                actor: req.adminSession?.email || 'admin',
+                actorRole: req.adminSession?.role || 'admin',
+                action: 'withdrawal_approved',
+                target: `withdraw#${id}`,
+                details: `Approved withdrawal of ₹${info[0].money || 0} for ${info[0].phone || ''}.`,
+                ip: getClientIp(req),
+            });
+        }
         return res.status(200).json({
             message: 'Successful application confirmation',
             status: true,
@@ -927,9 +989,25 @@ const handlWithdraw = async (req, res) => {
         });
     }
     if (type == 'delete') {
-        await connection.query(`UPDATE withdraw SET status = 2, remark = ? WHERE id = ?`, [remark, id]); // Update the status and remark
+        const [result] = await connection.query(`UPDATE withdraw SET status = 2, remark = ? WHERE id = ? AND status = 0`, [remark || '', id]);
         const [info] = await connection.query(`SELECT * FROM withdraw WHERE id = ?`, [id]);
-        await connection.query('UPDATE users SET money = money + ? WHERE phone = ? ', [info[0].money, info[0].phone]);
+        if (info?.[0] && Number(result?.affectedRows || 0) > 0) {
+            await connection.query('UPDATE users SET money = money + ? WHERE phone = ? ', [info[0].money, info[0].phone]);
+            await sendTemplateNotification({
+                code: 'withdrawal_rejected',
+                vars: { amount: Number(info[0].money || 0), remark: remark ? ` Reason: ${remark}` : '' },
+                targetUserKey: String(info[0].phone || ''),
+                io: req.app.get('io'),
+            });
+            await logAdminAction({
+                actor: req.adminSession?.email || 'admin',
+                actorRole: req.adminSession?.role || 'admin',
+                action: 'withdrawal_rejected',
+                target: `withdraw#${id}`,
+                details: `Rejected and refunded withdrawal of ₹${info[0].money || 0} for ${info[0].phone || ''}.`,
+                ip: getClientIp(req),
+            });
+        }
         return res.status(200).json({
             message: 'Cancel successfully',
             status: true,
@@ -950,8 +1028,8 @@ const settingBank = async (req, res) => {
         let qr = req.body.qr;
         let typer = req.body.typer;
 
-        if (!auth || !typer) {
-            return res.status(200).json({
+        if ((!auth && !req.adminSession) || !typer) {
+            return res.status(400).json({
                 message: 'Failed',
                 status: false,
                 timeStamp: timeNow,
@@ -959,6 +1037,14 @@ const settingBank = async (req, res) => {
         }
         if (typer == 'bank') {
             await connection.query(`UPDATE bank_recharge SET name_bank = ?, name_user = ?, stk = ? WHERE type = 'bank'`, [name_bank, name, info]);
+            await logAdminAction({
+                actor: req.adminSession?.email || 'admin',
+                actorRole: req.adminSession?.role || 'admin',
+                action: 'settings_bank_updated',
+                target: 'bank_recharge:bank',
+                details: `Updated bank deposit account (${name_bank || '—'}).`,
+                ip: getClientIp(req),
+            });
             return res.status(200).json({
                 message: 'Successful change',
                 status: true,
@@ -984,7 +1070,15 @@ const settingBank = async (req, res) => {
 
             await connection.query("INSERT INTO bank_recharge SET name_bank = ?, name_user = ?, stk = ?, qr_code_image = ?, type = 'momo'", [
                 bankName, username, upiId, usdtWalletAddress
-            ])
+            ]);
+            await logAdminAction({
+                actor: req.adminSession?.email || 'admin',
+                actorRole: req.adminSession?.role || 'admin',
+                action: 'settings_upi_updated',
+                target: 'bank_recharge:momo',
+                details: `Updated UPI / USDT deposit details (${bankName || '—'}).`,
+                ip: getClientIp(req),
+            });
 
             return res.status(200).json({
                 message: 'Successfully changed',
@@ -1012,14 +1106,22 @@ const settingCskh = async (req, res) => {
     let telegram = req.body.telegram;
     let cskh = req.body.cskh;
     let myapp_web = req.body.myapp_web;
-    if (!auth || !cskh || !telegram) {
-        return res.status(200).json({
+    if ((!auth && !req.adminSession) || !cskh || !telegram) {
+        return res.status(400).json({
             message: 'Failed',
             status: false,
             timeStamp: timeNow,
         });
     }
     await connection.query(`UPDATE admin SET telegram = ?, cskh = ?, app = ?`, [telegram, cskh, myapp_web]);
+    await logAdminAction({
+        actor: req.adminSession?.email || 'admin',
+        actorRole: req.adminSession?.role || 'admin',
+        action: 'settings_links_updated',
+        target: 'admin_links',
+        details: 'Updated Telegram, support, and app links.',
+        ip: getClientIp(req),
+    });
     return res.status(200).json({
         message: 'Successful change',
         status: true,
@@ -1030,7 +1132,7 @@ const banned = async (req, res) => {
     let auth = req.cookies.auth;
     let id = req.body.id;
     let type = req.body.type;
-    if (!auth || !id) {
+    if ((!auth && !req.adminSession) || !id) {
         return res.status(200).json({
             message: 'Failed',
             status: false,
@@ -1039,9 +1141,25 @@ const banned = async (req, res) => {
     }
     if (type == 'open') {
         await connection.query(`UPDATE users SET status = 1 WHERE id = ?`, [id]);
+        await logAdminAction({
+            actor: req.adminSession?.email || 'admin',
+            actorRole: req.adminSession?.role || 'admin',
+            action: 'user_activated',
+            target: `user#${id}`,
+            details: `Activated user account ID ${id}.`,
+            ip: getClientIp(req),
+        });
     }
     if (type == 'close') {
         await connection.query(`UPDATE users SET status = 2 WHERE id = ?`, [id]);
+        await logAdminAction({
+            actor: req.adminSession?.email || 'admin',
+            actorRole: req.adminSession?.role || 'admin',
+            action: 'user_suspended',
+            target: `user#${id}`,
+            details: `Suspended user account ID ${id}.`,
+            ip: getClientIp(req),
+        });
     }
     return res.status(200).json({
         message: 'Successful change',
@@ -1205,12 +1323,12 @@ const listRedenvelops = async (req, res) => {
 
 const settingbuff = async (req, res) => {
     let auth = req.cookies.auth;
-    let id_user = req.body.id_user;
-    let buff_acc = req.body.buff_acc;
-    let money_value = req.body.money_value;
-    if (!id_user || !buff_acc || !money_value) {
-        return res.status(200).json({
-            message: 'Failed',
+    let id_user = String(req.body.id_user || '').trim();
+    let buff_acc = String(req.body.buff_acc || '').trim();
+    let amount = Number(req.body.money_value);
+    if ((!auth && !req.adminSession) || !id_user || !['1', '2'].includes(buff_acc) || !Number.isFinite(amount) || amount <= 0) {
+        return res.status(400).json({
+            message: 'Enter a valid account ID, operation, and positive amount.',
             status: false,
             timeStamp: timeNow,
         });
@@ -1219,18 +1337,33 @@ const settingbuff = async (req, res) => {
 
     if (user_id.length > 0) {
         if (buff_acc == '1') {
-            await connection.query(`UPDATE users SET money = money + ? WHERE id_user = ?`, [money_value, id_user]);
+            await connection.query(`UPDATE users SET money = money + ? WHERE id_user = ?`, [amount, id_user]);
         }
         if (buff_acc == '2') {
-            await connection.query(`UPDATE users SET money = money - ? WHERE id_user = ?`, [money_value, id_user]);
+            const currentBal = Number(user_id[0].money || 0);
+            if (currentBal < amount) {
+                return res.status(400).json({
+                    message: 'Insufficient member balance for debit.',
+                    status: false,
+                });
+            }
+            await connection.query(`UPDATE users SET money = money - ? WHERE id_user = ?`, [amount, id_user]);
         }
+        await logAdminAction({
+            actor: req.adminSession?.email || 'admin',
+            actorRole: req.adminSession?.role || 'admin',
+            action: buff_acc == '1' ? 'balance_credit' : 'balance_debit',
+            target: `user#${id_user}`,
+            details: `${buff_acc == '1' ? 'Credited' : 'Debited'} ₹${amount} on account ${id_user}.`,
+            ip: getClientIp(req),
+        });
         return res.status(200).json({
             message: 'Successful change',
             status: true,
         });
     } else {
-        return res.status(200).json({
-            message: 'Successful change',
+        return res.status(404).json({
+            message: 'Account ID not found.',
             status: false,
         });
     }
@@ -2175,6 +2308,7 @@ const getSalary = async (req, res) => {
 
 
 export default {
+    dashboardPage,
     adminPage,
     adminPage3,
     adminPage5,

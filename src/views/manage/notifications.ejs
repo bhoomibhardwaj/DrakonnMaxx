@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Notifications Management | Drakon Maxx Admin</title>
+  <link rel="stylesheet" href="/plugins/fontawesome-free/css/all.min.css">
+  <link rel="stylesheet" href="/plugins/overlayScrollbars/css/OverlayScrollbars.min.css">
+  <link rel="stylesheet" href="/dist/css/adminlte.min.css">
+  <link rel="stylesheet" href="/css/admin.css">
+  <link rel="stylesheet" href="/css/admin-modern.css">
+</head>
+
+<body class="hold-transition sidebar-mini layout-fixed layout-navbar-fixed">
+  <div class="wrapper">
+    <%- include('nav') %>
+
+    <div class="content-wrapper">
+      <div class="adm-page-header">
+        <div>
+          <h1 class="adm-page-title">Notifications Management</h1>
+          <p class="adm-page-subtitle">Send targeted or broadcast alerts, manage templates, and control notification categories</p>
+        </div>
+        <div class="adm-header-actions">
+          <button type="button" class="adm-btn adm-btn-secondary" id="notifRefreshBtn">Refresh</button>
+        </div>
+      </div>
+
+      <div class="adm-tabs" role="tablist">
+        <button type="button" class="adm-tab is-active" data-tab="compose">Compose & History</button>
+        <button type="button" class="adm-tab" data-tab="templates">Templates</button>
+        <button type="button" class="adm-tab" data-tab="categories">Category Controls</button>
+      </div>
+
+      <!-- Tab: Compose & History -->
+      <section data-panel="compose">
+        <div class="adm-main-grid">
+          <div class="adm-card">
+            <div class="adm-card-header">
+              <div>
+                <h2 class="adm-card-title">Send notification</h2>
+                <p class="adm-card-desc">Deliver immediately over live Socket.IO or schedule for later</p>
+              </div>
+            </div>
+            <div class="adm-card-body">
+              <div id="notifFormMsg" style="display:none;margin-bottom:14px;padding:10px 12px;border-radius:9px;font-size:13px;"></div>
+              <form id="notifForm">
+                <div class="adm-field">
+                  <label class="adm-label" for="nTitle">Title</label>
+                  <input class="adm-input" id="nTitle" maxlength="160" placeholder="e.g. Scheduled maintenance notice" required>
+                </div>
+                <div class="adm-field">
+                  <label class="adm-label" for="nMessage">Message</label>
+                  <textarea class="adm-textarea" id="nMessage" rows="4" maxlength="1200" placeholder="Write a clear, helpful message for members…" required></textarea>
+                </div>
+                <div class="adm-two-col" style="margin-bottom: 0; gap: 12px;">
+                  <div class="adm-field">
+                    <label class="adm-label" for="nCategory">Category</label>
+                    <select class="adm-select" id="nCategory"></select>
+                  </div>
+                  <div class="adm-field">
+                    <label class="adm-label" for="nPriority">Priority</label>
+                    <select class="adm-select" id="nPriority">
+                      <option value="normal">Normal</option>
+                      <option value="important">Important</option>
+                      <option value="urgent">Urgent</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="adm-two-col" style="margin-bottom: 0; gap: 12px;">
+                  <div class="adm-field">
+                    <label class="adm-label" for="nTargetType">Audience</label>
+                    <select class="adm-select" id="nTargetType">
+                      <option value="all">All members</option>
+                      <option value="user">Specific member (phone or ID)</option>
+                      <option value="group">Group (members / collaborators / admins)</option>
+                    </select>
+                  </div>
+                  <div class="adm-field" id="nTargetValueWrap" style="display:none;">
+                    <label class="adm-label" for="nTargetValue">Target value</label>
+                    <input class="adm-input" id="nTargetValue" placeholder="Phone, user ID, or role">
+                  </div>
+                </div>
+                <div class="adm-field">
+                  <label class="adm-label" for="nSchedule">Schedule (optional)</label>
+                  <input class="adm-input" type="datetime-local" id="nSchedule">
+                </div>
+                <button type="submit" class="adm-btn adm-btn-primary" id="nSubmitBtn" style="width:100%;">Send Notification</button>
+              </form>
+            </div>
+          </div>
+
+          <div class="adm-card">
+            <div class="adm-card-header">
+              <div>
+                <h2 class="adm-card-title">Delivery summary</h2>
+                <p class="adm-card-desc">Live counts from stored notifications</p>
+              </div>
+            </div>
+            <div class="adm-card-body">
+              <div class="adm-queue-item">
+                <div><p class="adm-queue-title">Total notifications</p><p class="adm-queue-sub">Broadcast, targeted, and scheduled</p></div>
+                <span class="adm-queue-amount" id="statNotifTotal">0</span>
+              </div>
+              <div class="adm-queue-item">
+                <div><p class="adm-queue-title">Sent immediately</p><p class="adm-queue-sub">Dispatched to member inboxes</p></div>
+                <span class="adm-queue-amount" id="statNotifSent">0</span>
+              </div>
+              <div class="adm-queue-item">
+                <div><p class="adm-queue-title">Scheduled</p><p class="adm-queue-sub">Queued for future delivery</p></div>
+                <span class="adm-queue-amount" id="statNotifSched">0</span>
+              </div>
+              <div class="adm-queue-item">
+                <div><p class="adm-queue-title">Total member reads</p><p class="adm-queue-sub">Confirmed read receipts</p></div>
+                <span class="adm-queue-amount" id="statNotifReads">0</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="adm-card">
+          <div class="adm-card-header">
+            <div>
+              <h2 class="adm-card-title">Sent & scheduled history</h2>
+              <p class="adm-card-desc">Audit read counts, targets, and categories</p>
+            </div>
+          </div>
+          <div class="adm-table-wrap">
+            <table class="adm-table">
+              <thead>
+                <tr>
+                  <th>Title</th>
+                  <th>Category</th>
+                  <th>Audience</th>
+                  <th>Status</th>
+                  <th class="adm-text-right">Reads</th>
+                  <th>Created</th>
+                </tr>
+              </thead>
+              <tbody id="notifHistoryBody">
+                <tr><td colspan="6"><div class="adm-skeleton" style="width:100%;height:22px;"></div></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tab: Templates -->
+      <section data-panel="templates" hidden>
+        <div class="adm-card">
+          <div class="adm-card-header">
+            <div>
+              <h2 class="adm-card-title">Automated notification templates</h2>
+              <p class="adm-card-desc">Edit wording triggered automatically on deposit, withdrawal, support, and promotion events</p>
+            </div>
+          </div>
+          <div class="adm-card-body" id="templatesContainer">
+            <div class="adm-skeleton" style="width:100%;height:60px;"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tab: Categories -->
+      <section data-panel="categories" hidden>
+        <div class="adm-card">
+          <div class="adm-card-header">
+            <div>
+              <h2 class="adm-card-title">Category delivery controls</h2>
+              <p class="adm-card-desc">Enable or pause individual notification categories platform-wide</p>
+            </div>
+          </div>
+          <div class="adm-card-body" id="categoriesContainer">
+            <div class="adm-skeleton" style="width:100%;height:60px;"></div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- Bulk Broadcast Confirmation Modal -->
+  <div class="adm-modal-backdrop" id="bulkModal" hidden role="dialog" aria-modal="true" aria-labelledby="bulkModalTitle">
+    <div class="adm-modal">
+      <h3 class="adm-modal-title" id="bulkModalTitle">Confirm broadcast notification</h3>
+      <p class="adm-modal-body" id="bulkModalBody">This message will be delivered to all members on Drakon Maxx. Please confirm before sending.</p>
+      <div class="adm-modal-actions">
+        <button type="button" class="adm-btn adm-btn-secondary" id="bulkCancelBtn">Cancel</button>
+        <button type="button" class="adm-btn adm-btn-primary" id="bulkConfirmBtn">Confirm & Send</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/plugins/jquery/jquery.min.js"></script>
+  <script src="/plugins/bootstrap/js/bootstrap.bundle.min.js"></script>
+  <script src="/dist/js/adminlte.js"></script>
+  <script>
+    (function () {
+      const esc = (v) => String(v ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+      const fmtDate = (v) => {
+        if (!v) return '—';
+        const d = new Date(Number(v) || v);
+        return isNaN(d.getTime()) ? String(v) : d.toLocaleString();
+      };
+      let pendingPayload = null;
+
+      // Tabs
+      document.querySelectorAll('.adm-tab').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const target = btn.getAttribute('data-tab');
+          document.querySelectorAll('.adm-tab').forEach((b) => b.classList.toggle('is-active', b === btn));
+          document.querySelectorAll('[data-panel]').forEach((p) => { p.hidden = p.getAttribute('data-panel') !== target; });
+        });
+      });
+
+      const targetTypeEl = document.getElementById('nTargetType');
+      const targetWrap = document.getElementById('nTargetValueWrap');
+      targetTypeEl.addEventListener('change', () => {
+        targetWrap.style.display = targetTypeEl.value === 'all' ? 'none' : 'block';
+      });
+
+      function showBanner(msg, ok) {
+        const el = document.getElementById('notifFormMsg');
+        el.style.display = 'block';
+        el.style.border = ok ? '1px solid rgba(5,150,105,0.35)' : '1px solid rgba(225,29,72,0.35)';
+        el.style.background = ok ? '#ecfdf5' : '#fff1f2';
+        el.style.color = ok ? '#047857' : '#be123c';
+        el.textContent = msg;
+      }
+
+      async function loadAll() {
+        const res = await fetch('/api/admin/notifications', { cache: 'no-store' });
+        const data = await res.json();
+        if (!res.ok || !data.status) return;
+
+        const categories = Array.isArray(data.categories) ? data.categories : [];
+        const templates = Array.isArray(data.templates) ? data.templates : [];
+        const notifications = Array.isArray(data.notifications) ? data.notifications : [];
+
+        // Populate category dropdown
+        const catSel = document.getElementById('nCategory');
+        const prevVal = catSel.value;
+        catSel.innerHTML = categories.map((c) => `<option value="${esc(c.code)}">${esc(c.label)}</option>`).join('');
+        if (prevVal) catSel.value = prevVal;
+
+        // Summary counters
+        document.getElementById('statNotifTotal').textContent = notifications.length;
+        document.getElementById('statNotifSent').textContent = notifications.filter((n) => n.status === 'sent').length;
+        document.getElementById('statNotifSched').textContent = notifications.filter((n) => n.status === 'scheduled').length;
+        document.getElementById('statNotifReads').textContent = notifications.reduce((s, n) => s + Number(n.read_count || 0), 0);
+
+        // History table
+        const tbody = document.getElementById('notifHistoryBody');
+        if (!notifications.length) {
+          tbody.innerHTML = `<tr><td colspan="6"><div class="adm-empty"><p class="adm-empty-title">No notifications yet</p><p class="adm-empty-desc" style="margin-bottom:0;">Use the form above to send your first announcement or account update.</p></div></td></tr>`;
+        } else {
+          tbody.innerHTML = notifications.map((n) => `
+            <tr>
+              <td>
+                <div style="font-weight:600;">${esc(n.title)}</div>
+                <div style="font-size:12px;color:var(--adm-text-muted);max-width:340px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(n.message)}</div>
+              </td>
+              <td style="text-transform:capitalize;color:var(--adm-primary-light);">${esc(n.category)}</td>
+              <td class="adm-mono">${esc(n.target_type)}${n.target_value ? ': ' + esc(n.target_value) : ''}</td>
+              <td><span class="${n.status === 'sent' ? 'adm-status-live' : 'adm-status-warn'}">${esc(n.status)}</span></td>
+              <td class="adm-text-right adm-mono">${Number(n.read_count || 0)}</td>
+              <td class="adm-mono" style="font-size:12px;color:var(--adm-text-secondary);white-space:nowrap;">${esc(fmtDate(n.created_at))}</td>
+            </tr>`).join('');
+        }
+
+        // Templates editor
+        const tplEl = document.getElementById('templatesContainer');
+        tplEl.innerHTML = templates.map((t) => `
+          <div style="padding:16px;border:1px solid var(--adm-border-subtle);border-radius:14px;margin-bottom:12px;background:rgba(255,255,255,0.72);box-shadow:0 6px 18px -10px rgba(79,70,229,0.16);">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:10px;flex-wrap:wrap;">
+              <div>
+                <strong style="color:var(--adm-primary-light);">${esc(t.name)}</strong>
+                <span class="adm-mono" style="font-size:11.5px;color:var(--adm-text-muted);margin-left:8px;">${esc(t.code)}</span>
+              </div>
+              <button type="button" class="adm-btn adm-btn-secondary adm-btn-sm" data-save-tpl="${esc(t.id)}">Save template</button>
+            </div>
+            <div class="adm-field">
+              <label class="adm-label">Subject line</label>
+              <input class="adm-input" id="tpl-title-${esc(t.id)}" value="${esc(t.title_template)}">
+            </div>
+            <div class="adm-field" style="margin-bottom:0;">
+              <label class="adm-label">Message body</label>
+              <textarea class="adm-textarea" rows="2" id="tpl-body-${esc(t.id)}">${esc(t.body_template)}</textarea>
+            </div>
+          </div>`).join('');
+
+        tplEl.querySelectorAll('[data-save-tpl]').forEach((btn) => {
+          btn.addEventListener('click', async () => {
+            const id = btn.getAttribute('data-save-tpl');
+            const title_template = document.getElementById(`tpl-title-${id}`).value;
+            const body_template = document.getElementById(`tpl-body-${id}`).value;
+            btn.disabled = true;
+            const r = await fetch(`/api/admin/notifications/templates/${encodeURIComponent(id)}`, {
+              method: 'PUT',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ title_template, body_template }),
+            });
+            btn.disabled = false;
+            btn.textContent = r.ok ? 'Saved' : 'Failed';
+            setTimeout(() => { btn.textContent = 'Save template'; }, 1500);
+          });
+        });
+
+        // Categories toggles
+        const catEl = document.getElementById('categoriesContainer');
+        catEl.innerHTML = categories.map((c) => `
+          <div class="adm-queue-item">
+            <div>
+              <p class="adm-queue-title">${esc(c.label)}</p>
+              <p class="adm-queue-sub adm-mono">${esc(c.code)}</p>
+            </div>
+            <label class="adm-switch" aria-label="Toggle ${esc(c.label)}">
+              <input type="checkbox" data-cat-code="${esc(c.code)}" ${c.enabled ? 'checked' : ''}>
+              <span class="adm-switch-track"></span>
+            </label>
+          </div>`).join('');
+
+        catEl.querySelectorAll('[data-cat-code]').forEach((chk) => {
+          chk.addEventListener('change', async () => {
+            const code = chk.getAttribute('data-cat-code');
+            const enabled = chk.checked;
+            await fetch(`/api/admin/notifications/categories/${encodeURIComponent(code)}`, {
+              method: 'PUT',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ enabled }),
+            });
+          });
+        });
+      }
+
+      async function sendNotification(payload) {
+        const btn = document.getElementById('nSubmitBtn');
+        btn.disabled = true;
+        try {
+          const res = await fetch('/api/admin/notifications', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload),
+          });
+          const data = await res.json();
+          if (!res.ok || !data.status) {
+            showBanner(data.message || 'Could not send notification.', false);
+          } else {
+            showBanner(data.notification.status === 'scheduled' ? 'Notification scheduled.' : 'Notification sent live.', true);
+            document.getElementById('notifForm').reset();
+            targetWrap.style.display = 'none';
+            await loadAll();
+          }
+        } catch {
+          showBanner('Network error sending notification.', false);
+        } finally {
+          btn.disabled = false;
+        }
+      }
+
+      document.getElementById('notifForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const payload = {
+          title: document.getElementById('nTitle').value.trim(),
+          message: document.getElementById('nMessage').value.trim(),
+          category: document.getElementById('nCategory').value,
+          priority: document.getElementById('nPriority').value,
+          targetType: targetTypeEl.value,
+          targetValue: document.getElementById('nTargetValue').value.trim(),
+          scheduledAt: document.getElementById('nSchedule').value || '',
+        };
+        if (payload.targetType === 'all') {
+          pendingPayload = payload;
+          document.getElementById('bulkModalBody').textContent =
+            `You are about to ${payload.scheduledAt ? 'schedule' : 'send'} "${payload.title}" to ALL members. Proceed?`;
+          document.getElementById('bulkModal').hidden = false;
+        } else {
+          sendNotification(payload);
+        }
+      });
+
+      document.getElementById('bulkCancelBtn').addEventListener('click', () => {
+        pendingPayload = null;
+        document.getElementById('bulkModal').hidden = true;
+      });
+      document.getElementById('bulkConfirmBtn').addEventListener('click', () => {
+        document.getElementById('bulkModal').hidden = true;
+        if (pendingPayload) {
+          const p = pendingPayload;
+          pendingPayload = null;
+          sendNotification(p);
+        }
+      });
+      document.getElementById('notifRefreshBtn').addEventListener('click', loadAll);
+
+      loadAll();
+    })();
+  </script>
+</body>
+
+</html>

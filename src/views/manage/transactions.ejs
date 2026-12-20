@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Transaction History | Drakon Maxx Admin</title>
+  <link rel="stylesheet" href="/plugins/fontawesome-free/css/all.min.css">
+  <link rel="stylesheet" href="/plugins/overlayScrollbars/css/OverlayScrollbars.min.css">
+  <link rel="stylesheet" href="/dist/css/adminlte.min.css">
+  <link rel="stylesheet" href="/css/admin.css">
+  <link rel="stylesheet" href="/css/admin-modern.css">
+</head>
+
+<body class="hold-transition sidebar-mini layout-fixed layout-navbar-fixed">
+  <div class="wrapper">
+    <%- include('nav') %>
+
+    <div class="content-wrapper">
+      <div class="adm-page-header">
+        <div>
+          <h1 class="adm-page-title">Transaction History</h1>
+          <p class="adm-page-subtitle">Unified ledger across member deposits, withdrawals, and referral commissions</p>
+        </div>
+        <div class="adm-header-actions">
+          <a href="/admin/manager/recharge" class="adm-btn adm-btn-secondary">Pending Deposits</a>
+          <a href="/admin/manager/withdraw" class="adm-btn adm-btn-primary">Pending Withdrawals</a>
+        </div>
+      </div>
+
+      <div class="adm-card">
+        <div class="adm-card-body">
+          <div class="adm-filter-bar">
+            <input class="adm-input" id="txSearch" placeholder="Search ID, phone, or method…" style="min-width:240px;">
+            <select class="adm-select" id="txKind">
+              <option value="">All types</option>
+              <option value="deposit">Deposits</option>
+              <option value="withdrawal">Withdrawals</option>
+              <option value="referral">Referral commissions</option>
+            </select>
+            <select class="adm-select" id="txStatus">
+              <option value="">All statuses</option>
+              <option value="pending">Pending</option>
+              <option value="completed">Completed</option>
+              <option value="rejected">Rejected</option>
+            </select>
+            <button type="button" class="adm-btn adm-btn-primary" id="txApplyBtn">Filter</button>
+          </div>
+
+          <div class="adm-table-wrap">
+            <table class="adm-table">
+              <thead>
+                <tr>
+                  <th>Reference</th>
+                  <th>Type</th>
+                  <th>Member Phone</th>
+                  <th>Method / Note</th>
+                  <th>Status</th>
+                  <th class="adm-text-right">Amount</th>
+                  <th>Time</th>
+                </tr>
+              </thead>
+              <tbody id="txBody">
+                <tr><td colspan="7"><div class="adm-skeleton" style="width:100%;height:22px;"></div></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/plugins/jquery/jquery.min.js"></script>
+  <script src="/plugins/bootstrap/js/bootstrap.bundle.min.js"></script>
+  <script src="/dist/js/adminlte.js"></script>
+  <script>
+    (function () {
+      const esc = (v) => String(v ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+      const fmtMoney = (v) => '₹' + Number(v || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 });
+
+      async function load() {
+        const params = new URLSearchParams();
+        const q = document.getElementById('txSearch').value.trim();
+        const kind = document.getElementById('txKind').value;
+        const status = document.getElementById('txStatus').value;
+        if (q) params.set('q', q);
+        if (kind) params.set('kind', kind);
+        if (status) params.set('status', status);
+
+        const res = await fetch('/api/admin/transactions?' + params.toString(), { cache: 'no-store' });
+        const data = await res.json();
+        const rows = Array.isArray(data.transactions) ? data.transactions : [];
+        const tbody = document.getElementById('txBody');
+        if (!rows.length) {
+          tbody.innerHTML = `<tr><td colspan="7"><div class="adm-empty"><p class="adm-empty-title">No transactions match</p><p class="adm-empty-desc" style="margin-bottom:0;">Real deposits, withdrawals, and referral payouts will appear here automatically.</p></div></td></tr>`;
+          return;
+        }
+        tbody.innerHTML = rows.map((t) => {
+          const stClass = t.status === 'completed' ? 'adm-status-live' : t.status === 'rejected' ? 'adm-status-danger' : 'adm-status-warn';
+          return `
+            <tr>
+              <td class="adm-mono">${esc(t.id)}</td>
+              <td style="text-transform:capitalize;">${esc(t.kind)}</td>
+              <td class="adm-mono" style="color:var(--adm-text-secondary);">${esc(t.phone)}</td>
+              <td>${esc(t.method)}</td>
+              <td><span class="${stClass}" style="text-transform:capitalize;">${esc(t.status)}</span></td>
+              <td class="adm-text-right adm-mono" style="font-weight:600;color:var(--adm-primary-light);">${fmtMoney(t.amount)}</td>
+              <td class="adm-mono" style="font-size:12px;color:var(--adm-text-muted);">${esc(t.time || '—')}</td>
+            </tr>`;
+        }).join('');
+      }
+
+      document.getElementById('txApplyBtn').addEventListener('click', load);
+      document.getElementById('txSearch').addEventListener('keydown', (e) => { if (e.key === 'Enter') load(); });
+      load();
+    })();
+  </script>
+</body>
+
+</html>
