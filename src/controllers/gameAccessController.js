@@ -1,7 +1,7 @@
 import connection from "../config/connectDB.js";
 
 const isMockDatabase = String(process.env.SKIP_DB || "").trim().toLowerCase() === "true";
-let mockGamesEnabled = false;
+let mockGamesEnabled = true;
 let schemaPromise = null;
 
 const ensureGameAccessSchema = async () => {
@@ -12,13 +12,14 @@ const ensureGameAccessSchema = async () => {
             await connection.execute(`
                 CREATE TABLE IF NOT EXISTS game_access_settings (
                     id TINYINT UNSIGNED NOT NULL PRIMARY KEY,
-                    games_enabled TINYINT(1) NOT NULL DEFAULT 0,
+                    games_enabled TINYINT(1) NOT NULL DEFAULT 1,
                     updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
                 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
             `);
             await connection.execute(`
-                INSERT IGNORE INTO game_access_settings (id, games_enabled)
-                VALUES (1, 0)
+                INSERT INTO game_access_settings (id, games_enabled)
+                VALUES (1, 1)
+                ON DUPLICATE KEY UPDATE games_enabled = 1
             `);
         })().catch((error) => {
             schemaPromise = null;
