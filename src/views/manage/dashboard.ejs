@@ -127,10 +127,10 @@
           </div>
           <div class="adm-card-body">
             <div class="adm-chart-legend">
-              <span class="adm-chart-legend-item"><span class="adm-legend-swatch" style="background: #4f46e5;"></span>Deposits</span>
-              <span class="adm-chart-legend-item"><span class="adm-legend-swatch" style="background: #0ea5e9;"></span>Withdrawals</span>
-              <span class="adm-chart-legend-item"><span class="adm-legend-swatch" style="background: #10b981;"></span>Game wins</span>
-              <span class="adm-chart-legend-item"><span class="adm-legend-swatch" style="background: #ec4899;"></span>Game losses</span>
+              <span class="adm-chart-legend-item"><span class="adm-legend-swatch" style="background: #d4a646;"></span>Deposits</span>
+              <span class="adm-chart-legend-item"><span class="adm-legend-swatch" style="background: #38bdf8;"></span>Withdrawals</span>
+              <span class="adm-chart-legend-item"><span class="adm-legend-swatch" style="background: #34d399;"></span>Game wins</span>
+              <span class="adm-chart-legend-item"><span class="adm-legend-swatch" style="background: #f87171;"></span>Game losses</span>
             </div>
             <div id="admVolumeChart" style="min-height: 210px; display: flex; align-items: center; justify-content: center;">
               <div class="adm-skeleton" style="width: 100%; height: 180px;"></div>
@@ -314,10 +314,10 @@
       const renderVolumeChart = (stats) => {
         const container = document.getElementById('admVolumeChart');
         const series = [
-          { label: 'Deposits', value: Number(stats.recharges || 0), color: '#4f46e5' },
-          { label: 'Withdrawals', value: Number(stats.withdraws || 0), color: '#0ea5e9' },
-          { label: 'Game wins', value: Number(stats.win || 0), color: '#10b981' },
-          { label: 'Game losses', value: Number(stats.loss || 0), color: '#ec4899' },
+          { label: 'Deposits', value: Number(stats.recharges || 0), color: '#d4a646' },
+          { label: 'Withdrawals', value: Number(stats.withdraws || 0), color: '#38bdf8' },
+          { label: 'Game wins', value: Number(stats.win || 0), color: '#34d399' },
+          { label: 'Game losses', value: Number(stats.loss || 0), color: '#f87171' },
         ];
         const maxVal = Math.max(...series.map((s) => s.value), 0);
 
@@ -337,17 +337,17 @@
           const y = 24 + (chartHeight - barHeight);
           return `
             <g>
-              <rect x="${x}" y="${y}" width="64" height="${barHeight}" rx="10" fill="${item.color}"></rect>
-              <text x="${x + 32}" y="${y - 8}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="700" fill="#0f172a">${fmtMoney(item.value)}</text>
-              <text x="${x + 32}" y="204" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="12.5" font-weight="600" fill="#475569">${item.label}</text>
+              <rect x="${x}" y="${y}" width="64" height="${barHeight}" rx="8" fill="${item.color}"></rect>
+              <text x="${x + 32}" y="${y - 8}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="600" fill="#f3f4f6">${fmtMoney(item.value)}</text>
+              <text x="${x + 32}" y="204" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="12.5" font-weight="500" fill="#9ca3af">${item.label}</text>
             </g>`;
         }).join('');
 
         container.innerHTML = `
           <svg viewBox="0 0 560 220" width="100%" height="210" role="img" aria-label="Financial and game volume chart">
-            <line x1="20" y1="180" x2="540" y2="180" stroke="rgba(79,70,229,0.22)" stroke-width="1"></line>
-            <line x1="20" y1="102" x2="540" y2="102" stroke="rgba(79,70,229,0.1)" stroke-width="1" stroke-dasharray="4 4"></line>
-            <line x1="20" y1="24" x2="540" y2="24" stroke="rgba(79,70,229,0.1)" stroke-width="1" stroke-dasharray="4 4"></line>
+            <line x1="20" y1="180" x2="540" y2="180" stroke="rgba(255,255,255,0.12)" stroke-width="1"></line>
+            <line x1="20" y1="102" x2="540" y2="102" stroke="rgba(255,255,255,0.06)" stroke-width="1" stroke-dasharray="4 4"></line>
+            <line x1="20" y1="24" x2="540" y2="24" stroke="rgba(255,255,255,0.06)" stroke-width="1" stroke-dasharray="4 4"></line>
             ${bars}
           </svg>`;
       };
