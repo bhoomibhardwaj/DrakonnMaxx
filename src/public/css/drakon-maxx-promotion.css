@@ -1,0 +1,500 @@
+/* Drakon Max Promotion / Agency Page — Pastel Glassmorphic Theme */
+
+.dp-subheader {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 0 12px;
+}
+
+.dp-subheader-title {
+  font-family: var(--dm-font-display);
+  font-size: 16px;
+  font-weight: 800;
+  color: #4c3b7a;
+  margin: 0;
+}
+
+body.dm-dark .dp-subheader-title {
+  color: #ede9fe;
+}
+
+.dp-filter-btn {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 30px;
+  height: 30px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  background: rgba(255, 255, 255, 0.85);
+  color: #5b21b6;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  box-shadow: 0 3px 10px rgba(100, 74, 175, 0.12);
+}
+
+body.dm-dark .dp-filter-btn {
+  background: rgba(38, 31, 68, 0.92);
+  border-color: rgba(196, 181, 253, 0.22);
+  color: #ddd6fe;
+}
+
+/* Hero Agency Commission Card */
+.dp-hero {
+  position: relative;
+  border-radius: 20px;
+  padding: 20px 14px 16px;
+  background:
+    radial-gradient(circle at 20% 8%, rgba(148, 163, 184, 0.28), transparent 45%),
+    radial-gradient(circle at 86% 24%, rgba(139, 92, 246, 0.45), transparent 52%),
+    linear-gradient(165deg, #4b5563 0%, #3b3f7e 44%, #311d6b 78%, #2a124c 100%);
+  border: 1.5px solid rgba(253, 224, 71, 0.45);
+  box-shadow: 0 16px 36px rgba(46, 16, 101, 0.30);
+  color: #fff;
+  text-align: center;
+  overflow: hidden;
+  margin-bottom: 10px;
+}
+
+.dp-hero-amt {
+  font-family: var(--dm-font-mono);
+  font-size: 30px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: #fff;
+  text-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
+  margin-bottom: 8px;
+}
+
+.dp-hero-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 18px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(255, 249, 196, 0.85);
+  background: linear-gradient(180deg, #fde047 0%, #f59e0b 75%, #d97706 100%);
+  color: #3a1602;
+  font-family: var(--dm-font-display);
+  font-size: 11px;
+  font-weight: 900;
+  box-shadow: 0 6px 16px rgba(245, 158, 11, 0.42);
+  margin-bottom: 7px;
+}
+
+.dp-hero-sub {
+  font-size: 10.5px;
+  font-weight: 600;
+  color: rgba(241, 245, 249, 0.9);
+  margin-bottom: 12px;
+}
+
+/* Direct vs Team Subordinates Box */
+.dp-sub-box {
+  border-radius: 16px;
+  overflow: hidden;
+  background: rgba(15, 23, 42, 0.28);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+}
+
+.dp-sub-head {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  background: linear-gradient(90deg, #fde047 0%, #f59e0b 100%);
+  color: #2c1001;
+  font-family: var(--dm-font-display);
+  font-size: 10.5px;
+  font-weight: 900;
+}
+
+.dp-sub-head div {
+  padding: 8px 6px;
+}
+
+.dp-sub-head div:first-child {
+  border-right: 1px solid rgba(120, 53, 15, 0.22);
+}
+
+.dp-sub-cols {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  padding: 10px;
+}
+
+.dp-sub-col {
+  border-radius: 12px;
+  background: rgba(15, 23, 42, 0.28);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  overflow: hidden;
+}
+
+.dp-sub-col--team {
+  background: rgba(88, 28, 135, 0.28);
+}
+
+.dp-sub-metric {
+  padding: 9px 6px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.dp-sub-metric:last-child {
+  border-bottom: none;
+}
+
+.dp-sub-val {
+  font-family: var(--dm-font-mono);
+  font-size: 14px;
+  font-weight: 800;
+  color: #fff;
+}
+
+.dp-sub-val--green {
+  color: #34d399;
+}
+
+.dp-sub-lbl {
+  font-size: 9px;
+  font-weight: 600;
+  color: rgba(226, 232, 240, 0.85);
+  margin-top: 2px;
+}
+
+/* Invitation Link Pill Button */
+.dp-invite-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 40px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(255, 255, 255, 0.9);
+  background: linear-gradient(90deg, #fbcfe8 0%, #ddd6fe 48%, #bae6fd 100%);
+  color: #3b2a66;
+  font-family: var(--dm-font-display);
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  cursor: pointer;
+  margin-bottom: 14px;
+  box-shadow: 0 8px 20px rgba(98, 70, 175, 0.16);
+  transition: transform 0.15s ease;
+}
+
+.dp-invite-btn:hover {
+  transform: translateY(-1px);
+}
+
+body.dm-dark .dp-invite-btn {
+  background: linear-gradient(90deg, #7c3aed, #2563eb);
+  border-color: rgba(196, 181, 253, 0.35);
+  color: #fff;
+}
+
+/* Colorful Horizontal Menu Cards */
+.dp-menu {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  margin-bottom: 12px;
+}
+
+.dp-menu-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 14px;
+  border-radius: 15px;
+  border: 1px solid rgba(255, 255, 255, 0.38);
+  color: #fff;
+  text-decoration: none;
+  cursor: pointer;
+  width: 100%;
+  text-align: left;
+  box-shadow: 0 8px 20px rgba(46, 20, 92, 0.18);
+  transition: transform 0.15s ease, filter 0.15s ease;
+}
+
+.dp-menu-card:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.04);
+}
+
+.dp-menu-ico {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.22);
+  border: 1px solid rgba(255, 255, 255, 0.48);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+  flex-shrink: 0;
+}
+
+.dp-menu-copy {
+  flex: 1;
+  min-width: 0;
+}
+
+.dp-menu-title-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.dp-menu-title {
+  font-family: var(--dm-font-display);
+  font-size: 12.5px;
+  font-weight: 800;
+  color: #fff;
+}
+
+.dp-new-badge {
+  padding: 1.5px 6px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #fde047, #f59e0b);
+  color: #3a1602;
+  font-family: var(--dm-font-display);
+  font-size: 8px;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+}
+
+.dp-menu-sub {
+  font-size: 9.5px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.88);
+  margin-top: 2px;
+}
+
+.dp-menu-chev {
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.88);
+  flex-shrink: 0;
+}
+
+.dp-menu-card--partner { background: linear-gradient(135deg, #ea580c 0%, #c2410c 55%, #7c2d12 100%); }
+.dp-menu-card--commission { background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 58%, #1e3a8a 100%); }
+.dp-menu-card--salary { background: linear-gradient(135deg, #10b981 0%, #047857 58%, #064e3b 100%); }
+.dp-menu-card--bot { background: linear-gradient(135deg, #06b6d4 0%, #0369a1 58%, #0c4a6e 100%); }
+.dp-menu-card--subordinate { background: linear-gradient(135deg, #8b5cf6 0%, #6d28d9 58%, #4c1d95 100%); }
+.dp-menu-card--detail { background: linear-gradient(135deg, #eab308 0%, #b45309 58%, #78350f 100%); }
+.dp-menu-card--rules { background: linear-gradient(135deg, #f43f5e 0%, #be123c 58%, #881337 100%); }
+.dp-menu-card--support { background: linear-gradient(135deg, #d946ef 0%, #a21caf 58%, #701a75 100%); }
+.dp-menu-card--rebate { background: linear-gradient(135deg, #2dd4bf 0%, #0f766e 58%, #134e4a 100%); }
+.dp-menu-card--code { background: linear-gradient(135deg, #4f46e5 0%, #3730a3 58%, #1e1b4b 100%); }
+
+.dp-code-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 249, 196, 0.8);
+  background: linear-gradient(180deg, #fde047 0%, #f59e0b 100%);
+  color: #2c1001;
+  font-family: var(--dm-font-mono);
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+  flex-shrink: 0;
+  box-shadow: 0 4px 12px rgba(245, 158, 11, 0.35);
+}
+
+/* Promotion Data Summary Card */
+.dp-summary {
+  border-radius: 18px;
+  padding: 14px;
+  background:
+    radial-gradient(circle at 82% 85%, rgba(168, 85, 247, 0.42), transparent 52%),
+    linear-gradient(145deg, #1e293b 0%, #1e2a5e 52%, #2e1065 100%);
+  border: 1.5px solid rgba(253, 224, 71, 0.38);
+  box-shadow: 0 14px 32px rgba(30, 20, 68, 0.3);
+  color: #fff;
+  margin-bottom: 12px;
+}
+
+.dp-summary-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.dp-summary-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--dm-font-display);
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.dp-summary-ico {
+  width: 28px;
+  height: 28px;
+  border-radius: 9px;
+  background: linear-gradient(135deg, #fde047, #f59e0b);
+  color: #3a1602;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+}
+
+.dp-claim-btn {
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 249, 196, 0.85);
+  background: linear-gradient(180deg, #fde047 0%, #f59e0b 100%);
+  color: #2c1001;
+  font-family: var(--dm-font-display);
+  font-size: 10px;
+  font-weight: 900;
+  text-decoration: none;
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow: 0 4px 12px rgba(245, 158, 11, 0.38);
+}
+
+.dp-summary-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 9px;
+}
+
+.dp-stat-tile {
+  border-radius: 13px;
+  padding: 13px 10px;
+  text-align: center;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  backdrop-filter: blur(8px);
+}
+
+.dp-stat-tile--bronze { background: linear-gradient(145deg, rgba(146, 102, 74, 0.65), rgba(87, 65, 62, 0.55)); }
+.dp-stat-tile--teal { background: linear-gradient(145deg, rgba(56, 130, 148, 0.6), rgba(30, 78, 104, 0.52)); }
+.dp-stat-tile--cobalt { background: linear-gradient(145deg, rgba(37, 99, 235, 0.68), rgba(29, 78, 216, 0.56)); }
+.dp-stat-tile--orchid { background: linear-gradient(145deg, rgba(147, 51, 234, 0.68), rgba(107, 33, 168, 0.58)); }
+
+.dp-stat-tile-val {
+  font-family: var(--dm-font-mono);
+  font-size: 15px;
+  font-weight: 800;
+  color: #fff;
+}
+
+.dp-stat-tile-lbl {
+  font-size: 9.5px;
+  font-weight: 600;
+  color: rgba(241, 245, 249, 0.88);
+  margin-top: 3px;
+  line-height: 1.25;
+}
+
+/* Modal tweaks for QR Code & Rebate Tables */
+.dp-qr-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  margin: 12px 0;
+}
+
+.dp-qr-box {
+  padding: 10px;
+  border-radius: 14px;
+  background: #fff;
+  border: 1px solid var(--dm-border-subtle);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 165px;
+  min-height: 165px;
+}
+
+.dp-invite-link-box {
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--dm-pill-bg);
+  color: var(--dm-pill-text);
+  font-family: var(--dm-font-mono);
+  font-size: 10px;
+  word-break: break-all;
+  border: 1px solid var(--dm-border-subtle);
+}
+
+.dp-rebate-scroll {
+  max-height: 55vh;
+  overflow-y: auto;
+  text-align: left;
+  margin: 10px 0 14px;
+}
+
+.dp-rebate-scroll .commission-plan-title {
+  font-family: var(--dm-font-display);
+  font-size: 11px;
+  font-weight: 800;
+  padding: 7px 10px;
+  border-radius: 8px 8px 0 0;
+  background: linear-gradient(90deg, #4f46e5, #7c3aed);
+  color: #fff;
+  margin-top: 10px;
+}
+
+.dp-rebate-scroll .table {
+  width: 100%;
+  border-radius: 0 0 8px 8px;
+  overflow: hidden;
+  border: 1px solid var(--dm-border-subtle);
+  font-size: 10px;
+}
+
+.dp-rebate-scroll .table .hd,
+.dp-rebate-scroll .table .bd {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  padding: 6px 8px;
+  text-align: center;
+}
+
+.dp-rebate-scroll .table .hd {
+  background: rgba(124, 58, 237, 0.14);
+  font-weight: 800;
+  color: var(--dm-ink);
+}
+
+.dp-rebate-scroll .table .bd:nth-child(even) {
+  background: rgba(124, 58, 237, 0.06);
+}
+
+.dp-rebate-scroll .table--levels .hd,
+.dp-rebate-scroll .table--levels .bd {
+  grid-template-columns: repeat(5, 1fr);
+}
+
+.dm-nav-item.is-active {
+  position: relative;
+  color: #facc15;
+}
+
+.dm-nav-item.is-active::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 24px;
+  height: 3px;
+  border-radius: 999px;
+  background: #facc15;
+}

@@ -1,0 +1,842 @@
+/* Drakon Max Win Go — Colorful Animated 3D Glassmorphism Theme */
+
+@keyframes dwgAuroraShift {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+@keyframes dwgSheenSweep {
+  0% { transform: translateX(-140%) skewX(-22deg); opacity: 0; }
+  20% { opacity: 0.65; }
+  48% { transform: translateX(240%) skewX(-22deg); opacity: 0; }
+  100% { transform: translateX(240%) skewX(-22deg); opacity: 0; }
+}
+
+@keyframes dwgFloatSlow {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-2.5px) scale(1.04); }
+}
+
+@keyframes dwgPulseGlow {
+  0%, 100% {
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.55),
+      0 14px 34px rgba(124, 58, 237, 0.36),
+      0 0 18px rgba(236, 72, 153, 0.24);
+  }
+  50% {
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.8),
+      0 18px 40px rgba(236, 72, 153, 0.44),
+      0 0 26px rgba(250, 204, 21, 0.34);
+  }
+}
+
+/* Base vibrant dark aurora backdrop behind the selected sections */
+.mian.game {
+  background:
+    radial-gradient(circle at 12% 6%, rgba(236, 72, 153, 0.34) 0%, transparent 42%),
+    radial-gradient(circle at 90% 14%, rgba(56, 189, 248, 0.28) 0%, transparent 44%),
+    radial-gradient(circle at 50% 48%, rgba(124, 58, 237, 0.24) 0%, transparent 56%),
+    linear-gradient(180deg, #160c36 0%, #1d1145 45%, #0f102b 100%) !important;
+}
+
+/* ---------------------------------------------------------------------
+   1. .game-head (div#app > div > div:nth-of-type(2))
+   --------------------------------------------------------------------- */
+#app .mian.game > .game-head {
+  position: relative;
+  padding: 0.32rem 0.34rem 0.28rem !important;
+  border-radius: 0 0 0.65rem 0.65rem !important;
+  background:
+    radial-gradient(circle at 15% 15%, rgba(244, 114, 182, 0.48) 0%, transparent 50%),
+    radial-gradient(circle at 86% 25%, rgba(56, 189, 248, 0.44) 0%, transparent 52%),
+    linear-gradient(135deg, #2e1065 0%, #5b21b6 48%, #1e1b4b 100%) !important;
+  border-bottom: 1.5px solid rgba(255, 255, 255, 0.28);
+  box-shadow: 0 12px 32px rgba(76, 29, 149, 0.36);
+  overflow: hidden;
+}
+
+/* 2. .game-head > .total-box (Balance Card + Deposit/Withdraw) */
+#app .mian.game > .game-head > .total-box {
+  position: relative;
+  padding: 0.42rem 0.42rem 0.44rem !important;
+  border-radius: 0.5rem !important;
+  background: linear-gradient(125deg, #7c3aed 0%, #ec4899 48%, #3b82f6 100%) !important;
+  background-size: 220% 220% !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.58) !important;
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  overflow: hidden;
+  animation: dwgAuroraShift 8s ease infinite, dwgPulseGlow 4.5s ease-in-out infinite;
+}
+
+#app .mian.game > .game-head > .total-box::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 48% 0;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.34) 0%, rgba(255, 255, 255, 0.03) 100%);
+  border-radius: 0.5rem 0.5rem 60% 60% / 0.5rem 0.5rem 35% 35%;
+  pointer-events: none;
+  z-index: 0;
+}
+
+#app .mian.game > .game-head > .total-box::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 48%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.32), transparent);
+  animation: dwgSheenSweep 5.4s ease-in-out infinite;
+  pointer-events: none;
+  z-index: 0;
+}
+
+#app .mian.game > .game-head > .total-box > * {
+  position: relative;
+  z-index: 1;
+}
+
+#app .mian.game > .game-head > .total-box .van-image img {
+  filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.35));
+  animation: dwgFloatSlow 3.6s ease-in-out infinite;
+}
+
+#app .mian.game > .game-head > .total-box .total {
+  color: #ffffff !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.02em;
+  text-shadow: 0 2px 6px rgba(46, 16, 101, 0.36);
+}
+
+#app .mian.game > .game-head > .total-box .wallet {
+  color: #fef08a !important;
+  font-weight: 700 !important;
+}
+
+#app .mian.game > .game-head > .total-box .num {
+  padding: 0.16rem 0.36rem !important;
+  border-radius: 999px !important;
+  background: rgba(15, 23, 42, 0.34) !important;
+  border: 1px solid rgba(255, 255, 255, 0.42) !important;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: #fef08a !important;
+  font-weight: 900 !important;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+}
+
+#app .mian.game > .game-head > .total-box .num span {
+  color: #fef08a !important;
+}
+
+#app .mian.game > .game-head > .total-box .total-btn {
+  margin-top: 0.34rem !important;
+  gap: 0.28rem;
+}
+
+#app .mian.game > .game-head > .total-box .total-btn .item {
+  width: 48% !important;
+}
+
+#app .mian.game > .game-head > .total-box .total-btn .item:first-child .btn {
+  border-radius: 999px !important;
+  border: 1.5px solid rgba(255, 251, 214, 0.92) !important;
+  background: linear-gradient(180deg, #fef08a 0%, #facc15 45%, #f59e0b 100%) !important;
+  color: #451a03 !important;
+  font-weight: 900 !important;
+  box-shadow:
+    inset 0 2px 1px rgba(255, 255, 255, 0.9),
+    0 4px 0 #b45309,
+    0 10px 20px rgba(245, 158, 11, 0.48) !important;
+  transition: transform 0.14s ease, box-shadow 0.14s ease !important;
+}
+
+#app .mian.game > .game-head > .total-box .total-btn .item:first-child .btn:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 #b45309, 0 4px 10px rgba(245, 158, 11, 0.35) !important;
+}
+
+#app .mian.game > .game-head > .total-box .total-btn .item:last-child .btn {
+  border-radius: 999px !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.85) !important;
+  background: linear-gradient(180deg, rgba(56, 189, 248, 0.92) 0%, rgba(37, 99, 235, 0.95) 100%) !important;
+  color: #ffffff !important;
+  font-weight: 900 !important;
+  box-shadow:
+    inset 0 2px 1px rgba(255, 255, 255, 0.65),
+    0 4px 0 #1e3a8a,
+    0 10px 20px rgba(37, 99, 235, 0.45) !important;
+  transition: transform 0.14s ease, box-shadow 0.14s ease !important;
+}
+
+#app .mian.game > .game-head > .total-box .total-btn .item:last-child .btn:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 #1e3a8a, 0 4px 10px rgba(37, 99, 235, 0.35) !important;
+}
+
+/* Frosted Animated Colorful Glass Notice Bar */
+#app .mian.game > .game-head > .notice > .van-notice-bar {
+  position: relative;
+  overflow: hidden;
+  margin: 0.32rem auto 0.06rem !important;
+  width: 100% !important;
+  border-radius: 999px !important;
+  background: linear-gradient(110deg, rgba(124, 58, 237, 0.46) 0%, rgba(236, 72, 153, 0.42) 50%, rgba(14, 165, 233, 0.44) 100%) !important;
+  background-size: 220% 220% !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.48) !important;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  color: #f8fafc !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 8px 20px rgba(15, 10, 42, 0.32);
+  animation: dwgAuroraShift 6s ease infinite;
+}
+
+#app .mian.game > .game-head > .notice > .van-notice-bar::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 36%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.32), transparent);
+  animation: dwgSheenSweep 5s ease-in-out infinite;
+  pointer-events: none;
+}
+
+#app .mian.game > .game-head > .notice > .van-notice-bar svg {
+  filter: drop-shadow(0 0 8px rgba(250, 204, 21, 0.65));
+  animation: dwgFloatSlow 2.8s ease-in-out infinite;
+}
+
+#app .mian.game > .game-head > .notice > .van-notice-bar .van-notice-bar__content {
+  color: #fef9c3 !important;
+  font-weight: 600;
+  text-shadow: 0 1px 3px rgba(15, 10, 42, 0.45);
+}
+
+/* ---------------------------------------------------------------------
+   3. .game-betting (div#app > div > div:nth-of-type(3))
+   --------------------------------------------------------------------- */
+#app .mian.game > .game-betting {
+  margin: 0.34rem 0.24rem 0 !important;
+  padding: 0.28rem 0.22rem 0.36rem !important;
+  border-radius: 0.56rem !important;
+  background:
+    radial-gradient(circle at 12% 10%, rgba(236, 72, 153, 0.22) 0%, transparent 46%),
+    radial-gradient(circle at 90% 85%, rgba(34, 211, 238, 0.20) 0%, transparent 48%),
+    linear-gradient(170deg, rgba(46, 26, 98, 0.88) 0%, rgba(22, 16, 56, 0.94) 100%) !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.34) !important;
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.38),
+    0 18px 42px rgba(15, 8, 42, 0.52) !important;
+}
+
+/* 4. .game-betting > .tab > .box (Timer Tabs Bar) */
+#app .mian.game > .game-betting > .tab > .box {
+  margin: 0 auto 0.26rem !important;
+  padding: 0.16rem 0.12rem !important;
+  border-radius: 0.44rem !important;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.16) 0%, rgba(124, 58, 237, 0.28) 100%) !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.44) !important;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.48),
+    0 10px 24px rgba(15, 10, 42, 0.34) !important;
+  gap: 0.1rem;
+}
+
+#app .mian.game > .game-betting > .tab > .box .item {
+  border-radius: 0.34rem !important;
+  padding: 0.14rem 0.04rem 0.16rem !important;
+  background: rgba(255, 255, 255, 0.08) !important;
+  border: 1px solid rgba(255, 255, 255, 0.18) !important;
+  transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+}
+
+#app .mian.game > .game-betting > .tab > .box .item:hover {
+  transform: translateY(-2px);
+  background: rgba(255, 255, 255, 0.18) !important;
+}
+
+#app .mian.game > .game-betting > .tab > .box .item.c-tc.action,
+#app .mian.game > .game-betting > .tab > .box .item:has(.van-image:first-child:not([style*="display: none"])) {
+  background: linear-gradient(145deg, #f472b6 0%, #7c3aed 55%, #f59e0b 100%) !important;
+  background-size: 200% 200% !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.85) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.72),
+    0 4px 0 rgba(91, 33, 182, 0.65),
+    0 10px 20px rgba(236, 72, 153, 0.44) !important;
+  animation: dwgAuroraShift 5s ease infinite;
+}
+
+#app .mian.game > .game-betting > .tab > .box .item .txt {
+  color: #f8fafc !important;
+  font-weight: 800 !important;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+}
+
+#app .mian.game > .game-betting > .tab > .box .item .van-image img {
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.32));
+}
+
+#app .mian.game > .game-betting > .tab > .box .item:has(.van-image:first-child:not([style*="display: none"])) .van-image img {
+  animation: dwgFloatSlow 2.6s ease-in-out infinite;
+}
+
+/* 5. .game-betting > .content > .time-box (Countdown Ticket Card) */
+#app .mian.game > .game-betting > .content > .time-box {
+  width: 100% !important;
+  margin: 0.16rem auto 0.28rem !important;
+  padding: 0.28rem 0.36rem !important;
+  border-radius: 0.46rem !important;
+  background-image:
+    radial-gradient(circle at 14% 20%, rgba(253, 224, 71, 0.34) 0%, transparent 45%),
+    radial-gradient(circle at 86% 80%, rgba(56, 189, 248, 0.34) 0%, transparent 48%),
+    linear-gradient(120deg, #9333ea 0%, #db2777 45%, #ea580c 100%) !important;
+  background-size: 220% 220% !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.68) !important;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  color: #ffffff !important;
+  overflow: hidden;
+  animation: dwgAuroraShift 6.5s ease infinite, dwgPulseGlow 4s ease-in-out infinite;
+}
+
+#app .mian.game > .game-betting > .content > .time-box::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 48% 0;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.30) 0%, rgba(255, 255, 255, 0.02) 100%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+#app .mian.game > .game-betting > .content > .time-box::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 45%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.34), transparent);
+  animation: dwgSheenSweep 4.8s ease-in-out infinite;
+  pointer-events: none;
+  z-index: 0;
+}
+
+#app .mian.game > .game-betting > .content > .time-box > * {
+  position: relative;
+  z-index: 1;
+}
+
+#app .mian.game > .game-betting > .content > .time-box .info .txt,
+#app .mian.game > .game-betting > .content > .time-box .out .txt {
+  color: rgba(255, 255, 255, 0.94) !important;
+  font-weight: 800 !important;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.32);
+}
+
+#app .mian.game > .game-betting > .content > .time-box .info .number {
+  color: #fef08a !important;
+  font-weight: 900 !important;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.42);
+}
+
+#app .mian.game > .game-betting > .content > .time-box .out .number .item {
+  background: linear-gradient(180deg, #1e1b4b 0%, #0f172a 100%) !important;
+  color: #fde047 !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.65) !important;
+  border-radius: 0.16rem !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.32),
+    0 4px 10px rgba(0, 0, 0, 0.42) !important;
+  font-weight: 900 !important;
+}
+
+/* Betting Panel Glassmorphic Controls inside .game-betting */
+#app .mian.game > .game-betting > .content > .box {
+  background: rgba(255, 255, 255, 0.08) !important;
+  border: 1px solid rgba(255, 255, 255, 0.22) !important;
+  border-radius: 0.44rem !important;
+  padding: 0.26rem 0.22rem 0.3rem !important;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+#app .mian.game > .game-betting .color-box .btn {
+  border: 1.5px solid rgba(255, 255, 255, 0.68) !important;
+  font-weight: 900 !important;
+  letter-spacing: 0.02em;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+  transition: transform 0.14s ease, box-shadow 0.14s ease !important;
+}
+
+#app .mian.game > .game-betting .color-box .btn.green {
+  background: linear-gradient(180deg, #4ade80 0%, #10b981 55%, #047857 100%) !important;
+  box-shadow: inset 0 2px 1px rgba(255, 255, 255, 0.6), 0 4px 0 #065f46, 0 8px 18px rgba(16, 185, 129, 0.45) !important;
+}
+
+#app .mian.game > .game-betting .color-box .btn.violet {
+  background: linear-gradient(180deg, #c084fc 0%, #9333ea 55%, #6b21a8 100%) !important;
+  box-shadow: inset 0 2px 1px rgba(255, 255, 255, 0.6), 0 4px 0 #4c1d95, 0 8px 18px rgba(147, 51, 234, 0.45) !important;
+}
+
+#app .mian.game > .game-betting .color-box .btn.red {
+  background: linear-gradient(180deg, #fb7185 0%, #e11d48 55%, #9f1239 100%) !important;
+  box-shadow: inset 0 2px 1px rgba(255, 255, 255, 0.6), 0 4px 0 #881337, 0 8px 18px rgba(225, 29, 72, 0.45) !important;
+}
+
+#app .mian.game > .game-betting .color-box .btn:active {
+  transform: translateY(3px);
+}
+
+#app .mian.game > .game-betting .number-box {
+  background: rgba(15, 23, 42, 0.28) !important;
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+  border-radius: 0.34rem !important;
+  padding: 0.24rem 0.16rem 0.12rem !important;
+}
+
+#app .mian.game > .game-betting .number-box .item {
+  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), filter 0.18s ease !important;
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.36));
+}
+
+#app .mian.game > .game-betting .number-box .item:hover {
+  transform: translateY(-3px) scale(1.08);
+  filter: drop-shadow(0 8px 14px rgba(250, 204, 21, 0.42)) brightness(1.08);
+}
+
+#app .mian.game > .game-betting .btn-box .item.yellow {
+  background: linear-gradient(180deg, #fde047 0%, #f59e0b 65%, #d97706 100%) !important;
+  color: #451a03 !important;
+  border: 1.5px solid rgba(255, 251, 214, 0.9) !important;
+  font-weight: 900 !important;
+  box-shadow: inset 0 2px 1px rgba(255, 255, 255, 0.8), 0 4px 0 #92400e, 0 8px 18px rgba(245, 158, 11, 0.42) !important;
+}
+
+#app .mian.game > .game-betting .btn-box .item.green {
+  background: linear-gradient(180deg, #38bdf8 0%, #2563eb 65%, #1d4ed8 100%) !important;
+  color: #ffffff !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.78) !important;
+  font-weight: 900 !important;
+  box-shadow: inset 0 2px 1px rgba(255, 255, 255, 0.6), 0 4px 0 #1e3a8a, 0 8px 18px rgba(37, 99, 235, 0.42) !important;
+}
+
+#app .mian.game > .game-betting .random-box .random {
+  background: linear-gradient(135deg, #ec4899, #8b5cf6) !important;
+  color: #ffffff !important;
+  border: 1px solid rgba(255, 255, 255, 0.62) !important;
+  font-weight: 800 !important;
+  box-shadow: 0 4px 12px rgba(236, 72, 153, 0.36);
+}
+
+/* ---------------------------------------------------------------------
+   6. Win Go Game List — Animated Colorful Glassmorphism
+      Targets:
+      - .game-list > .tab > .li:nth-child(1..3) > span.txt
+      - .game-list > .con-box:nth-of-type(2) > .list > .wrap
+      - .game-list > .con-box:nth-of-type(2) > .list > div > .hb
+      - .game-list > .con-box:nth-of-type(2) > .page-nav
+   --------------------------------------------------------------------- */
+
+@keyframes dwgOrbPulse {
+  0%, 100% {
+    transform: scale(1);
+    filter: brightness(1) saturate(1.1);
+  }
+  50% {
+    transform: scale(1.16);
+    filter: brightness(1.24) saturate(1.3);
+  }
+}
+
+@keyframes dwgTabActiveGlow {
+  0%, 100% {
+    box-shadow:
+      inset 0 2px 1px rgba(255, 255, 255, 0.72),
+      0 4px 0 rgba(76, 29, 149, 0.78),
+      0 10px 22px rgba(236, 72, 153, 0.46);
+  }
+  50% {
+    box-shadow:
+      inset 0 2px 1px rgba(255, 255, 255, 0.9),
+      0 4px 0 rgba(131, 24, 67, 0.8),
+      0 12px 28px rgba(56, 189, 248, 0.56);
+  }
+}
+
+@keyframes dwgRowSheen {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+/* Keep the 3 tab buttons spaced cleanly */
+#app .mian.game > .game-list {
+  padding-left: 0.24rem;
+  padding-right: 0.24rem;
+  box-sizing: border-box;
+}
+
+#app .mian.game > .game-list > .tab {
+  gap: 0.16rem;
+  margin-bottom: 0.14rem;
+}
+
+#app .mian.game > .game-list > .tab > .li {
+  flex: 1 1 0;
+  width: auto !important;
+}
+
+/* Selectors 1, 2, 3: Game History / My Bets / Trend tab buttons */
+#app .mian.game > .game-list > .tab > .li > span.txt {
+  position: relative;
+  overflow: hidden;
+  width: 100% !important;
+  height: 1.04rem !important;
+  line-height: 1.04rem !important;
+  border-radius: 0.34rem !important;
+  font-weight: 800 !important;
+  font-size: 0.34rem !important;
+  letter-spacing: 0.015em;
+  color: #f8fafc !important;
+  text-shadow: 0 1px 4px rgba(15, 10, 42, 0.55);
+  border: 1.5px solid rgba(255, 255, 255, 0.38) !important;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, filter 0.2s ease;
+  animation: dwgAuroraShift 7s ease infinite;
+  background-size: 220% 220% !important;
+}
+
+#app .mian.game > .game-list > .tab > .li > span.txt::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 44%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.36), transparent);
+  animation: dwgSheenSweep 5.2s ease-in-out infinite;
+  pointer-events: none;
+}
+
+/* Distinct vibrant palettes per tab */
+#app .mian.game > .game-list > .tab > .li:nth-child(1) > span.txt {
+  background: linear-gradient(125deg, rgba(16, 185, 129, 0.44) 0%, rgba(14, 165, 233, 0.44) 50%, rgba(124, 58, 237, 0.48) 100%) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.42), 0 4px 12px rgba(14, 165, 233, 0.24);
+}
+
+#app .mian.game > .game-list > .tab > .li:nth-child(2) > span.txt {
+  background: linear-gradient(125deg, rgba(245, 158, 11, 0.44) 0%, rgba(236, 72, 153, 0.46) 52%, rgba(168, 85, 247, 0.46) 100%) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.42), 0 4px 12px rgba(236, 72, 153, 0.24);
+  animation-delay: -2.2s;
+}
+
+#app .mian.game > .game-list > .tab > .li:nth-child(2) > span.txt::after {
+  animation-delay: 1.6s;
+}
+
+#app .mian.game > .game-list > .tab > .li:nth-child(3) > span.txt {
+  background: linear-gradient(125deg, rgba(56, 189, 248, 0.44) 0%, rgba(99, 102, 241, 0.48) 52%, rgba(217, 70, 239, 0.46) 100%) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.42), 0 4px 12px rgba(99, 102, 241, 0.24);
+  animation-delay: -4.4s;
+}
+
+#app .mian.game > .game-list > .tab > .li:nth-child(3) > span.txt::after {
+  animation-delay: 3.1s;
+}
+
+#app .mian.game > .game-list > .tab > .li > span.txt:hover {
+  transform: translateY(-2px) scale(1.02);
+  filter: brightness(1.12);
+}
+
+#app .mian.game > .game-list > .tab > .li > span.txt:active {
+  transform: translateY(2px) scale(0.98);
+}
+
+/* Active state pops brightly with 3D bevel + pulsing neon glow */
+#app .mian.game > .game-list > .tab > .li:nth-child(1) > span.txt.action {
+  background: linear-gradient(125deg, #10b981 0%, #06b6d4 48%, #7c3aed 100%) !important;
+  border-color: rgba(255, 255, 255, 0.88) !important;
+  animation: dwgAuroraShift 4.5s ease infinite, dwgTabActiveGlow 3.2s ease-in-out infinite;
+}
+
+#app .mian.game > .game-list > .tab > .li:nth-child(2) > span.txt.action {
+  background: linear-gradient(125deg, #f59e0b 0%, #ec4899 50%, #9333ea 100%) !important;
+  border-color: rgba(255, 255, 255, 0.88) !important;
+  animation: dwgAuroraShift 4.5s ease infinite, dwgTabActiveGlow 3.2s ease-in-out infinite;
+}
+
+#app .mian.game > .game-list > .tab > .li:nth-child(3) > span.txt.action {
+  background: linear-gradient(125deg, #0ea5e9 0%, #6366f1 50%, #d946ef 100%) !important;
+  border-color: rgba(255, 255, 255, 0.88) !important;
+  animation: dwgAuroraShift 4.5s ease infinite, dwgTabActiveGlow 3.2s ease-in-out infinite;
+}
+
+/* Selector 5: Game History Table Header (.wrap) */
+#app .mian.game > .game-list > .con-box:nth-of-type(2) > .list > .wrap {
+  position: relative;
+  overflow: hidden;
+  border-radius: 0.44rem 0.44rem 0 0 !important;
+  background: linear-gradient(115deg, #7c3aed 0%, #ec4899 35%, #0ea5e9 70%, #8b5cf6 100%) !important;
+  background-size: 260% 260% !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.56) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.36) !important;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  color: #ffffff !important;
+  font-weight: 900 !important;
+  font-size: 0.35rem !important;
+  letter-spacing: 0.03em;
+  text-shadow: 0 2px 6px rgba(15, 10, 42, 0.48);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.62),
+    0 8px 20px rgba(124, 58, 237, 0.32);
+  animation: dwgAuroraShift 6s ease infinite;
+}
+
+#app .mian.game > .game-list > .con-box:nth-of-type(2) > .list > .wrap::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 38%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.32), transparent);
+  animation: dwgSheenSweep 4.6s ease-in-out infinite;
+  pointer-events: none;
+}
+
+#app .mian.game > .game-list > .con-box:nth-of-type(2) > .list > .wrap .van-row {
+  position: relative;
+  z-index: 1;
+}
+
+/* Selector 4: Game History Rows Container (.hb) */
+#app .mian.game > .game-list > .con-box:nth-of-type(2) > .list > div > .hb {
+  position: relative;
+  background:
+    radial-gradient(circle at 12% 18%, rgba(236, 72, 153, 0.16) 0%, transparent 48%),
+    radial-gradient(circle at 90% 82%, rgba(56, 189, 248, 0.16) 0%, transparent 50%),
+    linear-gradient(170deg, rgba(44, 24, 96, 0.88) 0%, rgba(20, 14, 52, 0.94) 100%) !important;
+  background-size: 160% 160% !important;
+  border-left: 1.5px solid rgba(255, 255, 255, 0.34) !important;
+  border-right: 1.5px solid rgba(255, 255, 255, 0.34) !important;
+  border-bottom: none !important;
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  color: #f1f5f9 !important;
+  box-shadow: 0 14px 36px rgba(10, 6, 30, 0.44);
+  animation: dwgRowSheen 10s ease infinite;
+}
+
+#app .mian.game > .game-list > .con-box:nth-of-type(2) > .list > div > .hb .item {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12) !important;
+  color: #e2e8f0 !important;
+  padding: 0.24rem 0.12rem !important;
+  transition: background 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+#app .mian.game > .game-list > .con-box:nth-of-type(2) > .list > div > .hb .item:nth-child(odd) {
+  background: linear-gradient(90deg, rgba(139, 92, 246, 0.10), rgba(236, 72, 153, 0.08), rgba(56, 189, 248, 0.08));
+}
+
+#app .mian.game > .game-list > .con-box:nth-of-type(2) > .list > div > .hb .item:nth-child(even) {
+  background: rgba(15, 23, 42, 0.22);
+}
+
+#app .mian.game > .game-list > .con-box:nth-of-type(2) > .list > div > .hb .item:hover {
+  background: linear-gradient(90deg, rgba(236, 72, 153, 0.22), rgba(124, 58, 237, 0.24), rgba(56, 189, 248, 0.22)) !important;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.24);
+}
+
+/* Period number column */
+#app .mian.game > .game-list > .con-box:nth-of-type(2) > .list > div > .hb .item .van-col--8 .goItem {
+  color: #e0f2fe !important;
+  font-weight: 700;
+  letter-spacing: 0.015em;
+  text-shadow: 0 1px 4px rgba(14, 165, 233, 0.28);
+}
+
+/* Winning number glow (preserves 0 & 5 split-color inline gradients) */
+#app .mian.game > .game-list > .con-box:nth-of-type(2) > .list > div > .hb .item .van-col--5:nth-child(2) span.red:not(.zero-amount):not(.five-amount) {
+  color: #fb7185 !important;
+  text-shadow: 0 0 10px rgba(244, 63, 94, 0.65), 0 2px 4px rgba(0, 0, 0, 0.45);
+}
+
+#app .mian.game > .game-list > .con-box:nth-of-type(2) > .list > div > .hb .item .van-col--5:nth-child(2) span.green:not(.zero-amount):not(.five-amount) {
+  color: #4ade80 !important;
+  text-shadow: 0 0 10px rgba(34, 197, 94, 0.65), 0 2px 4px rgba(0, 0, 0, 0.45);
+}
+
+#app .mian.game > .game-list > .con-box:nth-of-type(2) > .list > div > .hb .item .van-col--5:nth-child(2) span.zero-amount,
+#app .mian.game > .game-list > .con-box:nth-of-type(2) > .list > div > .hb .item .van-col--5:nth-child(2) span.five-amount {
+  filter: drop-shadow(0 0 8px rgba(235, 67, 221, 0.7)) brightness(1.14);
+}
+
+/* Big/Small column */
+#app .mian.game > .game-list > .con-box:nth-of-type(2) > .list > div > .hb .item .van-col--5:nth-child(3) .goItem span {
+  display: inline-block;
+  padding: 0.04rem 0.2rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  color: #fef08a !important;
+  font-weight: 800;
+  font-size: 0.3rem;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
+}
+
+/* Colour 3D glowing orbs */
+#app .mian.game > .game-list > .con-box:nth-of-type(2) > .list > div > .hb .box .li {
+  width: 0.32rem !important;
+  height: 0.32rem !important;
+  border: 1px solid rgba(255, 255, 255, 0.72) !important;
+  animation: dwgOrbPulse 2.8s ease-in-out infinite;
+}
+
+#app .mian.game > .game-list > .con-box:nth-of-type(2) > .list > div > .hb .box .li.red {
+  background: radial-gradient(circle at 32% 28%, #fda4af 0%, #f43f5e 52%, #9f1239 100%) !important;
+  box-shadow: 0 0 12px rgba(244, 63, 94, 0.75), inset 0 1px 1px rgba(255, 255, 255, 0.7);
+}
+
+#app .mian.game > .game-list > .con-box:nth-of-type(2) > .list > div > .hb .box .li.green {
+  background: radial-gradient(circle at 32% 28%, #86efac 0%, #10b981 52%, #047857 100%) !important;
+  box-shadow: 0 0 12px rgba(16, 185, 129, 0.75), inset 0 1px 1px rgba(255, 255, 255, 0.7);
+}
+
+#app .mian.game > .game-list > .con-box:nth-of-type(2) > .list > div > .hb .box .li.violet {
+  background: radial-gradient(circle at 32% 28%, #f0abfc 0%, #c026d3 52%, #701a75 100%) !important;
+  box-shadow: 0 0 12px rgba(217, 70, 239, 0.8), inset 0 1px 1px rgba(255, 255, 255, 0.7);
+  animation-delay: -1.4s;
+}
+
+#app .mian.game > .game-list > .con-box:nth-of-type(2) > .list > div > .hb .item:nth-child(even) .box .li {
+  animation-delay: -0.9s;
+}
+
+#app .mian.game > .game-list > .con-box:nth-of-type(2) > .list > div > .hb .van-empty__description {
+  color: #e2e8f0 !important;
+}
+
+/* Matching bottom cap below .hb so the glass table closes seamlessly */
+#app .mian.game > .game-list > .con-box:nth-of-type(2) > .list > .list-fooder {
+  height: 0.42rem !important;
+  border-radius: 0 0 0.44rem 0.44rem !important;
+  background: linear-gradient(90deg, rgba(124, 58, 237, 0.56) 0%, rgba(236, 72, 153, 0.52) 50%, rgba(14, 165, 233, 0.56) 100%) !important;
+  background-size: 220% 220% !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.36) !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.22) !important;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 12px 26px rgba(15, 8, 42, 0.42);
+  animation: dwgAuroraShift 7s ease infinite;
+}
+
+/* Selector 6: Pagination Bar (.page-nav) */
+#app .mian.game > .game-list > .con-box:nth-of-type(2) > .page-nav {
+  margin-top: 0.34rem !important;
+  margin-bottom: 0.16rem !important;
+  padding: 0.18rem 0.26rem !important;
+  height: auto !important;
+  border-radius: 999px !important;
+  background: linear-gradient(125deg, rgba(124, 58, 237, 0.34) 0%, rgba(236, 72, 153, 0.30) 50%, rgba(14, 165, 233, 0.34) 100%) !important;
+  background-size: 220% 220% !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.42) !important;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.46),
+    0 12px 28px rgba(15, 8, 42, 0.42);
+  gap: 0.26rem;
+  animation: dwgAuroraShift 6.5s ease infinite;
+}
+
+#app .mian.game > .game-list > .con-box:nth-of-type(2) > .page-nav .number {
+  width: 2.5rem !important;
+  height: 0.96rem !important;
+  line-height: 0.96rem !important;
+  border-radius: 999px !important;
+  background: rgba(15, 23, 42, 0.56) !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.42) !important;
+  color: #fef08a !important;
+  font-weight: 900 !important;
+  font-size: 0.38rem !important;
+  letter-spacing: 0.04em;
+  text-shadow: 0 0 10px rgba(250, 204, 21, 0.55), 0 1px 3px rgba(0, 0, 0, 0.55) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 4px 12px rgba(0, 0, 0, 0.32);
+}
+
+#app .mian.game > .game-list > .con-box:nth-of-type(2) > .page-nav .arr {
+  width: 0.98rem !important;
+  height: 0.98rem !important;
+  border-radius: 0.28rem !important;
+  background: rgba(255, 255, 255, 0.14) !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.32) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 4px 10px rgba(15, 10, 42, 0.28);
+  transition: transform 0.16s ease, box-shadow 0.18s ease, filter 0.18s ease;
+}
+
+#app .mian.game > .game-list > .con-box:nth-of-type(2) > .page-nav .arr .icon {
+  color: rgba(255, 255, 255, 0.62) !important;
+}
+
+#app .mian.game > .game-list > .con-box:nth-of-type(2) > .page-nav .arr.action {
+  background: linear-gradient(135deg, #f472b6 0%, #8b5cf6 52%, #f59e0b 100%) !important;
+  background-size: 200% 200% !important;
+  border-color: rgba(255, 255, 255, 0.85) !important;
+  box-shadow:
+    inset 0 2px 1px rgba(255, 255, 255, 0.7),
+    0 3px 0 rgba(91, 33, 182, 0.78),
+    0 8px 18px rgba(236, 72, 153, 0.45);
+  animation: dwgAuroraShift 4.5s ease infinite;
+}
+
+#app .mian.game > .game-list > .con-box:nth-of-type(2) > .page-nav .arr.action .icon {
+  color: #ffffff !important;
+  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.42));
+}
+
+#app .mian.game > .game-list > .con-box:nth-of-type(2) > .page-nav .arr.action:hover {
+  transform: translateY(-2px) scale(1.06);
+  filter: brightness(1.1);
+}
+
+#app .mian.game > .game-list > .con-box:nth-of-type(2) > .page-nav .arr.action:active {
+  transform: translateY(2px) scale(0.96);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #app .mian.game > .game-head > .total-box,
+  #app .mian.game > .game-head > .total-box::after,
+  #app .mian.game > .game-head > .total-box .van-image img,
+  #app .mian.game > .game-head > .notice > .van-notice-bar,
+  #app .mian.game > .game-head > .notice > .van-notice-bar::after,
+  #app .mian.game > .game-head > .notice > .van-notice-bar svg,
+  #app .mian.game > .game-betting > .tab > .box .item,
+  #app .mian.game > .game-betting > .tab > .box .item .van-image img,
+  #app .mian.game > .game-betting > .content > .time-box,
+  #app .mian.game > .game-betting > .content > .time-box::after,
+  #app .mian.game > .game-list > .tab > .li > span.txt,
+  #app .mian.game > .game-list > .tab > .li > span.txt::after,
+  #app .mian.game > .game-list > .con-box:nth-of-type(2) > .list > .wrap,
+  #app .mian.game > .game-list > .con-box:nth-of-type(2) > .list > .wrap::after,
+  #app .mian.game > .game-list > .con-box:nth-of-type(2) > .list > div > .hb,
+  #app .mian.game > .game-list > .con-box:nth-of-type(2) > .list > div > .hb .box .li,
+  #app .mian.game > .game-list > .con-box:nth-of-type(2) > .list > .list-fooder,
+  #app .mian.game > .game-list > .con-box:nth-of-type(2) > .page-nav,
+  #app .mian.game > .game-list > .con-box:nth-of-type(2) > .page-nav .arr.action {
+    animation: none !important;
+  }
+}

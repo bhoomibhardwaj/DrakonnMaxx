@@ -197,7 +197,19 @@
   });
 
   document.addEventListener('click', function (e) {
-    if (state.open && !root.contains(e.target)) {
+    if (
+      state.open &&
+      !root.contains(e.target) &&
+      !(e.target && e.target.closest && e.target.closest('#dmBellBtn'))
+    ) {
+      state.open = false;
+      panel.hidden = true;
+      bell.setAttribute('aria-expanded', 'false');
+    }
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && state.open) {
       state.open = false;
       panel.hidden = true;
       bell.setAttribute('aria-expanded', 'false');

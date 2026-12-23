@@ -119,12 +119,19 @@ $(".pop-quytac button, .pop-quytac-buy button").click(function (e) {
     $("body").removeClass("van-overflow-hidden");
 });
 
+function unsetCookie() {
+    const expires = "expires=Thu, 01 Jan 1970 00:00:00 GMT";
+    document.cookie = `token=;${expires};path=/`;
+    document.cookie = `auth=;${expires};path=/`;
+}
+
 function reload_money() {
     fetch("/api/webapi/GetUserInfo")
         .then((response) => response.json())
         .then((data) => {
             if (data.status === false) {
                 unsetCookie();
+                $(".Loading").fadeOut(0);
                 return false;
             }
             $(".num .moneyU").text(`₹ ${data.data.money_user} `);

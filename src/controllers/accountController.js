@@ -4,8 +4,10 @@ import md5 from "md5";
 import request from 'request';
 import e from "express";
 import dotenv from 'dotenv';
+import crypto from 'node:crypto';
 dotenv.config();
 
+const fallbackJwtSecret = crypto.randomBytes(32).toString('hex');
 let timeNow = Date.now();
 
 
@@ -522,7 +524,7 @@ const login = async (req, res) => {
                 const accessToken = jwt.sign({
                     user: { ...others },
                     timeNow: timeNow
-                }, process.env.JWT_ACCESS_TOKEN, { expiresIn: "1d" });
+                }, process.env.JWT_ACCESS_TOKEN || fallbackJwtSecret, { expiresIn: "1d" });
                 const authToken = md5(accessToken);
                 await connection.execute('UPDATE `users` SET `token` = ? WHERE `phone` = ? ', [authToken, rows[0].phone]);
                 const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000).toUTCString();
