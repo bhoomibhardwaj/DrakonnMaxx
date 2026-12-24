@@ -56,9 +56,12 @@ body.dm-dark .dm-icon-circle-dl {
 }
 
 .da-hero-logo img {
-  height: 44px;
+  height: 76px;
   width: auto;
-  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.42));
+  max-width: 150px;
+  object-fit: contain;
+  display: block;
+  filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.48));
 }
 
 .da-stat-grid {
