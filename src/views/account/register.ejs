@@ -330,23 +330,88 @@
             color: rgba(235, 240, 255, 0.68) !important;
         }
 
+        div#app:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(4) > div:nth-of-type(1) > div:nth-of-type(1) .phoneInput__container-input {
+            display: flex !important;
+            align-items: center !important;
+            flex-wrap: nowrap !important;
+            min-height: 46px !important;
+            overflow: hidden !important;
+        }
+
         div#app:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(4) > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(2) > input#username:nth-of-type(1) {
-            font-size: 0.34rem !important;
-            padding-left: 0.14rem !important;
-            padding-right: 0.14rem !important;
+            flex: 1 1 auto !important;
+            min-width: 0 !important;
+            width: 100% !important;
+            height: 46px !important;
+            font-size: clamp(14px, 0.37rem, 16px) !important;
+            line-height: 46px !important;
+            padding-left: 10px !important;
+            padding-right: 12px !important;
             letter-spacing: 0 !important;
+            color: #ffffff !important;
+            opacity: 1 !important;
         }
 
         div#app:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(4) > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(2) > input#username:nth-of-type(1)::placeholder {
-            font-size: 0.32rem !important;
+            font-size: clamp(13px, 0.34rem, 15px) !important;
             letter-spacing: 0 !important;
+            color: rgba(241, 245, 255, 0.82) !important;
+            opacity: 1 !important;
+        }
+
+        div#app:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(4) > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(6) > div:nth-of-type(2) > input#invite:nth-of-type(1) {
+            width: 100% !important;
+            min-width: 0 !important;
+            height: 46px !important;
+            font-size: clamp(14px, 0.37rem, 16px) !important;
+            line-height: 46px !important;
+            padding-left: 14px !important;
+            padding-right: 14px !important;
+            letter-spacing: 0 !important;
+            color: #ffffff !important;
+            opacity: 1 !important;
+            box-sizing: border-box !important;
+        }
+
+        div#app:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(4) > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(6) > div:nth-of-type(2) > input#invite:nth-of-type(1)::placeholder {
+            font-size: clamp(13px, 0.34rem, 15px) !important;
+            color: rgba(241, 245, 255, 0.82) !important;
+            opacity: 1 !important;
         }
 
         div#app:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(4) > div:nth-of-type(1) > div:nth-of-type(1) .phoneInput__container-input .dropdown,
         div#app:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(4) > div:nth-of-type(1) > div:nth-of-type(1) .phoneInput__container-input .country-code-field {
             color: #ffe066 !important;
-            border-right-color: rgba(255, 255, 255, 0.28) !important;
-            font-weight: 700 !important;
+            border-right: 1px solid rgba(255, 255, 255, 0.36) !important;
+            font-weight: 800 !important;
+            flex: 0 0 auto !important;
+            min-width: 64px !important;
+            max-width: 82px !important;
+            height: 46px !important;
+            padding: 0 22px 0 12px !important;
+        }
+
+        div#app:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(4) > div:nth-of-type(1) > div:nth-of-type(1) .phoneInput__container-input .country-code-field::after {
+            right: 8px !important;
+            border-top-color: #ffe066 !important;
+        }
+
+        div#app:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(4) > div:nth-of-type(1) > div:nth-of-type(1) .phoneInput__container-input .country-code-label {
+            font-size: clamp(13px, 0.36rem, 15.5px) !important;
+            line-height: 46px !important;
+            color: #ffe066 !important;
+            font-weight: 800 !important;
+        }
+
+        @media (max-width: 480px) {
+            div#app:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(4) > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(2) > input#username:nth-of-type(1),
+            div#app:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(4) > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(6) > div:nth-of-type(2) > input#invite:nth-of-type(1) {
+                font-size: 15px !important;
+            }
+            div#app:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(4) > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(2) > input#username:nth-of-type(1)::placeholder,
+            div#app:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(4) > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(6) > div:nth-of-type(2) > input#invite:nth-of-type(1)::placeholder {
+                font-size: 14px !important;
+            }
         }
 
         div#app:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(4) > div:nth-of-type(1) > div:nth-of-type(1) .dropdown__list {
@@ -800,12 +865,12 @@
                                     data-v-23d378a6="" class="register__container-invitation__label-icon"
                                     data-origin="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAAACXBIWXMAAAsTAAALEwEAmpwYAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAL+SURBVHgB7Zg/TNNBFMffu9+PggpKUheMJHXBtcTEpIQB4mRiVAYIGzZMbhodTXRwdXFww8pGQBMG40pNUEZdXJg6ELcqSU2tkf6e71piaNq7vt+P6x/C7zPwo713v3vfu3fv3hUgJuZ0gxCB7ZXFSwoPUkqpMX5BgoBGIAKI+CcI4AdRUAzIL0wvr32HkIQSsL1ye8RTQzOINAYdAAFLf6vD76eXX5fkfYRo5we8oVtRZ1tKWBEKhHgqca3Tzmv0GJ76NSO1Fwn4tj6f4HidgC6hQ/TDy5uDEluRgJ8l7yJ0mfPnLiQldiIBAz4NQ5eRjumDM3CC4zdNAGetVgBlfuzy86vNrhoEohByJoAgeKSfkrTGNhn+axWgEBIgQJyFBBSlhrxKv8ERzlYACZ4DqssiYwr2otUAzbjbA4gc27QrtAVXuAyhnuAwC2kwyZv5CZgzUdFD9Sog2gNHOF0BTqOcXaxpNFklSoNDnK4AAu0Q4FWWYjhFsahtANztAdchxA7CC7uD7pzXnLZNrDcpjfMcnjnyXVGcPpvfN9EYbljkE7gcZpO3Xc8vubujFfR1ZrkPluzCr1pvV98cGZbrpuAe/5O0vC8P5D3OZNcK1jfZGj/l5tNcm2+x0ShIIFjle8Nnuwnd4McCiMCCRzB3PbthnBijgJ3cYgqwusVDpiAMFhEcGlN8CC9BCNjB/UE6uDKZ3dxv1W7exFh9Gtr5+ohLh7PcQBTnNVz4jZbBf2Bq980dKX2MhLdQF/G/ZB5n5yNfSRWiFv6sVZtRADt/3BOTN2jzSkTDHAktQ6gW/32GyacTf5DFAnpNLKDXnBgBppqopYAKVFoe272CLEViSwGzXHdwp74RoSw/gilLpzz0CUS0amozCggoMHbqLljIZN/mTa1GAVPZd5skvqB0hloYkzdrs7FmISR/Ts8A9ADtPBI+bHcjswqoddYzwJcU6C55nrzJTHbjTTtDcclfrwarM4Rw57C8TYmvmm3Rq0w8WfCRP+RtMR8TE9PIP8Jj6yZh+V37AAAAAElFTkSuQmCC"
                                     src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAAACXBIWXMAAAsTAAALEwEAmpwYAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAL+SURBVHgB7Zg/TNNBFMffu9+PggpKUheMJHXBtcTEpIQB4mRiVAYIGzZMbhodTXRwdXFww8pGQBMG40pNUEZdXJg6ELcqSU2tkf6e71piaNq7vt+P6x/C7zPwo713v3vfu3fv3hUgJuZ0gxCB7ZXFSwoPUkqpMX5BgoBGIAKI+CcI4AdRUAzIL0wvr32HkIQSsL1ye8RTQzOINAYdAAFLf6vD76eXX5fkfYRo5we8oVtRZ1tKWBEKhHgqca3Tzmv0GJ76NSO1Fwn4tj6f4HidgC6hQ/TDy5uDEluRgJ8l7yJ0mfPnLiQldiIBAz4NQ5eRjumDM3CC4zdNAGetVgBlfuzy86vNrhoEohByJoAgeKSfkrTGNhn+axWgEBIgQJyFBBSlhrxKv8ERzlYACZ4DqssiYwr2otUAzbjbA4gc27QrtAVXuAyhnuAwC2kwyZv5CZgzUdFD9Sog2gNHOF0BTqOcXaxpNFklSoNDnK4AAu0Q4FWWYjhFsahtANztAdchxA7CC7uD7pzXnLZNrDcpjfMcnjnyXVGcPpvfN9EYbljkE7gcZpO3Xc8vubujFfR1ZrkPluzCr1pvV98cGZbrpuAe/5O0vC8P5D3OZNcK1jfZGj/l5tNcm2+x0ShIIFjle8Nnuwnd4McCiMCCRzB3PbthnBijgJ3cYgqwusVDpiAMFhEcGlN8CC9BCNjB/UE6uDKZ3dxv1W7exFh9Gtr5+ohLh7PcQBTnNVz4jZbBf2Bq980dKX2MhLdQF/G/ZB5n5yNfSRWiFv6sVZtRADt/3BOTN2jzSkTDHAktQ6gW/32GyacTf5DFAnpNLKDXnBgBppqopYAKVFoe272CLEViSwGzXHdwp74RoSw/gilLpzz0CUS0amozCggoMHbqLljIZN/mTa1GAVPZd5skvqB0hloYkzdrs7FmISR/Ts8A9ADtPBI+bHcjswqoddYzwJcU6C55nrzJTHbjTTtDcclfrwarM4Rw57C8TYmvmm3Rq0w8WfCRP+RtMR8TE9PIP8Jj6yZh+V37AAAAAElFTkSuQmCC"><span
-                                    data-v-23d378a6="">Invite code (optional)</span></div>
+                                    data-v-23d378a6="">Invitation code</span></div>
                             <div data-v-23d378a6="" class="register__container-invitation__input">
 
                                 <input data-v-23d378a6="" name="invite" id="invite" type="text"
                                     auto-complete="new-password" autocomplete="off"
-                                    placeholder="Optional invitation code" maxlength="20">
+                                    placeholder="Enter invitation code" maxlength="20" required>
 
                             </div>
                         </div>
@@ -958,8 +1023,8 @@
             }
         }
 
-        function validateForm(username, email, password, text) {
-            if (!username || !email || !password) {
+        function validateForm(username, email, password, invite, text) {
+            if (!username || !email || !password || !invite) {
                 alertMess(text);
                 return false;
             }
@@ -982,8 +1047,8 @@
             let username = rawPhone ? window.buildInternationalPhone(rawPhone) : '';
             let email = $('#email').val().trim().toLowerCase();
             let password = $('#password').val().trim();
-            let invite = $('#invite').val().trim() || 'BOOTSTRAP01';
-            let status = validateForm(username, email, password, 'Please enter phone number, email, and password');
+            let invite = $('#invite').val().trim();
+            let status = validateForm(username, email, password, invite, 'Please enter phone number, email, password, and invitation code');
             if (status) {
                 $('.van-overlay').fadeIn(10);
                 $.ajax({

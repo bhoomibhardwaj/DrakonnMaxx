@@ -229,23 +229,39 @@
         position: relative;
         display: flex;
         align-items: center;
-        flex: 0 0 2.55rem;
-        min-width: 2.55rem;
-        max-width: 2.55rem;
-        height: .96rem;
-        padding: 0 .18rem 0 0;
-        border-right: 1px solid rgba(217, 172, 79, .35);
+        justify-content: center;
+        flex: 0 0 auto;
+        min-width: 1.55rem;
+        max-width: 2.05rem;
+        height: 100%;
+        padding: 0 .48rem 0 .2rem;
+        border-right: 1px solid rgba(255, 255, 255, .28);
+        box-sizing: border-box;
+      }
+
+      .country-code-field::after {
+        content: "";
+        position: absolute;
+        right: .18rem;
+        top: 50%;
+        width: 0;
+        height: 0;
+        margin-top: -2px;
+        border-left: 4px solid transparent;
+        border-right: 4px solid transparent;
+        border-top: 5px solid currentColor;
+        pointer-events: none;
+        opacity: .92;
       }
 
       .country-code-label {
         display: block;
-        width: 100%;
-        color: #d9ac4f;
-        font-size: .34rem;
-        line-height: .96rem;
+        width: auto;
+        color: inherit;
+        font-size: clamp(13px, .36rem, 15.5px);
+        font-weight: 700;
+        line-height: 1.2;
         white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
         pointer-events: none;
       }
 
@@ -255,15 +271,18 @@
         width: 100%;
         height: 100%;
         opacity: 0;
+        font-size: 16px;
         cursor: pointer;
         border: none;
         background: transparent;
         outline: none;
         appearance: none;
+        -webkit-appearance: none;
       }
 
       .country-code-select option {
         color: #111;
+        background: #fff;
       }
 
       .phoneInput__container-input .dropdown {
@@ -279,6 +298,8 @@
         min-width: 0 !important;
         margin: 0 !important;
         padding: 0 .24rem !important;
+        font-size: clamp(14px, .36rem, 16px) !important;
+        line-height: 1.3 !important;
         text-align: left !important;
         border: none !important;
         box-sizing: border-box !important;
@@ -287,6 +308,7 @@
       .phoneInput__container-input input[name="username"]::placeholder,
       .phoneInput__container-input #username::placeholder {
         text-align: left !important;
+        font-size: clamp(13px, .34rem, 15px) !important;
       }
     `;
     document.head.appendChild(style);
@@ -317,11 +339,10 @@
     select.name = "countryCode";
     select.setAttribute("aria-label", "Country code");
     select.innerHTML = buildSelectMarkup();
-    label.textContent = select.options[select.selectedIndex].textContent;
+    label.textContent = select.value || "+1";
 
     select.addEventListener("change", function () {
-      const selectedOption = select.options[select.selectedIndex];
-      label.textContent = selectedOption ? selectedOption.textContent : "+1 United States";
+      label.textContent = select.value || "+1";
     });
 
     wrapper.appendChild(label);

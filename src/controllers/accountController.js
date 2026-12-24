@@ -585,7 +585,7 @@ const register = async (req, res) => {
     let { username, email, pwd, invitecode } = req.body;
     username = cleanPhoneNumber(username);
     email = normalizeEmail(email);
-    invitecode = normalizeInviteCode(invitecode) || 'BOOTSTRAP01';
+    invitecode = normalizeInviteCode(invitecode);
     let id_user = randomNumber(10000, 99999);
     let otp2 = randomNumber(100000, 999999);
     let name_user = "Member" + randomNumber(10000, 99999);
@@ -593,9 +593,9 @@ const register = async (req, res) => {
     let ip = ipAddress(req);
     let time = timeCreate();
 
-    if (!username || !email || !pwd) {
+    if (!username || !email || !pwd || !invitecode) {
         return res.status(200).json({
-            message: 'Please enter phone number, email, and password',
+            message: !invitecode ? 'Invitation code is required' : 'Please enter phone number, email, password, and invitation code',
             status: false
         });
     }
