@@ -1,0 +1,324 @@
+{
+  "entities": {
+    "AdminAccount": {
+      "title": "Admin Account",
+      "description": "Authorized administrator account linked to verified Firebase Auth identity.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the administrator."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 191,
+          "description": "Verified administrator email address."
+        },
+        "displayName": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Display name shown in the Admin Portal."
+        },
+        "role": {
+          "type": "string",
+          "enum": ["super_admin", "admin"],
+          "description": "Administrator privilege level."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when admin document was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when admin document was last updated."
+        }
+      },
+      "required": ["uid", "email", "displayName", "role", "createdAt", "updatedAt"]
+    },
+    "RegisteredUser": {
+      "title": "Registered User",
+      "description": "User registration and profile record synced from Drakon Maxx into Firestore for Admin Portal oversight.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Stable identifier for the registered member."
+        },
+        "uid": {
+          "type": "string",
+          "maxLength": 64,
+          "description": "Platform member UID."
+        },
+        "displayName": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Member display name."
+        },
+        "phone": {
+          "type": "string",
+          "maxLength": 32,
+          "description": "Member phone number (PII)."
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 191,
+          "description": "Member email address (PII)."
+        },
+        "referralCode": {
+          "type": "string",
+          "maxLength": 64,
+          "description": "Member referral invite code."
+        },
+        "invitedBy": {
+          "type": "string",
+          "maxLength": 64,
+          "description": "Referral code used at signup."
+        },
+        "role": {
+          "type": "string",
+          "enum": ["member", "collaborator", "admin"],
+          "description": "Application account role."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["active", "suspended"],
+          "description": "Account status."
+        },
+        "balance": {
+          "type": "number",
+          "description": "Current member wallet balance."
+        },
+        "source": {
+          "type": "string",
+          "maxLength": 40,
+          "description": "Origin portal or registration source."
+        },
+        "registeredAt": {
+          "type": "string",
+          "maxLength": 64,
+          "description": "ISO timestamp of original registration."
+        },
+        "ownerUid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID that created or synced the record."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of document creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last document update."
+        }
+      },
+      "required": ["userId", "uid", "displayName", "phone", "email", "referralCode", "invitedBy", "role", "status", "balance", "source", "registeredAt", "ownerUid", "createdAt", "updatedAt"]
+    },
+    "ActivityLog": {
+      "title": "Activity Log",
+      "description": "Immutable audit and user activity record synced to Firestore.",
+      "type": "object",
+      "properties": {
+        "eventId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Unique event identifier."
+        },
+        "category": {
+          "type": "string",
+          "enum": ["registration", "login", "logout", "deposit", "withdrawal", "game", "support", "admin", "security", "report"],
+          "description": "High-level event category."
+        },
+        "action": {
+          "type": "string",
+          "maxLength": 80,
+          "description": "Machine-readable action key."
+        },
+        "actor": {
+          "type": "string",
+          "maxLength": 191,
+          "description": "Actor identifier (email, phone, or UID)."
+        },
+        "actorRole": {
+          "type": "string",
+          "maxLength": 40,
+          "description": "Role of the actor performing the action."
+        },
+        "target": {
+          "type": "string",
+          "maxLength": 160,
+          "description": "Resource affected by the action."
+        },
+        "details": {
+          "type": "string",
+          "maxLength": 1000,
+          "description": "Human-readable description of the event."
+        },
+        "ipAddress": {
+          "type": "string",
+          "maxLength": 64,
+          "description": "Client IP address associated with the event."
+        },
+        "ownerUid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID that synced the record."
+        },
+        "occurredAt": {
+          "type": "string",
+          "maxLength": 64,
+          "description": "ISO timestamp when the event originally occurred."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when written to Firestore."
+        }
+      },
+      "required": ["eventId", "category", "action", "actor", "actorRole", "target", "details", "ipAddress", "ownerUid", "occurredAt", "createdAt"]
+    },
+    "EmailReport": {
+      "title": "Email Report",
+      "description": "Notification and report dispatch record addressed to growwhite786@gmail.com.",
+      "type": "object",
+      "properties": {
+        "reportId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Unique report identifier."
+        },
+        "recipientEmail": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 191,
+          "description": "Destination email address for report notifications."
+        },
+        "subject": {
+          "type": "string",
+          "maxLength": 200,
+          "description": "Email subject line."
+        },
+        "reportType": {
+          "type": "string",
+          "enum": ["registration_alert", "login_alert", "activity_digest", "admin_alert", "manual_report"],
+          "description": "Type of notification or report."
+        },
+        "summary": {
+          "type": "string",
+          "maxLength": 2000,
+          "description": "Concise summary body of the report."
+        },
+        "deliveryStatus": {
+          "type": "string",
+          "enum": ["sent", "queued", "failed"],
+          "description": "Current delivery status."
+        },
+        "provider": {
+          "type": "string",
+          "maxLength": 64,
+          "description": "Delivery channel identifier."
+        },
+        "recordCount": {
+          "type": "number",
+          "description": "Number of activity or user records summarized in the report."
+        },
+        "ownerUid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID that synced the report."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when report record was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when report status was last updated."
+        }
+      },
+      "required": ["reportId", "recipientEmail", "subject", "reportType", "summary", "deliveryStatus", "provider", "recordCount", "ownerUid", "createdAt", "updatedAt"]
+    },
+    "PortalConfig": {
+      "title": "Portal Configuration",
+      "description": "Admin Portal notification and reporting settings stored in Firestore.",
+      "type": "object",
+      "properties": {
+        "configId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Configuration document key."
+        },
+        "reportRecipientEmail": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 191,
+          "description": "Primary recipient email for reports and notifications."
+        },
+        "autoReportOnRegister": {
+          "type": "boolean",
+          "description": "Whether new user registrations generate an automatic report."
+        },
+        "autoReportOnActivity": {
+          "type": "boolean",
+          "description": "Whether key user/admin activity generates an automatic notification."
+        },
+        "portalName": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Display title for the portal."
+        },
+        "updatedBy": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the administrator who saved the config."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last config update."
+        }
+      },
+      "required": ["configId", "reportRecipientEmail", "autoReportOnRegister", "autoReportOnActivity", "portalName", "updatedBy", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/AdminAccount" },
+      "description": "Verified administrator accounts allowed to access the Admin Portal."
+    },
+    "/registeredUsers/{userId}": {
+      "schema": { "$ref": "#/entities/RegisteredUser" },
+      "description": "Registered member records containing PII, restricted to verified administrators or record owners."
+    },
+    "/activityLogs/{eventId}": {
+      "schema": { "$ref": "#/entities/ActivityLog" },
+      "description": "Immutable user registration, login, financial, support, and admin audit events."
+    },
+    "/emailReports/{reportId}": {
+      "schema": { "$ref": "#/entities/EmailReport" },
+      "description": "Outbound email notification and report logs destined for growwhite786@gmail.com."
+    },
+    "/portalConfig/{configId}": {
+      "schema": { "$ref": "#/entities/PortalConfig" },
+      "description": "Admin Portal reporting and notification preferences."
+    }
+  }
+}

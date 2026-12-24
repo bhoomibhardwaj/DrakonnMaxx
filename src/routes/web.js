@@ -20,14 +20,18 @@ const initWebRouter = (app) => {
     router.get('/login', accountController.loginPage);
     router.get('/register', accountController.registerPage);
     router.get('/forgot', accountController.forgotPage);
+    router.get('/logout', accountController.logout);
+    router.post('/logout', accountController.logout);
+    router.post('/api/webapi/logout', accountController.logout);
     router.post('/api/sent/otp/verify', accountController.verifyCode);
     router.post('/api/sent/otp/verify/reset', accountController.verifyCodePass);
     router.post('/api/resetPasword', accountController.forGotPassword);
 
-    // page home
-    router.get('/', (req, res) => {
-        return res.redirect('/home');
+    // portal selector first screen (User Portal vs Admin Portal)
+    router.get('/', (_req, res) => {
+        return res.render('portal/index.ejs');
     });
+    router.get('/firebase-applet-config.json', platformController.firebaseConfigEndpoint);
     router.get('/home', homeController.homePage);
 
     router.get('/checkIn', middlewareController, homeController.checkInPage);
@@ -198,6 +202,7 @@ const initWebRouter = (app) => {
     router.get('/api/admin/auth/status', platformController.adminAuthStatus);
     router.post('/api/admin/auth/setup', platformController.adminSetupSubmit);
     router.post('/api/admin/auth/login', platformController.adminLoginSubmit);
+    router.post('/api/admin/auth/firebase', platformController.adminFirebaseLoginSubmit);
     router.post('/api/admin/auth/logout', platformController.adminLogout);
 
     // admin portal pages
@@ -210,6 +215,10 @@ const initWebRouter = (app) => {
     router.get('/admin/referrals', adminController.middlewareAdminController, platformController.adminReferralsPage);
     router.get('/admin/support', adminController.middlewareAdminController, platformController.adminSupportPage);
     router.get('/admin/logs', adminController.middlewareAdminController, platformController.adminLogsPage);
+    router.get('/admin/reports', adminController.middlewareAdminController, platformController.adminReportsPage);
+    router.get('/api/admin/reports/data', adminController.middlewareAdminController, platformController.apiAdminReportsData);
+    router.post('/api/admin/reports/send', adminController.middlewareAdminController, platformController.apiAdminSendReport);
+    router.get('/api/admin/reports/export', adminController.middlewareAdminController, platformController.apiAdminExportReportsCsv);
 
     // admin portal extended APIs
     router.get('/api/admin/summary', adminController.middlewareAdminController, platformController.apiAdminDashboardSummary);

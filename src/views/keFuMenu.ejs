@@ -68,6 +68,332 @@
 			content: "•";
 		}
 	</style>
+	<style id="dm-support-3d-glass">
+		/* Colorful animated aurora backdrop scoped strictly to Customer Service so frosted glass refracts vibrant depth */
+		html:has(.customer-container),
+		body:has(.customer-container),
+		body:has(.customer-container) #app {
+			background: #0c0a2a !important;
+			min-height: 100%;
+		}
+
+		div#app:nth-of-type(1) > div:nth-of-type(2) {
+			position: relative !important;
+			min-height: 100vh !important;
+			padding-bottom: 1.2rem !important;
+			overflow-x: hidden !important;
+			perspective: 1200px;
+			background:
+				radial-gradient(ellipse 85% 60% at 14% 12%, rgba(255, 61, 154, 0.58) 0%, transparent 58%),
+				radial-gradient(ellipse 75% 58% at 88% 18%, rgba(0, 229, 255, 0.56) 0%, transparent 56%),
+				radial-gradient(ellipse 80% 62% at 80% 82%, rgba(124, 58, 237, 0.66) 0%, transparent 60%),
+				radial-gradient(ellipse 70% 55% at 18% 84%, rgba(255, 169, 28, 0.44) 0%, transparent 56%),
+				linear-gradient(135deg, #0d0b2e 0%, #1d1150 38%, #0d2b52 72%, #240c45 100%) !important;
+			background-size: 160% 160% !important;
+			animation: dmSupAurora 14s ease-in-out infinite alternate !important;
+		}
+
+		div#app:nth-of-type(1) > div:nth-of-type(2)::before,
+		div#app:nth-of-type(1) > div:nth-of-type(2)::after {
+			content: "";
+			position: fixed;
+			border-radius: 50%;
+			pointer-events: none;
+			z-index: 0;
+			filter: blur(44px);
+			opacity: 0.72;
+			will-change: transform;
+		}
+
+		div#app:nth-of-type(1) > div:nth-of-type(2)::before {
+			width: 5.4rem;
+			height: 5.4rem;
+			top: 1.8rem;
+			left: -1.4rem;
+			background: radial-gradient(circle at 35% 35%, #ffef6b 0%, #ff3d9a 48%, #7c3aed 100%);
+			animation: dmSupOrbA 9s ease-in-out infinite;
+		}
+
+		div#app:nth-of-type(1) > div:nth-of-type(2)::after {
+			width: 6rem;
+			height: 6rem;
+			bottom: 0.4rem;
+			right: -1.6rem;
+			background: radial-gradient(circle at 30% 30%, #67f9ff 0%, #00b8ff 46%, #8b5cf6 100%);
+			animation: dmSupOrbB 11s ease-in-out infinite;
+		}
+
+		div#app:nth-of-type(1) > div:nth-of-type(2) > * {
+			position: relative;
+			z-index: 2;
+		}
+
+		/* Reset legacy fixed-height gold header so glass cards flow cleanly without overlap */
+		.customer-container-header {
+			height: auto !important;
+			min-height: 0 !important;
+			background: transparent !important;
+		}
+
+		.customer-container-header .navbar-fixed {
+			background: transparent !important;
+		}
+
+		/* Selector 4: Navbar content glass bar */
+		div#app:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(1) {
+			background: rgba(18, 14, 54, 0.46) !important;
+			backdrop-filter: blur(22px) saturate(195%) !important;
+			-webkit-backdrop-filter: blur(22px) saturate(195%) !important;
+			border-bottom: 1.5px solid rgba(255, 255, 255, 0.28) !important;
+			box-shadow:
+				0 12px 30px rgba(8, 6, 36, 0.44),
+				inset 0 -1px 0 rgba(0, 229, 255, 0.32),
+				inset 0 1px 0 rgba(255, 255, 255, 0.35) !important;
+		}
+
+		div#app:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(1) .navbar__content-left .van-icon {
+			color: #ffffff !important;
+			font-size: 0.52rem !important;
+			text-shadow: 0 0 12px rgba(0, 229, 255, 0.85) !important;
+		}
+
+		/* Selector 2: Customer Service navbar title pill */
+		div#app:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(1) {
+			display: inline-flex !important;
+			align-items: center !important;
+			justify-content: center !important;
+			padding: 0.14rem 0.44rem !important;
+			border-radius: 999px !important;
+			font-size: 0.42rem !important;
+			font-weight: 800 !important;
+			line-height: 1.15 !important;
+			letter-spacing: 0.03em !important;
+			white-space: nowrap !important;
+			color: #ffffff !important;
+			background: linear-gradient(125deg, rgba(255, 61, 154, 0.42) 0%, rgba(139, 92, 246, 0.48) 52%, rgba(0, 229, 255, 0.42) 100%) !important;
+			background-size: 240% 240% !important;
+			border: 1.2px solid rgba(255, 255, 255, 0.62) !important;
+			box-shadow:
+				0 6px 18px rgba(124, 58, 237, 0.5),
+				0 0 16px rgba(0, 229, 255, 0.35),
+				inset 0 1px 1px rgba(255, 255, 255, 0.72) !important;
+			text-shadow: 0 2px 8px rgba(10, 6, 44, 0.68) !important;
+			animation: dmSupGradFlow 5s ease-in-out infinite !important;
+		}
+
+		/* Selector 3: Hero banner glass showcase card */
+		div#app:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(1) > div:nth-of-type(2) {
+			position: relative !important;
+			display: flex !important;
+			align-items: center !important;
+			justify-content: center !important;
+			overflow: hidden !important;
+			margin: 0.34rem 0.36rem 0.22rem !important;
+			padding: 0.34rem 0.32rem !important;
+			border-radius: 0.48rem !important;
+			background: linear-gradient(130deg, rgba(0, 229, 255, 0.26) 0%, rgba(124, 58, 237, 0.34) 48%, rgba(255, 61, 154, 0.28) 100%) !important;
+			background-size: 260% 260% !important;
+			backdrop-filter: blur(24px) saturate(190%) !important;
+			-webkit-backdrop-filter: blur(24px) saturate(190%) !important;
+			border: 1.5px solid rgba(255, 255, 255, 0.46) !important;
+			box-shadow:
+				0 24px 52px rgba(8, 6, 36, 0.55),
+				0 7px 0 rgba(255, 255, 255, 0.14),
+				0 14px 32px rgba(0, 229, 255, 0.22),
+				inset 0 2px 2px rgba(255, 255, 255, 0.62),
+				inset 0 -10px 24px rgba(124, 58, 237, 0.26) !important;
+			animation: dmSupGradFlow 7s ease-in-out infinite !important;
+		}
+
+		div#app:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(1) > div:nth-of-type(2)::after {
+			content: "";
+			position: absolute;
+			top: -40%;
+			left: -70%;
+			width: 50%;
+			height: 190%;
+			background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.34) 50%, transparent 100%);
+			transform: rotate(22deg);
+			pointer-events: none;
+			animation: dmSupSweep 5.5s ease-in-out infinite;
+		}
+
+		/* Selector 1: Hero artwork image */
+		div#app:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(1) > div:nth-of-type(2) > img:nth-of-type(1) {
+			position: relative !important;
+			z-index: 1 !important;
+			display: block !important;
+			width: 100% !important;
+			max-width: 8.2rem !important;
+			height: auto !important;
+			max-height: 4.5rem !important;
+			margin: 0 auto !important;
+			object-fit: contain !important;
+			border-radius: 0.34rem !important;
+			background: rgba(255, 255, 255, 0.08) !important;
+			border: 1px solid rgba(255, 255, 255, 0.28) !important;
+			filter: drop-shadow(0 12px 24px rgba(8, 6, 36, 0.5)) drop-shadow(0 0 18px rgba(0, 229, 255, 0.35)) contrast(1.06) saturate(1.16) !important;
+			animation: dmSupHeroFloat 5.2s ease-in-out infinite !important;
+		}
+
+		/* Selector 5: Support instructions glassmorphism card */
+		div#app:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(2) > section:nth-of-type(1) {
+			position: relative !important;
+			overflow: hidden !important;
+			margin: 0.26rem 0.36rem 0.8rem !important;
+			padding: 0.54rem 0.44rem !important;
+			color: rgba(255, 255, 255, 0.96) !important;
+			font-size: 0.36rem !important;
+			line-height: 1.58 !important;
+			background: linear-gradient(155deg, rgba(255, 255, 255, 0.2) 0%, rgba(124, 58, 237, 0.24) 48%, rgba(0, 229, 255, 0.16) 100%) !important;
+			backdrop-filter: blur(28px) saturate(200%) !important;
+			-webkit-backdrop-filter: blur(28px) saturate(200%) !important;
+			border: 1.5px solid rgba(255, 255, 255, 0.44) !important;
+			border-radius: 0.5rem !important;
+			box-shadow:
+				0 28px 60px rgba(6, 4, 30, 0.58),
+				0 8px 0 rgba(255, 255, 255, 0.12),
+				0 14px 36px rgba(124, 58, 237, 0.28),
+				inset 0 2px 2px rgba(255, 255, 255, 0.62),
+				inset 0 -10px 26px rgba(0, 229, 255, 0.14) !important;
+			text-shadow: 0 1px 4px rgba(8, 6, 36, 0.45) !important;
+		}
+
+		div#app:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(2) > section:nth-of-type(1)::before {
+			content: "";
+			position: absolute;
+			inset: 0;
+			border-radius: inherit;
+			background: linear-gradient(125deg, rgba(255, 255, 255, 0.24) 0%, transparent 34%, transparent 74%, rgba(255, 61, 154, 0.14) 100%);
+			pointer-events: none;
+			z-index: 0;
+		}
+
+		div#app:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(2) > section:nth-of-type(1) > * {
+			position: relative;
+			z-index: 1;
+		}
+
+		div#app:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(2) > section:nth-of-type(1) p:first-child strong {
+			display: inline-block;
+			font-size: 0.42rem !important;
+			font-weight: 800 !important;
+			background: linear-gradient(95deg, #ffffff 0%, #9df9ff 48%, #ffe58f 100%);
+			-webkit-background-clip: text;
+			background-clip: text;
+			color: transparent !important;
+			filter: drop-shadow(0 2px 8px rgba(10, 6, 44, 0.55));
+		}
+
+		div#app:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(2) > section:nth-of-type(1) .support-email {
+			display: block !important;
+			margin: 0.2rem 0 0.42rem !important;
+			padding: 0.28rem 0.34rem !important;
+			text-align: center !important;
+			color: #ffffff !important;
+			font-size: 0.35rem !important;
+			font-weight: 800 !important;
+			letter-spacing: 0.01em !important;
+			border-radius: 0.34rem !important;
+			background: linear-gradient(110deg, #ff3d9a 0%, #8b5cf6 48%, #00d4ff 100%) !important;
+			background-size: 240% 240% !important;
+			border: 1.2px solid rgba(255, 255, 255, 0.6) !important;
+			box-shadow:
+				0 5px 0 rgba(76, 29, 149, 0.85),
+				0 14px 28px rgba(255, 61, 154, 0.42),
+				0 0 22px rgba(0, 229, 255, 0.34),
+				inset 0 1.5px 1px rgba(255, 255, 255, 0.68) !important;
+			text-shadow: 0 1px 4px rgba(12, 10, 42, 0.55) !important;
+			animation: dmSupGradFlow 4.5s ease-in-out infinite !important;
+			transition: transform 0.2s ease, box-shadow 0.2s ease !important;
+		}
+
+		div#app:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(2) > section:nth-of-type(1) .support-email:hover {
+			transform: translateY(-2px) !important;
+			box-shadow:
+				0 7px 0 rgba(76, 29, 149, 0.85),
+				0 18px 34px rgba(255, 61, 154, 0.54),
+				0 0 26px rgba(0, 229, 255, 0.46) !important;
+		}
+
+		div#app:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(2) > section:nth-of-type(1) .support-details {
+			margin: 0 0 0.4rem !important;
+			padding: 0.32rem 0.38rem !important;
+			background: rgba(14, 11, 46, 0.5) !important;
+			border: 1.2px solid rgba(255, 255, 255, 0.32) !important;
+			border-radius: 0.34rem !important;
+			box-shadow:
+				inset 0 2px 10px rgba(6, 4, 30, 0.45),
+				0 8px 20px rgba(8, 6, 36, 0.28) !important;
+		}
+
+		div#app:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(2) > section:nth-of-type(1) .support-details li {
+			padding: 0.12rem 0 0.12rem 0.52rem !important;
+			color: #f8fafc !important;
+			border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+		}
+
+		div#app:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(2) > section:nth-of-type(1) .support-details li:last-child {
+			border-bottom: 0;
+		}
+
+		div#app:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(2) > section:nth-of-type(1) .support-details li::before {
+			content: "" !important;
+			top: 50% !important;
+			left: 0.08rem !important;
+			width: 0.22rem !important;
+			height: 0.22rem !important;
+			border-radius: 50% !important;
+			background: linear-gradient(135deg, #00e5ff, #ff3d9a) !important;
+			box-shadow: 0 0 10px rgba(0, 229, 255, 0.8) !important;
+			transform: translateY(-50%) !important;
+		}
+
+		@keyframes dmSupAurora {
+			0% { background-position: 0% 25%; }
+			50% { background-position: 100% 75%; }
+			100% { background-position: 20% 100%; }
+		}
+
+		@keyframes dmSupGradFlow {
+			0% { background-position: 0% 50%; }
+			50% { background-position: 100% 50%; }
+			100% { background-position: 0% 50%; }
+		}
+
+		@keyframes dmSupOrbA {
+			0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+			50% { transform: translate3d(0.9rem, 0.7rem, 0) scale(1.14); }
+		}
+
+		@keyframes dmSupOrbB {
+			0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+			50% { transform: translate3d(-0.85rem, -0.75rem, 0) scale(1.12); }
+		}
+
+		@keyframes dmSupSweep {
+			0% { left: -75%; }
+			45%, 100% { left: 135%; }
+		}
+
+		@keyframes dmSupHeroFloat {
+			0%, 100% { transform: translateY(0px); }
+			50% { transform: translateY(-4px); }
+		}
+
+		@media (prefers-reduced-motion: reduce) {
+			div#app:nth-of-type(1) > div:nth-of-type(2),
+			div#app:nth-of-type(1) > div:nth-of-type(2)::before,
+			div#app:nth-of-type(1) > div:nth-of-type(2)::after,
+			div#app:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(1),
+			div#app:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(1) > div:nth-of-type(2),
+			div#app:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(1) > div:nth-of-type(2)::after,
+			div#app:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(1) > div:nth-of-type(2) > img:nth-of-type(1),
+			div#app:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(2) > section:nth-of-type(1) .support-email {
+				animation: none !important;
+			}
+		}
+	</style>
 </head>
 
 <body style="font-size: 12px;">

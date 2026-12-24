@@ -90,6 +90,604 @@
             }
          }
     </style>
+    <style id="dm-login-3d-glass">
+        /* Colorful animated aurora backdrop scoped strictly to the login screen so frosted glass refracts vivid depth */
+        html:has(body.auth-login),
+        body.auth-login,
+        body.auth-login #app {
+            background: #0c0a2a !important;
+            min-height: 100%;
+        }
+
+        body.auth-login .login__container {
+            position: relative !important;
+            min-height: 100vh !important;
+            padding-bottom: 1.1rem !important;
+            overflow-x: hidden !important;
+            perspective: 1200px;
+            background:
+                radial-gradient(ellipse 85% 60% at 12% 14%, rgba(255, 61, 154, 0.62) 0%, transparent 58%),
+                radial-gradient(ellipse 75% 58% at 88% 20%, rgba(0, 229, 255, 0.56) 0%, transparent 56%),
+                radial-gradient(ellipse 80% 62% at 78% 84%, rgba(124, 58, 237, 0.68) 0%, transparent 60%),
+                radial-gradient(ellipse 70% 55% at 18% 82%, rgba(255, 169, 28, 0.45) 0%, transparent 56%),
+                linear-gradient(135deg, #0d0b2e 0%, #1d1150 38%, #0d2b52 72%, #240c45 100%) !important;
+            background-size: 160% 160% !important;
+            animation: dmLoginAurora 14s ease-in-out infinite alternate !important;
+        }
+
+        body.auth-login .login__container::before,
+        body.auth-login .login__container::after {
+            content: "";
+            position: fixed;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 0;
+            filter: blur(42px);
+            opacity: 0.72;
+            will-change: transform;
+        }
+
+        body.auth-login .login__container::before {
+            width: 5.4rem;
+            height: 5.4rem;
+            top: 1.8rem;
+            left: -1.4rem;
+            background: radial-gradient(circle at 35% 35%, #ffef6b 0%, #ff3d9a 48%, #7c3aed 100%);
+            animation: dmOrbFloatA 9s ease-in-out infinite;
+        }
+
+        body.auth-login .login__container::after {
+            width: 6rem;
+            height: 6rem;
+            bottom: 0.4rem;
+            right: -1.6rem;
+            background: radial-gradient(circle at 30% 30%, #67f9ff 0%, #00b8ff 46%, #8b5cf6 100%);
+            animation: dmOrbFloatB 11s ease-in-out infinite;
+        }
+
+        body.auth-login .login__container > * {
+            position: relative;
+            z-index: 2;
+        }
+
+        /* Translucent glass navbar so the top flag orb and US badge float cleanly */
+        body.auth-login .navbar,
+        body.auth-login .navbar-fixed,
+        body.auth-login .navbar__content {
+            background: rgba(18, 14, 52, 0.36) !important;
+            backdrop-filter: blur(20px) saturate(180%) !important;
+            -webkit-backdrop-filter: blur(20px) saturate(180%) !important;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.22) !important;
+            box-shadow: 0 10px 28px rgba(8, 6, 36, 0.32) !important;
+        }
+
+        body.auth-login .navbar__content-left i {
+            color: #ffffff !important;
+            text-shadow: 0 2px 10px rgba(0, 229, 255, 0.65);
+        }
+
+        body.auth-login .navbar__content-right {
+            width: auto !important;
+            right: 0.24rem !important;
+            display: flex !important;
+            align-items: center !important;
+            overflow: visible !important;
+        }
+
+        body.auth-login .navbar__content-right .right {
+            display: inline-flex !important;
+            align-items: center !important;
+            flex-wrap: nowrap !important;
+            gap: 0.12rem !important;
+            width: auto !important;
+            padding: 0.08rem 0.14rem !important;
+            border-radius: 999px !important;
+            overflow: visible !important;
+            white-space: nowrap !important;
+            background: rgba(255, 255, 255, 0.14) !important;
+            border: 1px solid rgba(255, 255, 255, 0.34) !important;
+            backdrop-filter: blur(14px) saturate(180%) !important;
+            -webkit-backdrop-filter: blur(14px) saturate(180%) !important;
+            box-shadow:
+                0 8px 20px rgba(8, 6, 36, 0.38),
+                inset 0 1px 1px rgba(255, 255, 255, 0.52) !important;
+            perspective: 400px;
+        }
+
+        body.auth-login .navbar__content-right .right .img {
+            position: relative !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            width: 0.58rem !important;
+            height: 0.58rem !important;
+            flex: 0 0 0.58rem !important;
+            margin: 0 !important;
+            border-radius: 50% !important;
+            overflow: visible !important;
+        }
+
+        /* Selector 4: Navbar US flag image */
+        div#app:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(3) > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(1) > img:nth-of-type(1) {
+            position: static !important;
+            top: auto !important;
+            left: auto !important;
+            display: block !important;
+            width: 0.56rem !important;
+            height: 0.56rem !important;
+            min-width: 0.56rem !important;
+            min-height: 0.56rem !important;
+            flex-shrink: 0 !important;
+            object-fit: cover !important;
+            border-radius: 50% !important;
+            border: 1.5px solid rgba(255, 255, 255, 0.92) !important;
+            box-shadow:
+                0 0 0 2px rgba(0, 229, 255, 0.55),
+                0 0 12px rgba(255, 61, 154, 0.65),
+                0 4px 12px rgba(8, 6, 36, 0.5) !important;
+            transform-style: preserve-3d;
+            animation: dmFlagOrb3D 5s ease-in-out infinite, dmGlowRing 4s linear infinite !important;
+            transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1) !important;
+        }
+
+        div#app:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(3) > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(1) > img:nth-of-type(1):hover {
+            transform: perspective(300px) rotateY(16deg) scale(1.12) translateZ(4px) !important;
+        }
+
+        /* Selector 5: Navbar US language label */
+        div#app:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(3) > div:nth-of-type(1) > div:nth-of-type(1) > span:nth-of-type(1) {
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            flex-shrink: 0 !important;
+            white-space: nowrap !important;
+            font-size: 0.28rem !important;
+            line-height: 1 !important;
+            padding: 0.1rem 0.2rem !important;
+            border-radius: 999px !important;
+            font-weight: 800 !important;
+            letter-spacing: 0.05em !important;
+            color: #ffffff !important;
+            background: linear-gradient(125deg, #ff3d9a 0%, #8b5cf6 50%, #00e5ff 100%) !important;
+            background-size: 220% 220% !important;
+            border: 1px solid rgba(255, 255, 255, 0.65) !important;
+            box-shadow:
+                0 4px 12px rgba(139, 92, 246, 0.55),
+                0 2px 0 rgba(59, 7, 100, 0.72),
+                inset 0 1px 1px rgba(255, 255, 255, 0.75) !important;
+            text-shadow: 0 1px 3px rgba(12, 10, 42, 0.65) !important;
+            animation: dmGradientFlow 4s ease-in-out infinite, dmBadgeFloat 3.6s ease-in-out infinite !important;
+            transition: transform 0.25s ease !important;
+        }
+
+        div#app:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(3) > div:nth-of-type(1) > div:nth-of-type(1) > span:nth-of-type(1):hover {
+            transform: translateY(-2px) scale(1.08) !important;
+        }
+
+        /* Selector 1: Login heading banner */
+        div#app:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(2) {
+            position: relative !important;
+            overflow: hidden !important;
+            margin: 0.34rem 0.36rem 0.26rem !important;
+            padding: 0.58rem 0.48rem 0.52rem !important;
+            border-radius: 0.46rem !important;
+            background: linear-gradient(125deg, rgba(255, 61, 154, 0.42) 0%, rgba(124, 58, 237, 0.46) 40%, rgba(0, 229, 255, 0.38) 78%, rgba(255, 190, 11, 0.36) 100%) !important;
+            background-size: 280% 280% !important;
+            backdrop-filter: blur(24px) saturate(190%) !important;
+            -webkit-backdrop-filter: blur(24px) saturate(190%) !important;
+            border: 1.5px solid rgba(255, 255, 255, 0.44) !important;
+            box-shadow:
+                0 22px 46px rgba(10, 6, 44, 0.52),
+                0 7px 0 rgba(255, 255, 255, 0.14),
+                0 12px 26px rgba(124, 58, 237, 0.35),
+                inset 0 2px 2px rgba(255, 255, 255, 0.62),
+                inset 0 -10px 24px rgba(124, 58, 237, 0.28) !important;
+            transform-style: preserve-3d;
+            transform: perspective(1000px) rotateX(var(--dm-rx, 0deg)) rotateY(var(--dm-ry, 0deg));
+            animation: dmGradientFlow 7s ease-in-out infinite, dmHeadingFloat 6s ease-in-out infinite !important;
+            transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease !important;
+        }
+
+        div#app:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(2)::after {
+            content: "";
+            position: absolute;
+            top: -40%;
+            left: -65%;
+            width: 55%;
+            height: 190%;
+            background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.34) 50%, transparent 100%);
+            transform: rotate(22deg);
+            pointer-events: none;
+            animation: dmGlassSweep 5.5s ease-in-out infinite;
+        }
+
+        div#app:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(2) .login__container-heading__title {
+            position: relative;
+            z-index: 1;
+            margin-bottom: 0.14rem !important;
+            font-weight: 800 !important;
+            letter-spacing: 0.02em !important;
+            background: linear-gradient(95deg, #ffffff 0%, #c4f8ff 38%, #ffd6f2 72%, #fff3b0 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent !important;
+            filter: drop-shadow(0 4px 12px rgba(15, 10, 55, 0.55));
+            transform: translateZ(20px);
+        }
+
+        div#app:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(2) .login__container-heading__subTitle {
+            position: relative;
+            z-index: 1;
+            color: rgba(255, 255, 255, 0.94) !important;
+            text-shadow: 0 2px 8px rgba(10, 6, 44, 0.45) !important;
+            transform: translateZ(12px);
+        }
+
+        /* Selector 3: Active "Log in with phone" tab */
+        body.auth-login .login_container-tab {
+            display: flex !important;
+            justify-content: center !important;
+            margin: 0.22rem 0.36rem 0.3rem !important;
+            padding: 0 !important;
+            border: 0 !important;
+        }
+
+        div#app:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(3) > div:nth-of-type(1) {
+            position: relative !important;
+            overflow: hidden !important;
+            width: 100% !important;
+            padding: 0.28rem 0.42rem !important;
+            border-radius: 0.38rem !important;
+            background: linear-gradient(120deg, rgba(0, 229, 255, 0.34) 0%, rgba(139, 92, 246, 0.42) 52%, rgba(255, 61, 154, 0.36) 100%) !important;
+            background-size: 240% 240% !important;
+            backdrop-filter: blur(20px) saturate(185%) !important;
+            -webkit-backdrop-filter: blur(20px) saturate(185%) !important;
+            border: 1.5px solid rgba(255, 255, 255, 0.5) !important;
+            box-shadow:
+                0 14px 30px rgba(10, 6, 44, 0.42),
+                0 5px 0 rgba(124, 58, 237, 0.45),
+                inset 0 1.5px 1px rgba(255, 255, 255, 0.68),
+                inset 0 -6px 14px rgba(0, 229, 255, 0.2) !important;
+            transform-style: preserve-3d;
+            animation: dmGradientFlow 6s ease-in-out infinite, dmTabFloat 4.8s ease-in-out infinite !important;
+            transition: transform 0.25s ease, box-shadow 0.25s ease !important;
+        }
+
+        div#app:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(3) > div:nth-of-type(1)::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(105deg, transparent 20%, rgba(255, 255, 255, 0.32) 50%, transparent 80%);
+            transform: translateX(-120%);
+            animation: dmTabShimmer 4.5s ease-in-out infinite;
+            pointer-events: none;
+        }
+
+        div#app:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(3) > div:nth-of-type(1):hover {
+            transform: perspective(600px) translateY(-3px) rotateX(6deg) !important;
+            box-shadow:
+                0 18px 36px rgba(0, 229, 255, 0.36),
+                0 6px 0 rgba(124, 58, 237, 0.58),
+                inset 0 1.5px 1px rgba(255, 255, 255, 0.8) !important;
+        }
+
+        div#app:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(3) > div:nth-of-type(1) .font30 {
+            position: relative;
+            z-index: 1;
+            color: #ffffff !important;
+            font-weight: 800 !important;
+            letter-spacing: 0.02em !important;
+            text-shadow: 0 2px 10px rgba(10, 6, 44, 0.55) !important;
+        }
+
+        div#app:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(3) > div:nth-of-type(1) .phonebg {
+            position: relative;
+            z-index: 1;
+            filter: brightness(0) invert(1) drop-shadow(0 2px 8px rgba(0, 229, 255, 0.85)) !important;
+        }
+
+        /* Selector 2: Login form card */
+        div#app:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(4) {
+            position: relative !important;
+            overflow: visible !important;
+            margin: 0 0.36rem 0.6rem !important;
+            padding: 0.58rem 0.4rem 0.48rem !important;
+            border-radius: 0.5rem !important;
+            background: linear-gradient(155deg, rgba(255, 255, 255, 0.24) 0%, rgba(168, 85, 247, 0.16) 44%, rgba(0, 229, 255, 0.18) 78%, rgba(255, 61, 154, 0.16) 100%) !important;
+            background-size: 200% 200% !important;
+            backdrop-filter: blur(28px) saturate(200%) !important;
+            -webkit-backdrop-filter: blur(28px) saturate(200%) !important;
+            border: 1.5px solid rgba(255, 255, 255, 0.42) !important;
+            box-shadow:
+                0 30px 64px rgba(6, 4, 30, 0.58),
+                0 9px 0 rgba(255, 255, 255, 0.12),
+                0 16px 38px rgba(0, 229, 255, 0.2),
+                inset 0 2px 2px rgba(255, 255, 255, 0.62),
+                inset 0 -12px 28px rgba(124, 58, 237, 0.18) !important;
+            transform-style: preserve-3d;
+            transform: perspective(1100px) rotateX(var(--dm-rx, 0deg)) rotateY(var(--dm-ry, 0deg));
+            animation: dmGradientFlow 10s ease-in-out infinite, dmCardFloat 7s ease-in-out infinite !important;
+            transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease !important;
+        }
+
+        div#app:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(4)::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            border-radius: inherit;
+            background: linear-gradient(125deg, rgba(255, 255, 255, 0.26) 0%, transparent 32%, transparent 72%, rgba(0, 229, 255, 0.16) 100%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        div#app:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(4) > * {
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Glassmorphic 3D inputs inside Selector 2 */
+        div#app:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(4) .phoneInput__container-label,
+        div#app:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(4) .passwordInput__container-label {
+            background: linear-gradient(135deg, rgba(0, 229, 255, 0.28), rgba(168, 85, 247, 0.34)) !important;
+            border: 1.2px solid rgba(255, 255, 255, 0.42) !important;
+            border-right: 0 !important;
+            box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.55) !important;
+        }
+
+        div#app:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(4) .phoneInput__container-label__icon,
+        div#app:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(4) .passwordInput__container-label__icon {
+            filter: brightness(0) invert(1) drop-shadow(0 0 6px rgba(0, 229, 255, 0.85)) !important;
+        }
+
+        div#app:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(4) .phoneInput__container-input,
+        div#app:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(4) .passwordInput__container-input {
+            background: rgba(15, 12, 48, 0.4) !important;
+            border: 1.2px solid rgba(255, 255, 255, 0.38) !important;
+            box-shadow:
+                inset 0 2px 8px rgba(6, 4, 30, 0.42),
+                0 6px 16px rgba(8, 6, 36, 0.24) !important;
+            transition: border-color 0.25s ease, box-shadow 0.25s ease, transform 0.25s ease !important;
+        }
+
+        div#app:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(4) .phoneInput__container-input:focus-within,
+        div#app:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(4) .passwordInput__container-input:focus-within {
+            border-color: #00e5ff !important;
+            box-shadow:
+                0 0 0 3px rgba(0, 229, 255, 0.26),
+                0 0 22px rgba(255, 61, 154, 0.32),
+                inset 0 2px 8px rgba(6, 4, 30, 0.42) !important;
+            transform: translateY(-1px) translateZ(8px) !important;
+        }
+
+        div#app:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(4) input {
+            color: #ffffff !important;
+            font-weight: 600 !important;
+        }
+
+        div#app:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(4) input::placeholder {
+            color: rgba(235, 240, 255, 0.78) !important;
+            opacity: 1 !important;
+        }
+
+        /* Phone number input clarity and full visibility */
+        div#app:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(4) > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(2) > input:nth-of-type(1) {
+            font-size: 0.34rem !important;
+            line-height: 1.2 !important;
+            padding: 0 0.14rem !important;
+            letter-spacing: 0 !important;
+            color: #ffffff !important;
+        }
+
+        div#app:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(4) > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(2) > input:nth-of-type(1)::placeholder {
+            font-size: 0.32rem !important;
+            letter-spacing: 0 !important;
+            color: rgba(248, 250, 252, 0.82) !important;
+            opacity: 1 !important;
+        }
+
+        div#app:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(4) .phoneInput__container-input .dropdown,
+        div#app:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(4) .phoneInput__container-input .country-code-field {
+            color: #ffe066 !important;
+            border-right-color: rgba(255, 255, 255, 0.28) !important;
+            font-weight: 700 !important;
+        }
+
+        div#app:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(4) .passwordInput__container-input .eye {
+            filter: brightness(0) invert(1) opacity(0.88) !important;
+        }
+
+        /* Remember checkbox */
+        div#app:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(4) .van-checkbox__label {
+            color: rgba(255, 255, 255, 0.92) !important;
+            font-weight: 600 !important;
+            text-shadow: 0 1px 4px rgba(10, 6, 44, 0.45);
+        }
+
+        div#app:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(4) .van-checkbox__icon--checked .van-icon {
+            background: linear-gradient(135deg, #ff3d9a, #00e5ff) !important;
+            border-color: rgba(255, 255, 255, 0.85) !important;
+            box-shadow: 0 0 12px rgba(0, 229, 255, 0.65) !important;
+        }
+
+        /* Tactile 3D Log in & Register buttons inside Selector 2 */
+        div#app:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(4) .signIn__container-button button.active {
+            position: relative !important;
+            overflow: hidden !important;
+            color: #ffffff !important;
+            font-weight: 800 !important;
+            letter-spacing: 0.04em !important;
+            border: 1px solid rgba(255, 255, 255, 0.52) !important;
+            background: linear-gradient(110deg, #ff3d9a 0%, #8b5cf6 46%, #00d4ff 100%) !important;
+            background-size: 240% 240% !important;
+            box-shadow:
+                0 6px 0 rgba(76, 29, 149, 0.88),
+                0 16px 32px rgba(255, 61, 154, 0.46),
+                0 0 24px rgba(0, 229, 255, 0.35),
+                inset 0 2px 2px rgba(255, 255, 255, 0.65) !important;
+            animation: dmGradientFlow 4.5s ease-in-out infinite !important;
+            transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.18s ease !important;
+        }
+
+        div#app:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(4) .signIn__container-button button.active:hover {
+            transform: translateY(-2px) !important;
+            box-shadow:
+                0 8px 0 rgba(76, 29, 149, 0.88),
+                0 22px 40px rgba(255, 61, 154, 0.56),
+                0 0 28px rgba(0, 229, 255, 0.48),
+                inset 0 2px 2px rgba(255, 255, 255, 0.78) !important;
+        }
+
+        div#app:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(4) .signIn__container-button button.active:active {
+            transform: translateY(4px) !important;
+            box-shadow:
+                0 2px 0 rgba(76, 29, 149, 0.9),
+                0 8px 18px rgba(255, 61, 154, 0.4),
+                inset 0 2px 4px rgba(0, 0, 0, 0.25) !important;
+        }
+
+        div#app:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(4) .signIn__container-button button.register {
+            color: #ffffff !important;
+            font-weight: 700 !important;
+            background: rgba(255, 255, 255, 0.14) !important;
+            backdrop-filter: blur(14px) !important;
+            -webkit-backdrop-filter: blur(14px) !important;
+            border: 1.5px solid rgba(103, 249, 255, 0.68) !important;
+            box-shadow:
+                0 5px 0 rgba(14, 116, 144, 0.52),
+                0 12px 24px rgba(8, 6, 36, 0.34),
+                inset 0 1px 1px rgba(255, 255, 255, 0.5) !important;
+            transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease !important;
+        }
+
+        div#app:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(4) .signIn__container-button button.register:hover {
+            background: rgba(255, 255, 255, 0.22) !important;
+            transform: translateY(-2px) !important;
+        }
+
+        div#app:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(4) .signIn__container-button button.register:active {
+            transform: translateY(3px) !important;
+            box-shadow: 0 2px 0 rgba(14, 116, 144, 0.55) !important;
+        }
+
+        /* Footer actions inside Selector 2 */
+        div#app:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(4) .signIn_footer {
+            border-top: 1px solid rgba(255, 255, 255, 0.26) !important;
+            padding-top: 0.34rem !important;
+            margin-top: 0.3rem !important;
+        }
+
+        div#app:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(4) .signIn_footer .forgetbg,
+        div#app:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(4) .signIn_footer .custombg {
+            border-radius: 0.28rem !important;
+            background-color: rgba(255, 255, 255, 0.18) !important;
+            border: 1px solid rgba(255, 255, 255, 0.42) !important;
+            box-shadow:
+                0 8px 18px rgba(8, 6, 36, 0.35),
+                0 3px 0 rgba(255, 255, 255, 0.18),
+                inset 0 1px 1px rgba(255, 255, 255, 0.6) !important;
+            transition: transform 0.22s ease, box-shadow 0.22s ease !important;
+        }
+
+        div#app:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(4) .signIn_footer .forgetcon:hover .forgetbg,
+        div#app:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(4) .signIn_footer .customcon:hover .custombg {
+            transform: translateY(-3px) scale(1.08) !important;
+            box-shadow: 0 12px 24px rgba(0, 229, 255, 0.42) !important;
+        }
+
+        div#app:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(4) .signIn_footer .font24 {
+            color: #ffffff !important;
+            font-weight: 700 !important;
+            text-shadow: 0 1px 6px rgba(10, 6, 44, 0.55) !important;
+        }
+
+        @keyframes dmLoginAurora {
+            0% { background-position: 0% 25%; }
+            50% { background-position: 100% 75%; }
+            100% { background-position: 20% 100%; }
+        }
+
+        @keyframes dmGradientFlow {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        @keyframes dmOrbFloatA {
+            0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+            50% { transform: translate3d(0.9rem, 0.7rem, 0) scale(1.14); }
+        }
+
+        @keyframes dmOrbFloatB {
+            0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+            50% { transform: translate3d(-0.85rem, -0.75rem, 0) scale(1.12); }
+        }
+
+        @keyframes dmHeadingFloat {
+            0%, 100% { transform: perspective(1000px) rotateX(var(--dm-rx, 0deg)) rotateY(var(--dm-ry, 0deg)) translateY(0px); }
+            50% { transform: perspective(1000px) rotateX(var(--dm-rx, 0deg)) rotateY(var(--dm-ry, 0deg)) translateY(-5px); }
+        }
+
+        @keyframes dmCardFloat {
+            0%, 100% { transform: perspective(1100px) rotateX(var(--dm-rx, 0deg)) rotateY(var(--dm-ry, 0deg)) translateY(0px); }
+            50% { transform: perspective(1100px) rotateX(var(--dm-rx, 0deg)) rotateY(var(--dm-ry, 0deg)) translateY(-4px); }
+        }
+
+        @keyframes dmTabFloat {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-3px); }
+        }
+
+        @keyframes dmGlassSweep {
+            0% { left: -70%; }
+            45%, 100% { left: 135%; }
+        }
+
+        @keyframes dmTabShimmer {
+            0% { transform: translateX(-130%); }
+            50%, 100% { transform: translateX(130%); }
+        }
+
+        @keyframes dmFlagOrb3D {
+            0%, 100% { transform: perspective(260px) rotateY(-10deg) translateY(0); }
+            50% { transform: perspective(260px) rotateY(10deg) translateY(-1.5px); }
+        }
+
+        @keyframes dmBadgeFloat {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-1.5px); }
+        }
+
+        @keyframes dmGlowRing {
+            0%, 100% {
+                box-shadow:
+                    0 0 0 2px rgba(0, 229, 255, 0.58),
+                    0 0 14px rgba(255, 61, 154, 0.68),
+                    0 6px 14px rgba(8, 6, 36, 0.5);
+            }
+            50% {
+                box-shadow:
+                    0 0 0 2px rgba(255, 224, 102, 0.72),
+                    0 0 18px rgba(0, 229, 255, 0.8),
+                    0 6px 14px rgba(8, 6, 36, 0.5);
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            body.auth-login .login__container,
+            body.auth-login .login__container::before,
+            body.auth-login .login__container::after,
+            div#app:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(2),
+            div#app:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(2)::after,
+            div#app:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(3) > div:nth-of-type(1),
+            div#app:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(3) > div:nth-of-type(1)::before,
+            div#app:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(4),
+            div#app:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(4) .signIn__container-button button.active,
+            div#app:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(3) > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(1) > img:nth-of-type(1),
+            div#app:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(3) > div:nth-of-type(1) > div:nth-of-type(1) > span:nth-of-type(1) {
+                animation: none !important;
+            }
+        }
+    </style>
 </head>
 
 <body class="auth-refresh auth-login" style="font-size: 12px">
@@ -98,7 +696,7 @@
     
     <div data-v-58c5e826="" class="navbar__content-left" onclick="location.href='/home'"><i data-v-58c5e826="" class="van-badge__wrapper van-icon van-icon-arrow-left"></i></div>
     
-    <div data-v-58c5e826="" class="navbar__content-center"><div data-v-58c5e826="" class="headLogo" style="background-image: url(/images/drakon-logo.svg);"></div><div data-v-58c5e826="" class="navbar__content-title"></div></div><div data-v-58c5e826="" class="navbar__content-right"><div data-v-187d09fa="" data-v-8752c961=""><div data-v-187d09fa="" class="right"><div data-v-187d09fa="" class="img"><img data-v-187d09fa="" class="" data-origin="/images/usFlag.svg" src="/images/usFlag.svg"></div><span data-v-187d09fa="" class="lang-text">US</span></div></div></div></div></div></div><div data-v-8752c961="" class="login__container-heading"><h1 data-v-8752c961="" class="login__container-heading__title">Log in</h1><div data-v-8752c961="" class="login__container-heading__subTitle"><div data-v-8752c961="">Please log in with your phone number or email</div><div data-v-8752c961="">If you forget your password, please contact customer service</div></div></div><div data-v-8752c961="" class="login_container-tab"><div data-v-8752c961="" class="tab active"><div data-v-8752c961="" class="phonebg phoneactive"></div><div data-v-8752c961="" class="font30 phonefont30active">Log in with phone</div></div></div><div data-v-8752c961="" class="login__container-form"><div data-v-8752c961="" class="tab-content activecontent"><div data-v-0ce8d964="" data-v-8752c961="" class="signIn__container"><div data-v-93f53084="" data-v-0ce8d964="" class="phoneInput__container"><div data-v-93f53084="" class="phoneInput__container-label"><img data-v-93f53084="" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAAACXBIWXMAAAsTAAALEwEAmpwYAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAGDSURBVHgB7ZnNTcNAEIXfOOGeEuiAcEFEuVBCJILELXEF0EGcDqAChxtS0gO+QMTNVID7IHgY83Mju4uyzghpPsmnfWvN8/5YmgcYxk5QqPAxv+h3iCcM9NEiUlDJ3L0dpPdVoN7P8914VjMy7BNCNpis5n6ZB5Xifwgw4TSwzi8PQZtXKNJhOj5Jl+W28cQ1mfF2DWU2qKeucacBIjqCMr4anAb+A2ZAGzOgjRnQxgxoYwa0MQPamAFtzIA2ZsDYEWdb5Sk/HxGSHlThapCuim2jXcfMpiNwJS84gy7F9/Mrdoi16SIuhWy8yiWQ7naPwCNEIpoBAi1Op8s0RLvOxwuZMEEEom2hmvklVCurUCIS8VZAbiz5st7CEnCv/rrdEIOIZ4ClFY8Hn6r+/PXEKb7BrlFt3AHHHw5mW/hq8CQ0yQLKEA5uXONOA8Mmm2J4k8K2kHBx7otbg2JWuR4zUc6wR5rih+kq8+mCg+4msSQJ/bjl3Ixkz7/L1h06kknDiMgH3mlqrSokw/4AAAAASUVORK5CYII=" class="phoneInput__container-label__icon"><span data-v-93f53084="">Phone number</span></div><div data-v-93f53084="" class="phoneInput__container-input"><div data-v-6f85c91a="" data-v-93f53084="" class="dropdown"><div data-v-6f85c91a="" class="dropdown__value"><span data-v-6f85c91a="">+1</span><i data-v-6f85c91a="" class="van-badge__wrapper van-icon van-icon-arrow-down"></i></div><div data-v-6f85c91a="" class="dropdown__list"></div></div><input data-v-93f53084="" type="text" name="username" placeholder="Please enter the phone number" autocomplete="on" inputmode="numeric" oninput="value=value.replace(/\D/g,'')" required></div></div><div data-v-57d49070="" data-v-0ce8d964="" class="passwordInput__container"><div data-v-57d49070="" class="passwordInput__container-label"><img data-v-57d49070="" class="passwordInput__container-label__icon" data-origin="https://www.bigdaddygame2.com/assets/png/password-b827c2b3.png" src="./index_files/password-b827c2b3.png"><span data-v-57d49070="">Password</span></div><div data-v-57d49070="" class="passwordInput__container-input"><input data-v-57d49070="" id="passwordfield" type="password" placeholder="Please enterpassword" maxlength="32" autocomplete="on" required><img data-v-57d49070="" id="eyeicon" src="./index_files/eyeInvisible-2fa5c152.png" class="eye" onclick="showPass()"></div></div><div data-v-0ce8d964="" class="signIn__container-remember"><div data-v-0ce8d964="" role="checkbox" class="van-checkbox" tabindex="0" aria-checked="true"><div class="van-checkbox__icon van-checkbox__icon--round van-checkbox__icon--checked"><i class="van-badge__wrapper van-icon van-icon-success" style="border-color: rgb(199, 160, 84); background-color: rgb(199, 160, 84);"></i></div><span class="van-checkbox__label">Remember password</span></div></div>
+    <div data-v-58c5e826="" class="navbar__content-center"><div data-v-58c5e826="" class="headLogo" style="background-image: url(/images/drakon-logo.svg);"></div><div data-v-58c5e826="" class="navbar__content-title"></div></div><div data-v-58c5e826="" class="navbar__content-right"><div data-v-187d09fa="" data-v-8752c961=""><div data-v-187d09fa="" class="right"><div data-v-187d09fa="" class="img"><img data-v-187d09fa="" class="" data-origin="/images/usFlag.svg" src="/images/usFlag.svg"></div><span data-v-187d09fa="" class="lang-text">US</span></div></div></div></div></div></div><div data-v-8752c961="" class="login__container-heading"><h1 data-v-8752c961="" class="login__container-heading__title">Log in</h1><div data-v-8752c961="" class="login__container-heading__subTitle"><div data-v-8752c961="">Please log in with your phone number or email</div><div data-v-8752c961="">If you forget your password, please contact customer service</div></div></div><div data-v-8752c961="" class="login_container-tab"><div data-v-8752c961="" class="tab active"><div data-v-8752c961="" class="phonebg phoneactive"></div><div data-v-8752c961="" class="font30 phonefont30active">Log in with phone</div></div></div><div data-v-8752c961="" class="login__container-form"><div data-v-8752c961="" class="tab-content activecontent"><div data-v-0ce8d964="" data-v-8752c961="" class="signIn__container"><div data-v-93f53084="" data-v-0ce8d964="" class="phoneInput__container"><div data-v-93f53084="" class="phoneInput__container-label"><img data-v-93f53084="" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAAACXBIWXMAAAsTAAALEwEAmpwYAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAGDSURBVHgB7ZnNTcNAEIXfOOGeEuiAcEFEuVBCJILELXEF0EGcDqAChxtS0gO+QMTNVID7IHgY83Mju4uyzghpPsmnfWvN8/5YmgcYxk5QqPAxv+h3iCcM9NEiUlDJ3L0dpPdVoN7P8914VjMy7BNCNpis5n6ZB5Xifwgw4TSwzi8PQZtXKNJhOj5Jl+W28cQ1mfF2DWU2qKeucacBIjqCMr4anAb+A2ZAGzOgjRnQxgxoYwa0MQPamAFtzIA2ZsDYEWdb5Sk/HxGSHlThapCuim2jXcfMpiNwJS84gy7F9/Mrdoi16SIuhWy8yiWQ7naPwCNEIpoBAi1Op8s0RLvOxwuZMEEEom2hmvklVCurUCIS8VZAbiz5st7CEnCv/rrdEIOIZ4ClFY8Hn6r+/PXEKb7BrlFt3AHHHw5mW/hq8CQ0yQLKEA5uXONOA8Mmm2J4k8K2kHBx7otbg2JWuR4zUc6wR5rih+kq8+mCg+4msSQJ/bjl3Ixkz7/L1h06kknDiMgH3mlqrSokw/4AAAAASUVORK5CYII=" class="phoneInput__container-label__icon"><span data-v-93f53084="">Phone number</span></div><div data-v-93f53084="" class="phoneInput__container-input"><div data-v-6f85c91a="" data-v-93f53084="" class="dropdown"><div data-v-6f85c91a="" class="dropdown__value"><span data-v-6f85c91a="">+1</span><i data-v-6f85c91a="" class="van-badge__wrapper van-icon van-icon-arrow-down"></i></div><div data-v-6f85c91a="" class="dropdown__list"></div></div><input data-v-93f53084="" type="text" name="username" placeholder="Enter phone number" autocomplete="on" inputmode="numeric" oninput="value=value.replace(/\D/g,'')" required></div></div><div data-v-57d49070="" data-v-0ce8d964="" class="passwordInput__container"><div data-v-57d49070="" class="passwordInput__container-label"><img data-v-57d49070="" class="passwordInput__container-label__icon" data-origin="https://www.bigdaddygame2.com/assets/png/password-b827c2b3.png" src="./index_files/password-b827c2b3.png"><span data-v-57d49070="">Password</span></div><div data-v-57d49070="" class="passwordInput__container-input"><input data-v-57d49070="" id="passwordfield" type="password" placeholder="Please enterpassword" maxlength="32" autocomplete="on" required><img data-v-57d49070="" id="eyeicon" src="./index_files/eyeInvisible-2fa5c152.png" class="eye" onclick="showPass()"></div></div><div data-v-0ce8d964="" class="signIn__container-remember"><div data-v-0ce8d964="" role="checkbox" class="van-checkbox" tabindex="0" aria-checked="true"><div class="van-checkbox__icon van-checkbox__icon--round van-checkbox__icon--checked"><i class="van-badge__wrapper van-icon van-icon-success" style="border-color: rgb(199, 160, 84); background-color: rgb(199, 160, 84);"></i></div><span class="van-checkbox__label">Remember password</span></div></div>
     
     <div class="alert-toast" style="color:red"></div>
     
@@ -299,6 +897,31 @@
           }
         }
         document.getElementById("passwordfield").placeholder = "Please enter password";
+    </script>
+    <script>
+        (function () {
+            if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+            const tiltTargets = [
+                document.querySelector('div#app:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(2)'),
+                document.querySelector('div#app:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(4)')
+            ].filter(Boolean);
+
+            tiltTargets.forEach((el) => {
+                el.addEventListener('pointermove', (event) => {
+                    if (event.pointerType === 'touch') return;
+                    const rect = el.getBoundingClientRect();
+                    if (!rect.width || !rect.height) return;
+                    const px = (event.clientX - rect.left) / rect.width - 0.5;
+                    const py = (event.clientY - rect.top) / rect.height - 0.5;
+                    el.style.setProperty('--dm-rx', `${(-py * 5.5).toFixed(2)}deg`);
+                    el.style.setProperty('--dm-ry', `${(px * 6.5).toFixed(2)}deg`);
+                });
+                el.addEventListener('pointerleave', () => {
+                    el.style.setProperty('--dm-rx', '0deg');
+                    el.style.setProperty('--dm-ry', '0deg');
+                });
+            });
+        })();
     </script>
 </body>
 

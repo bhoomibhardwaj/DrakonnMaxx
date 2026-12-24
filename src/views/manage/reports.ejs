@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Reports &amp; Firestore | Drakon Maxx Admin</title>
+  <link rel="stylesheet" href="/plugins/fontawesome-free/css/all.min.css">
+  <link rel="stylesheet" href="/plugins/overlayScrollbars/css/OverlayScrollbars.min.css">
+  <link rel="stylesheet" href="/dist/css/adminlte.min.css">
+  <link rel="stylesheet" href="/css/admin.css">
+  <link rel="stylesheet" href="/css/admin-modern.css">
+  <link href="//cdn.jsdelivr.net/npm/@sweetalert2/theme-dark@4/dark.css" rel="stylesheet">
+</head>
+
+<body class="hold-transition sidebar-mini layout-fixed layout-navbar-fixed">
+  <div class="wrapper">
+    <%- include('nav') %>
+
+    <div class="content-wrapper">
+      <div class="adm-page-header">
+        <div>
+          <h1 class="adm-page-title">Reports &amp; Firebase Firestore</h1>
+          <p class="adm-page-subtitle">Sync registered users and activity records to Firestore and send reports to <strong><%= reportRecipientEmail %></strong></p>
+        </div>
+        <div class="adm-header-actions">
+          <a href="/api/admin/reports/export" class="adm-btn adm-btn-secondary">
+            <i class="fas fa-download" style="margin-right:6px;"></i>Export CSV
+          </a>
+          <button type="button" class="adm-btn adm-btn-primary" id="btnSendReport">
+            <i class="fas fa-paper-plane" style="margin-right:6px;"></i>Send Report Now
+          </button>
+        </div>
+      </div>
+
+      <!-- KPI Summary -->
+      <section class="adm-kpi-grid" aria-label="Reports and Firestore metrics">
+        <div class="adm-kpi-card">
+          <p class="adm-kpi-label">Registered users</p>
+          <p class="adm-kpi-value" id="rptUserCount">—</p>
+          <p class="adm-kpi-meta"><span id="rptFsUserCount">0 in Firestore</span></p>
+        </div>
+        <div class="adm-kpi-card">
+          <p class="adm-kpi-label">Activity records</p>
+          <p class="adm-kpi-value" id="rptActivityCount">—</p>
+          <p class="adm-kpi-meta"><span id="rptFsActivityCount">0 in Firestore</span></p>
+        </div>
+        <div class="adm-kpi-card">
+          <p class="adm-kpi-label">Reports logged</p>
+          <p class="adm-kpi-value" id="rptReportsCount">—</p>
+          <p class="adm-kpi-meta"><span id="rptFsReportsCount">0 in Firestore</span></p>
+        </div>
+        <div class="adm-kpi-card">
+          <p class="adm-kpi-label">Report recipient</p>
+          <p class="adm-kpi-value" style="font-size:15px;word-break:break-all;"><%= reportRecipientEmail %></p>
+          <p class="adm-kpi-meta"><%= emailProviderConfigured ? 'Direct email delivery ready' : 'Queue + draft mode (set RESEND_API_KEY)' %></p>
+        </div>
+      </section>
+
+      <!-- Firebase Sync & Email Controls -->
+      <section class="adm-two-col" style="margin-bottom:20px;">
+        <div class="adm-card">
+          <div class="adm-card-header">
+            <div>
+              <h2 class="adm-card-title">Firebase Firestore Connection</h2>
+              <p class="adm-card-desc">Database: <span class="adm-mono"><%= firebaseDatabaseId || 'Not configured' %></span></p>
+            </div>
+            <span id="fbAuthBadge" class="adm-status-warn">Sign in to sync</span>
+          </div>
+          <div class="adm-card-body">
+            <p id="fbStatusText" style="color:var(--adm-text-secondary);font-size:13.5px;margin-top:0;line-height:1.55;">
+              Connect with an authorized Google administrator account to write and read user registrations, activity logs, and report history directly in Firestore.
+            </p>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+              <button type="button" class="adm-btn adm-btn-secondary" id="btnFbGoogleConnect">
+                <i class="fab fa-google" style="margin-right:6px;"></i>Connect Google Admin
+              </button>
+              <button type="button" class="adm-btn adm-btn-primary" id="btnFbSyncNow" disabled>
+                <i class="fas fa-sync-alt" style="margin-right:6px;"></i>Sync Records to Firestore
+              </button>
+            </div>
+            <p id="fbSyncResult" style="margin:12px 0 0;font-size:12.5px;color:var(--adm-primary-light);"></p>
+          </div>
+        </div>
+
+        <div class="adm-card">
+          <div class="adm-card-header">
+            <div>
+              <h2 class="adm-card-title">Notification &amp; Report Delivery</h2>
+              <p class="adm-card-desc">Destination: <strong><%= reportRecipientEmail %></strong></p>
+            </div>
+          </div>
+          <div class="adm-card-body">
+            <label for="reportNote" style="display:block;font-size:12.5px;color:var(--adm-text-secondary);margin-bottom:6px;">Optional note to include in report</label>
+            <input id="reportNote" type="text" placeholder="Daily check-in summary or incident note" style="width:100%;padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,0.16);background:rgba(15,18,26,0.8);color:#fff;margin-bottom:12px;">
+            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+              <a id="mailtoDraftLink" href="mailto:<%= encodeURIComponent(reportRecipientEmail) %>?subject=Drakon%20Maxx%20Report" class="adm-btn adm-btn-secondary">
+                <i class="fas fa-envelope-open-text" style="margin-right:6px;"></i>Open Email Draft
+              </a>
+              <button type="button" class="adm-btn adm-btn-secondary" id="btnCopyDigest">
+                <i class="fas fa-copy" style="margin-right:6px;"></i>Copy Summary
+              </button>
+              <button type="button" class="adm-btn adm-btn-secondary" id="btnSaveConfig" disabled>
+                <i class="fas fa-save" style="margin-right:6px;"></i>Save Firestore Config
+              </button>
+            </div>
+            <% if (!emailProviderConfigured) { %>
+              <p style="margin:12px 0 0;font-size:12px;color:var(--adm-text-muted);line-height:1.5;">
+                Automatic SMTP/API email sending activates as soon as <code>RESEND_API_KEY</code> is added in Settings &rarr; Secrets. Until then, every report is queued here and synced to Firestore for instant review or manual send.
+              </p>
+            <% } %>
+          </div>
+        </div>
+      </section>
+
+      <!-- Registered Users -->
+      <section class="adm-card" style="margin-bottom:20px;">
+        <div class="adm-card-header">
+          <div>
+            <h2 class="adm-card-title">Registered Users</h2>
+            <p class="adm-card-desc">Tracked registrations from User Portal and application database</p>
+          </div>
+          <button type="button" class="adm-btn adm-btn-secondary adm-btn-sm" id="btnRefreshReports">Refresh</button>
+        </div>
+        <div class="adm-table-wrap">
+          <table class="adm-table">
+            <thead>
+              <tr>
+                <th>UID</th>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Phone</th>
+                <th>Referral</th>
+                <th>Role</th>
+                <th>Status</th>
+                <th>Registered</th>
+              </tr>
+            </thead>
+            <tbody id="rptUsersBody">
+              <tr><td colspan="8"><div class="adm-skeleton" style="width:100%;height:22px;"></div></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Activity Records -->
+      <section class="adm-card" style="margin-bottom:20px;">
+        <div class="adm-card-header">
+          <div>
+            <h2 class="adm-card-title">Activity Records</h2>
+            <p class="adm-card-desc">Registrations, sign-ins, admin updates, and report dispatches</p>
+          </div>
+        </div>
+        <div class="adm-table-wrap">
+          <table class="adm-table">
+            <thead>
+              <tr>
+                <th>Category</th>
+                <th>Action</th>
+                <th>Actor</th>
+                <th>Details</th>
+                <th>Time</th>
+              </tr>
+            </thead>
+            <tbody id="rptActivityBody">
+              <tr><td colspan="5"><div class="adm-skeleton" style="width:100%;height:22px;"></div></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Email Reports Log -->
+      <section class="adm-card">
+        <div class="adm-card-header">
+          <div>
+            <h2 class="adm-card-title">Notification &amp; Report History</h2>
+            <p class="adm-card-desc">All reports prepared or delivered to <strong><%= reportRecipientEmail %></strong></p>
+          </div>
+        </div>
+        <div class="adm-table-wrap">
+          <table class="adm-table">
+            <thead>
+              <tr>
+                <th>Subject</th>
+                <th>Recipient</th>
+                <th>Type</th>
+                <th>Status</th>
+                <th>Records</th>
+                <th>Created</th>
+              </tr>
+            </thead>
+            <tbody id="rptHistoryBody">
+              <tr><td colspan="6"><div class="adm-skeleton" style="width:100%;height:22px;"></div></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script src="/plugins/jquery/jquery.min.js"></script>
+  <script src="/plugins/bootstrap/js/bootstrap.bundle.min.js"></script>
+  <script src="/plugins/overlayScrollbars/js/jquery.overlayScrollbars.min.js"></script>
+  <script src="/dist/js/adminlte.js"></script>
+  <script src="//cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.js"></script>
+  <script src="/js/admin/admin.js"></script>
+
+  <script type="module">
+    import {
+      initFirebaseClient,
+      subscribeAuth,
+      signInAdminWithGoogle,
+      syncPortalDataToFirestore,
+      loadFirestoreOverview,
+      savePortalConfigToFirestore,
+      ALLOWED_ADMIN_EMAILS,
+    } from '/js/firebase-client.js';
+
+    const recipientEmail = '<%= reportRecipientEmail %>';
+    let latestServerBundle = { users: [], activities: [], reports: [], digestPreview: '' };
+
+    const esc = (v) => String(v ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+
+    const fmtDate = (val) => {
+      if (!val) return '—';
+      if (val && typeof val.toDate === 'function') return val.toDate().toLocaleString();
+      const d = new Date(val);
+      return Number.isNaN(d.getTime()) ? String(val) : d.toLocaleString();
+    };
+
+    const renderTables = (users, activities, reports) => {
+      const usersBody = document.getElementById('rptUsersBody');
+      usersBody.innerHTML = users.length
+        ? users.slice(0, 60).map((u) => `
+          <tr>
+            <td class="adm-mono">${esc(u.uid || u.userId)}</td>
+            <td style="font-weight:500;">${esc(u.displayName || 'Member')}</td>
+            <td>${esc(u.email || '—')}</td>
+            <td class="adm-mono">${esc(u.phone || '—')}</td>
+            <td class="adm-mono">${esc(u.referralCode || '—')}</td>
+            <td>${esc(u.role || 'member')}</td>
+            <td><span class="${u.status === 'suspended' ? 'adm-status-danger' : 'adm-status-live'}">${esc(u.status || 'active')}</span></td>
+            <td style="color:var(--adm-text-muted);font-size:12.5px;">${esc(fmtDate(u.registeredAt || u.createdAt))}</td>
+          </tr>`).join('')
+        : '<tr><td colspan="8" style="text-align:center;padding:24px;color:var(--adm-text-muted);">No registered users recorded yet.</td></tr>';
+
+      const actBody = document.getElementById('rptActivityBody');
+      actBody.innerHTML = activities.length
+        ? activities.slice(0, 80).map((a) => `
+          <tr>
+            <td><span class="adm-status-gold" style="font-size:11.5px;">${esc(a.category)}</span></td>
+            <td class="adm-mono" style="font-size:12.5px;">${esc(a.action)}</td>
+            <td>${esc(a.actor || 'system')}</td>
+            <td style="color:var(--adm-text-secondary);max-width:420px;">${esc(a.details || '')}</td>
+            <td style="color:var(--adm-text-muted);font-size:12.5px;">${esc(fmtDate(a.occurredAt || a.createdAt))}</td>
+          </tr>`).join('')
+        : '<tr><td colspan="5" style="text-align:center;padding:24px;color:var(--adm-text-muted);">No activity events recorded yet.</td></tr>';
+
+      const histBody = document.getElementById('rptHistoryBody');
+      histBody.innerHTML = reports.length
+        ? reports.slice(0, 50).map((r) => {
+          const badgeClass = r.deliveryStatus === 'sent' ? 'adm-status-live' : r.deliveryStatus === 'failed' ? 'adm-status-danger' : 'adm-status-warn';
+          return `
+            <tr>
+              <td style="font-weight:500;">${esc(r.subject)}</td>
+              <td class="adm-mono" style="font-size:12.5px;">${esc(r.recipientEmail)}</td>
+              <td>${esc(r.reportType)}</td>
+              <td><span class="${badgeClass}">${esc(r.deliveryStatus)}</span></td>
+              <td class="adm-mono">${Number(r.recordCount || 0)}</td>
+              <td style="color:var(--adm-text-muted);font-size:12.5px;">${esc(fmtDate(r.createdAtIso || r.createdAt))}</td>
+            </tr>`;
+        }).join('')
+        : '<tr><td colspan="6" style="text-align:center;padding:24px;color:var(--adm-text-muted);">No reports dispatched yet. Click "Send Report Now" to generate the first digest.</td></tr>';
+    };
+
+    const updateMailtoLink = (summary) => {
+      const link = document.getElementById('mailtoDraftLink');
+      const subject = `Drakon Maxx Report (${new Date().toISOString().slice(0, 10)})`;
+      link.href = `mailto:${encodeURIComponent(recipientEmail)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(summary || '')}`;
+    };
+
+    const loadServerData = async () => {
+      const res = await fetch('/api/admin/reports/data', { cache: 'no-store' });
+      const data = await res.json();
+      if (data && data.status) {
+        latestServerBundle = data;
+        document.getElementById('rptUserCount').textContent = String((data.users || []).length);
+        document.getElementById('rptActivityCount').textContent = String((data.activities || []).length);
+        document.getElementById('rptReportsCount').textContent = String((data.reports || []).length);
+        renderTables(data.users || [], data.activities || [], data.reports || []);
+        updateMailtoLink(data.digestPreview || '');
+      }
+    };
+
+    const refreshFirestorePanel = async () => {
+      try {
+        const overview = await loadFirestoreOverview();
+        if (!overview.authenticated) return;
+        document.getElementById('rptFsUserCount').textContent = `${overview.users.length} in Firestore`;
+        document.getElementById('rptFsActivityCount').textContent = `${overview.activities.length} in Firestore`;
+        document.getElementById('rptFsReportsCount').textContent = `${overview.reports.length} in Firestore`;
+
+        // Merge Firestore records with server records so persisted history stays visible across restarts
+        const mergeBy = (serverArr, fsArr, key) => {
+          const map = new Map();
+          (fsArr || []).forEach((item) => map.set(item[key] || item.id, item));
+          (serverArr || []).forEach((item) => {
+            if (!map.has(item[key])) map.set(item[key], item);
+          });
+          return Array.from(map.values());
+        };
+        const mergedUsers = mergeBy(latestServerBundle.users, overview.users, 'userId');
+        const mergedActivities = mergeBy(latestServerBundle.activities, overview.activities, 'eventId');
+        const mergedReports = mergeBy(latestServerBundle.reports, overview.reports, 'reportId');
+        renderTables(mergedUsers, mergedActivities, mergedReports);
+      } catch (err) {
+        console.error('Firestore read error:', err);
+        document.getElementById('fbSyncResult').textContent = 'Firestore read check failed: ' + (err?.message || 'Permission denied');
+      }
+    };
+
+    const setFirebaseAuthUi = (user) => {
+      const badge = document.getElementById('fbAuthBadge');
+      const statusText = document.getElementById('fbStatusText');
+      const syncBtn = document.getElementById('btnFbSyncNow');
+      const cfgBtn = document.getElementById('btnSaveConfig');
+      const connectBtn = document.getElementById('btnFbGoogleConnect');
+      const email = String(user?.email || '').toLowerCase();
+      const authorized = Boolean(user && user.emailVerified && ALLOWED_ADMIN_EMAILS.has(email));
+
+      if (authorized) {
+        badge.className = 'adm-status-live';
+        badge.textContent = 'Connected';
+        statusText.textContent = `Connected as ${user.email}. Firestore reads and writes are active for this session.`;
+        syncBtn.disabled = false;
+        cfgBtn.disabled = false;
+        connectBtn.textContent = 'Switch Google Account';
+        refreshFirestorePanel();
+      } else if (user) {
+        badge.className = 'adm-status-danger';
+        badge.textContent = 'Unauthorized';
+        statusText.textContent = `${user.email} is not on the authorized administrator list.`;
+        syncBtn.disabled = true;
+        cfgBtn.disabled = true;
+      } else {
+        badge.className = 'adm-status-warn';
+        badge.textContent = 'Sign in to sync';
+        syncBtn.disabled = true;
+        cfgBtn.disabled = true;
+      }
+    };
+
+    document.getElementById('btnFbGoogleConnect').addEventListener('click', async () => {
+      const resEl = document.getElementById('fbSyncResult');
+      resEl.textContent = 'Opening Google sign-in…';
+      try {
+        const { user } = await signInAdminWithGoogle();
+        resEl.textContent = `Signed in as ${user.email}.`;
+        setFirebaseAuthUi(user);
+      } catch (err) {
+        resEl.textContent = err?.message || 'Unable to connect Google account.';
+      }
+    });
+
+    document.getElementById('btnFbSyncNow').addEventListener('click', async () => {
+      const btn = document.getElementById('btnFbSyncNow');
+      const resEl = document.getElementById('fbSyncResult');
+      btn.disabled = true;
+      resEl.textContent = 'Syncing records to Firestore…';
+      try {
+        await loadServerData();
+        const result = await syncPortalDataToFirestore(latestServerBundle);
+        resEl.textContent = `Synced ${result.usersSynced} users, ${result.activitySynced} activity events, and ${result.reportsSynced} reports (${result.skipped} already up to date).`;
+        await refreshFirestorePanel();
+      } catch (err) {
+        resEl.textContent = 'Sync error: ' + (err?.message || 'Unable to sync.');
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    document.getElementById('btnSaveConfig').addEventListener('click', async () => {
+      const resEl = document.getElementById('fbSyncResult');
+      try {
+        await savePortalConfigToFirestore({
+          reportRecipientEmail: recipientEmail,
+          autoReportOnRegister: true,
+          autoReportOnActivity: true,
+          portalName: 'Drakon Maxx Admin Portal',
+        });
+        resEl.textContent = `Saved Firestore portalConfig/default with recipient ${recipientEmail}.`;
+      } catch (err) {
+        resEl.textContent = 'Config save failed: ' + (err?.message || 'Error');
+      }
+    });
+
+    document.getElementById('btnSendReport').addEventListener('click', async () => {
+      const btn = document.getElementById('btnSendReport');
+      btn.disabled = true;
+      try {
+        const note = document.getElementById('reportNote').value.trim();
+        const res = await fetch('/api/admin/reports/send', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+          body: JSON.stringify({ note }),
+        });
+        const data = await res.json();
+        if (!res.ok || !data.status) throw new Error(data.message || 'Report generation failed');
+        document.getElementById('reportNote').value = '';
+        await loadServerData();
+        if (window.Swal) {
+          Swal.fire({
+            icon: data.report.deliveryStatus === 'sent' ? 'success' : 'info',
+            title: data.report.deliveryStatus === 'sent' ? 'Report Sent' : 'Report Queued',
+            text: data.report.deliveryNote || `Prepared for ${recipientEmail}`,
+          });
+        }
+      } catch (err) {
+        if (window.Swal) Swal.fire({ icon: 'error', title: 'Error', text: err.message });
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    document.getElementById('btnCopyDigest').addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(latestServerBundle.digestPreview || '');
+        if (window.Swal) Swal.fire({ icon: 'success', title: 'Copied', text: 'Report summary copied to clipboard.' });
+      } catch {}
+    });
+
+    document.getElementById('btnRefreshReports').addEventListener('click', async () => {
+      await loadServerData();
+      await refreshFirestorePanel();
+    });
+
+    await loadServerData();
+    initFirebaseClient()
+      .then(() => subscribeAuth(setFirebaseAuthUi))
+      .catch((err) => {
+        document.getElementById('fbSyncResult').textContent = 'Firebase init warning: ' + (err?.message || err);
+      });
+  </script>
+</body>
+
+</html>

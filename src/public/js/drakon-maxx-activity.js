@@ -42,10 +42,33 @@
     }
   };
 
-  // Load real balance & bonus stats from /api/webapi/GetUserInfo
+  // Load real bonus stats from /api/webapi/GetUserInfo and keep #dmBalancePill as Logout
   function loadUserStats() {
     var pill = document.getElementById('dmBalancePill');
     var totalBonusEl = document.getElementById('daTotalBonus');
+    if (pill && pill.dataset.logoutBound !== '1') {
+      pill.dataset.logoutBound = '1';
+      pill.href = '/logout';
+      pill.textContent = 'Logout';
+      pill.addEventListener('click', function (e) {
+        e.preventDefault();
+        if (pill.dataset.loggingOut === '1') return;
+        pill.dataset.loggingOut = '1';
+        pill.textContent = 'Logging out…';
+        fetch('/api/webapi/logout', {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: { Accept: 'application/json' },
+        })
+          .catch(function () { return null; })
+          .then(function () {
+            var exp = 'expires=Thu, 01 Jan 1970 00:00:00 GMT';
+            document.cookie = 'token=;' + exp + ';path=/';
+            document.cookie = 'auth=;' + exp + ';path=/';
+            window.location.href = '/login';
+          });
+      });
+    }
     fetch('/api/webapi/GetUserInfo', {
       credentials: 'same-origin',
       cache: 'no-store',
@@ -53,30 +76,12 @@
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (payload) {
         if (payload && payload.status === true && payload.data) {
-          if (pill) {
-            pill.classList.remove('is-guest');
-            pill.href = '/wallet';
-            pill.textContent = '\u20B9 ' + Number(payload.data.money_user || 0).toLocaleString('en-IN', {
-              minimumFractionDigits: 2,
-              maximumFractionDigits: 2,
-            });
-          }
           if (totalBonusEl && typeof payload.freeBonus !== 'undefined') {
             totalBonusEl.textContent = formatInr(payload.freeBonus, 3);
           }
-        } else if (pill) {
-          pill.classList.add('is-guest');
-          pill.href = '/login';
-          pill.textContent = 'Login';
         }
       })
-      .catch(function () {
-        if (pill) {
-          pill.classList.add('is-guest');
-          pill.href = '/login';
-          pill.textContent = 'Login';
-        }
-      });
+      .catch(function () {});
   }
 
   // Real backend 7-day check-in / attendance status + claim handlers

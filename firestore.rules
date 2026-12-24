@@ -1,0 +1,267 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Pillar 0: Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ---- Reusable Hardened Primitives ----
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+
+    function isOwnerUid(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    function isBootstrappedAdminEmail() {
+      return isSignedIn()
+        && request.auth.token.email is string
+        && request.auth.token.email.size() <= 191
+        && (
+          request.auth.token.email.lower() == 'bhoomibhardwaj835@gmail.com'
+          || request.auth.token.email.lower() == 'growwhite786@gmail.com'
+        );
+    }
+
+    function isAdmin() {
+      return isBootstrappedAdminEmail()
+        || (isSignedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)));
+    }
+
+    function isBoundedString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    // ---- Entity Validation Blueprints (matched verbatim to firebase-blueprint.json) ----
+    function isValidAdminAccount(data, adminUid) {
+      return data.keys().hasAll(['uid', 'email', 'displayName', 'role', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'email', 'displayName', 'role', 'createdAt', 'updatedAt'])
+        && isValidId(data.uid)
+        && data.uid == adminUid
+        && isBoundedString(data.email, 3, 191)
+        && isBoundedString(data.displayName, 1, 120)
+        && data.role in ['super_admin', 'admin']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidRegisteredUser(data, userId) {
+      return data.keys().hasAll([
+          'userId', 'uid', 'displayName', 'phone', 'email', 'referralCode',
+          'invitedBy', 'role', 'status', 'balance', 'source', 'registeredAt',
+          'ownerUid', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'userId', 'uid', 'displayName', 'phone', 'email', 'referralCode',
+          'invitedBy', 'role', 'status', 'balance', 'source', 'registeredAt',
+          'ownerUid', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.userId)
+        && data.userId == userId
+        && isBoundedString(data.uid, 1, 64)
+        && isBoundedString(data.displayName, 1, 120)
+        && isBoundedString(data.phone, 0, 32)
+        && isBoundedString(data.email, 0, 191)
+        && isBoundedString(data.referralCode, 0, 64)
+        && isBoundedString(data.invitedBy, 0, 64)
+        && data.role in ['member', 'collaborator', 'admin']
+        && data.status in ['active', 'suspended']
+        && data.balance is number
+        && isBoundedString(data.source, 1, 40)
+        && isBoundedString(data.registeredAt, 1, 64)
+        && isValidId(data.ownerUid)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidActivityLog(data, eventId) {
+      return data.keys().hasAll([
+          'eventId', 'category', 'action', 'actor', 'actorRole',
+          'target', 'details', 'ipAddress', 'ownerUid', 'occurredAt', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'eventId', 'category', 'action', 'actor', 'actorRole',
+          'target', 'details', 'ipAddress', 'ownerUid', 'occurredAt', 'createdAt'
+        ])
+        && isValidId(data.eventId)
+        && data.eventId == eventId
+        && data.category in ['registration', 'login', 'logout', 'deposit', 'withdrawal', 'game', 'support', 'admin', 'security', 'report']
+        && isBoundedString(data.action, 1, 80)
+        && isBoundedString(data.actor, 1, 191)
+        && isBoundedString(data.actorRole, 1, 40)
+        && isBoundedString(data.target, 0, 160)
+        && isBoundedString(data.details, 0, 1000)
+        && isBoundedString(data.ipAddress, 0, 64)
+        && isValidId(data.ownerUid)
+        && isBoundedString(data.occurredAt, 1, 64)
+        && data.createdAt is timestamp;
+    }
+
+    function isValidEmailReport(data, reportId) {
+      return data.keys().hasAll([
+          'reportId', 'recipientEmail', 'subject', 'reportType', 'summary',
+          'deliveryStatus', 'provider', 'recordCount', 'ownerUid', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'reportId', 'recipientEmail', 'subject', 'reportType', 'summary',
+          'deliveryStatus', 'provider', 'recordCount', 'ownerUid', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.reportId)
+        && data.reportId == reportId
+        && isBoundedString(data.recipientEmail, 3, 191)
+        && isBoundedString(data.subject, 1, 200)
+        && data.reportType in ['registration_alert', 'login_alert', 'activity_digest', 'admin_alert', 'manual_report']
+        && isBoundedString(data.summary, 1, 2000)
+        && data.deliveryStatus in ['sent', 'queued', 'failed']
+        && isBoundedString(data.provider, 1, 64)
+        && data.recordCount is number
+        && data.recordCount >= 0
+        && isValidId(data.ownerUid)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPortalConfig(data, configId) {
+      return data.keys().hasAll([
+          'configId', 'reportRecipientEmail', 'autoReportOnRegister',
+          'autoReportOnActivity', 'portalName', 'updatedBy', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'configId', 'reportRecipientEmail', 'autoReportOnRegister',
+          'autoReportOnActivity', 'portalName', 'updatedBy', 'updatedAt'
+        ])
+        && isValidId(data.configId)
+        && data.configId == configId
+        && isBoundedString(data.reportRecipientEmail, 3, 191)
+        && data.autoReportOnRegister is bool
+        && data.autoReportOnActivity is bool
+        && isBoundedString(data.portalName, 1, 120)
+        && isValidId(data.updatedBy)
+        && data.updatedAt is timestamp;
+    }
+
+    // ---- Collection Rules ----
+    match /admins/{adminUid} {
+      allow get: if isValidId(adminUid) && (isOwnerUid(adminUid) || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isSignedIn()
+        && isValidId(adminUid)
+        && isValidAdminAccount(incoming(), adminUid)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && isAdmin()
+        && (isBootstrappedAdminEmail() || incoming().uid != request.auth.uid || exists(/databases/$(database)/documents/admins/$(request.auth.uid)));
+      allow update: if isSignedIn()
+        && isValidId(adminUid)
+        && isValidAdminAccount(incoming(), adminUid)
+        && incoming().createdAt == existing().createdAt
+        && incoming().uid == existing().uid
+        && incoming().updatedAt == request.time
+        && isAdmin()
+        && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'role', 'email', 'updatedAt']);
+      allow delete: if isValidId(adminUid) && isBootstrappedAdminEmail() && adminUid != request.auth.uid;
+    }
+
+    match /registeredUsers/{userId} {
+      allow get: if isValidId(userId) && (isAdmin() || (isSignedIn() && existing().ownerUid == request.auth.uid));
+      allow list: if isAdmin() || (isSignedIn() && resource.data.ownerUid == request.auth.uid);
+      allow create: if isSignedIn()
+        && isValidId(userId)
+        && isValidRegisteredUser(incoming(), userId)
+        && incoming().ownerUid == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && (isAdmin() || incoming().role == 'member');
+      allow update: if isSignedIn()
+        && isValidId(userId)
+        && isValidRegisteredUser(incoming(), userId)
+        && incoming().ownerUid == existing().ownerUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly([
+            'displayName', 'phone', 'email', 'referralCode', 'invitedBy',
+            'role', 'status', 'balance', 'source', 'registeredAt', 'updatedAt'
+          ]))
+          || (existing().ownerUid == request.auth.uid
+            && incoming().role == existing().role
+            && incoming().status == existing().status
+            && incoming().balance == existing().balance
+            && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'phone', 'email', 'updatedAt']))
+        );
+      allow delete: if isValidId(userId) && isAdmin();
+    }
+
+    match /activityLogs/{eventId} {
+      allow get: if isValidId(eventId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isSignedIn()
+        && isValidId(eventId)
+        && isValidActivityLog(incoming(), eventId)
+        && incoming().ownerUid == request.auth.uid
+        && incoming().createdAt == request.time
+        && isAdmin();
+      // Audit logs are strictly immutable
+      allow update, delete: if false;
+    }
+
+    match /emailReports/{reportId} {
+      allow get: if isValidId(reportId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isSignedIn()
+        && isValidId(reportId)
+        && isValidEmailReport(incoming(), reportId)
+        && incoming().ownerUid == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && isAdmin();
+      allow update: if isSignedIn()
+        && isValidId(reportId)
+        && isValidEmailReport(incoming(), reportId)
+        && incoming().ownerUid == existing().ownerUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && isAdmin()
+        && existing().deliveryStatus != 'sent'
+        && incoming().diff(existing()).affectedKeys().hasOnly(['deliveryStatus', 'provider', 'summary', 'updatedAt']);
+      allow delete: if isValidId(reportId) && isAdmin();
+    }
+
+    match /portalConfig/{configId} {
+      allow get: if isValidId(configId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isSignedIn()
+        && isValidId(configId)
+        && isValidPortalConfig(incoming(), configId)
+        && incoming().updatedBy == request.auth.uid
+        && incoming().updatedAt == request.time
+        && isAdmin();
+      allow update: if isSignedIn()
+        && isValidId(configId)
+        && isValidPortalConfig(incoming(), configId)
+        && incoming().updatedBy == request.auth.uid
+        && incoming().updatedAt == request.time
+        && isAdmin()
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'reportRecipientEmail', 'autoReportOnRegister', 'autoReportOnActivity',
+          'portalName', 'updatedBy', 'updatedAt'
+        ]);
+      allow delete: if false;
+    }
+  }
+}

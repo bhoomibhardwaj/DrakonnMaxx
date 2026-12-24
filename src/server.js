@@ -214,9 +214,9 @@ if (!process.env.VERCEL && _SKIP_DB !== "true") {
   );
 }
 
-// Rendering the index.ejs view in a route
+// Rendering the portal selector view as fallback
 app.get("/", (req, res) => {
-  res.render("home/index"); // Ensure 'home/index' matches the actual path to the view file
+  res.render("portal/index");
 });
 
 app.get("/__health", (_req, res) => {

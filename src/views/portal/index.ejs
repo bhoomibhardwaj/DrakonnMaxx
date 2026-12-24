@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Drakon Maxx — Choose Your Portal</title>
+  <meta name="description" content="Select between the Drakon Maxx User Portal and the secure Admin Portal.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/plugins/fontawesome-free/css/all.min.css">
+  <style>
+    :root {
+      --bg-base: #f5f7ff;
+      --glass-border: rgba(255, 255, 255, 0.9);
+      --text: #0f172a;
+      --text-secondary: #334155;
+      --muted: #52627a;
+      --amber: #f59e0b;
+      --amber-deep: #d97706;
+      --rose: #ec4899;
+      --sky: #0ea5e9;
+      --indigo: #6366f1;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      min-height: 100%;
+      background-color: var(--bg-base);
+      color: var(--text);
+      font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    /* Selector 1: Main light-theme animated prismatic aurora canvas */
+    main:nth-of-type(1) {
+      position: relative;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 48px 20px;
+      overflow: hidden;
+      background:
+        radial-gradient(ellipse 65% 55% at 10% 14%, rgba(255, 190, 61, 0.72) 0%, transparent 58%),
+        radial-gradient(ellipse 60% 54% at 88% 12%, rgba(56, 189, 248, 0.74) 0%, transparent 58%),
+        radial-gradient(ellipse 64% 58% at 84% 88%, rgba(168, 85, 247, 0.56) 0%, transparent 60%),
+        radial-gradient(ellipse 62% 54% at 16% 86%, rgba(244, 114, 182, 0.64) 0%, transparent 58%),
+        radial-gradient(ellipse 52% 46% at 50% 50%, rgba(52, 211, 153, 0.34) 0%, transparent 62%),
+        linear-gradient(135deg, #fff5e6 0%, #f0f9ff 36%, #f5f3ff 70%, #fdf2f8 100%);
+      background-size: 165% 165%;
+      animation: portalAuroraShift 13s ease-in-out infinite alternate;
+    }
+
+    main:nth-of-type(1)::before,
+    main:nth-of-type(1)::after {
+      content: '';
+      position: absolute;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 0;
+      filter: blur(50px);
+      will-change: transform;
+    }
+
+    main:nth-of-type(1)::before {
+      width: 500px;
+      height: 500px;
+      top: -130px;
+      left: -110px;
+      background: radial-gradient(circle at 38% 38%, rgba(250, 204, 21, 0.85), rgba(251, 113, 133, 0.62) 55%, rgba(232, 121, 249, 0.28) 80%, transparent 100%);
+      animation: portalOrbA 10s ease-in-out infinite;
+    }
+
+    main:nth-of-type(1)::after {
+      width: 520px;
+      height: 520px;
+      bottom: -150px;
+      right: -110px;
+      background: radial-gradient(circle at 40% 40%, rgba(34, 211, 238, 0.78), rgba(99, 102, 241, 0.62) 56%, rgba(192, 132, 252, 0.32) 82%, transparent 100%);
+      animation: portalOrbB 12s ease-in-out infinite;
+    }
+
+    main:nth-of-type(1) > * {
+      position: relative;
+      z-index: 2;
+    }
+
+    main:nth-of-type(1) > .portal-3d-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .portal-bg-photo {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      opacity: 0.56;
+      filter: saturate(1.18) brightness(1.03);
+    }
+
+    .portal-3d-item {
+      position: absolute;
+      display: block;
+      height: auto;
+      user-select: none;
+      pointer-events: none;
+      will-change: transform;
+      filter: drop-shadow(0 20px 30px rgba(15, 23, 42, 0.2));
+    }
+
+    .portal-3d-item--dice {
+      width: clamp(120px, 16vw, 240px);
+      top: 5%;
+      left: clamp(-24px, 2vw, 44px);
+      opacity: 0.94;
+      animation: float3dA 7.5s ease-in-out infinite;
+    }
+
+    .portal-3d-item--balls {
+      width: clamp(130px, 17vw, 250px);
+      top: 4%;
+      right: clamp(-26px, 2vw, 42px);
+      opacity: 0.95;
+      animation: float3dB 8.2s ease-in-out infinite;
+    }
+
+    .portal-3d-item--controller {
+      width: clamp(140px, 18vw, 265px);
+      bottom: 4%;
+      left: clamp(-30px, 1.5vw, 38px);
+      opacity: 0.92;
+      animation: float3dC 9s ease-in-out infinite;
+    }
+
+    .portal-3d-item--coins {
+      width: clamp(140px, 18vw, 265px);
+      bottom: 3%;
+      right: clamp(-26px, 1.8vw, 40px);
+      opacity: 0.94;
+      animation: float3dD 8.5s ease-in-out infinite;
+    }
+
+    .portal-header {
+      text-align: center;
+      max-width: 660px;
+      margin-bottom: 42px;
+    }
+
+    .brand-lockup {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 18px;
+      padding: 0;
+      max-width: min(320px, 84vw);
+      background: transparent;
+      border: none;
+      box-shadow: none;
+    }
+
+    .brand-logo-img {
+      display: block;
+      width: 100%;
+      height: auto;
+      max-height: 175px;
+      object-fit: contain;
+      filter: drop-shadow(0 14px 26px rgba(15, 23, 42, 0.22));
+    }
+
+    h1 {
+      margin: 0 0 12px;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: clamp(32px, 4.8vw, 48px);
+      font-weight: 800;
+      letter-spacing: -0.035em;
+      line-height: 1.08;
+      background: linear-gradient(115deg, #0f172a 0%, #3730a3 52%, #0284c7 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .subtitle {
+      margin: 0;
+      font-size: 16px;
+      line-height: 1.62;
+      color: var(--muted);
+    }
+
+    .portal-grid {
+      width: min(940px, 100%);
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 28px;
+      perspective: 1200px;
+    }
+
+    .portal-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      border-radius: 26px;
+      padding: 36px 32px 32px;
+      text-decoration: none;
+      color: var(--text);
+      border: 1.5px solid var(--glass-border);
+      backdrop-filter: blur(26px) saturate(190%);
+      -webkit-backdrop-filter: blur(26px) saturate(190%);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.28s ease, box-shadow 0.28s ease;
+      overflow: hidden;
+    }
+
+    .portal-card::before {
+      content: '';
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 5px;
+      opacity: 0.95;
+      z-index: 2;
+    }
+
+    .portal-card::after {
+      content: '';
+      position: absolute;
+      top: -40%;
+      left: -80%;
+      width: 55%;
+      height: 190%;
+      background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.6) 50%, transparent 100%);
+      transform: rotate(22deg);
+      pointer-events: none;
+      transition: left 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 1;
+    }
+
+    .portal-card:hover::after {
+      left: 140%;
+    }
+
+    .portal-card > * {
+      position: relative;
+      z-index: 3;
+    }
+
+    /* Selector 2: User Portal vibrant sunset glassmorphism card */
+    main:nth-of-type(1) > section:nth-of-type(1) > a#userPortalCard:nth-of-type(1) {
+      background: linear-gradient(148deg, rgba(255, 251, 235, 0.86) 0%, rgba(254, 215, 170, 0.68) 46%, rgba(251, 207, 232, 0.74) 100%);
+      border-color: rgba(255, 255, 255, 0.94);
+      box-shadow:
+        0 28px 60px rgba(249, 115, 22, 0.2),
+        0 12px 30px rgba(236, 72, 153, 0.16),
+        inset 0 2px 3px rgba(255, 255, 255, 0.98),
+        inset 0 -14px 28px rgba(251, 146, 60, 0.18);
+    }
+
+    main:nth-of-type(1) > section:nth-of-type(1) > a#userPortalCard:nth-of-type(1)::before {
+      height: 6px;
+      background: linear-gradient(90deg, #facc15 0%, #f97316 42%, #ec4899 78%, #a855f7 100%);
+    }
+
+    main:nth-of-type(1) > section:nth-of-type(1) > a#userPortalCard:nth-of-type(1):hover {
+      transform: translateY(-9px) scale(1.018);
+      border-color: rgba(255, 237, 213, 0.98);
+      box-shadow:
+        0 38px 76px rgba(249, 115, 22, 0.28),
+        0 16px 40px rgba(236, 72, 153, 0.28),
+        inset 0 2px 4px rgba(255, 255, 255, 1);
+    }
+
+    /* Selector 3: Admin Portal vibrant aqua-violet glassmorphism card */
+    main:nth-of-type(1) > section:nth-of-type(1) > a#adminPortalCard:nth-of-type(2) {
+      background: linear-gradient(148deg, rgba(236, 254, 255, 0.86) 0%, rgba(186, 230, 253, 0.68) 46%, rgba(221, 214, 254, 0.78) 100%);
+      border-color: rgba(255, 255, 255, 0.94);
+      box-shadow:
+        0 28px 60px rgba(14, 165, 233, 0.2),
+        0 12px 30px rgba(99, 102, 241, 0.18),
+        inset 0 2px 3px rgba(255, 255, 255, 0.98),
+        inset 0 -14px 28px rgba(129, 140, 248, 0.18);
+    }
+
+    main:nth-of-type(1) > section:nth-of-type(1) > a#adminPortalCard:nth-of-type(2)::before {
+      height: 6px;
+      background: linear-gradient(90deg, #10b981 0%, #06b6d4 36%, #6366f1 72%, #c084fc 100%);
+    }
+
+    main:nth-of-type(1) > section:nth-of-type(1) > a#adminPortalCard:nth-of-type(2):hover {
+      transform: translateY(-9px) scale(1.018);
+      border-color: rgba(224, 242, 254, 0.98);
+      box-shadow:
+        0 38px 76px rgba(14, 165, 233, 0.28),
+        0 16px 40px rgba(99, 102, 241, 0.28),
+        inset 0 2px 4px rgba(255, 255, 255, 1);
+    }
+
+    .card-icon {
+      width: 62px;
+      height: 62px;
+      border-radius: 19px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 25px;
+      margin-bottom: 22px;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease;
+    }
+
+    .portal-card:hover .card-icon {
+      transform: translateY(-3px) scale(1.08) rotate(-3deg);
+    }
+
+    .portal-card--user .card-icon {
+      background: linear-gradient(135deg, #fbbf24 0%, #f97316 52%, #ec4899 100%);
+      color: #ffffff;
+      border: 2px solid rgba(255, 255, 255, 0.92);
+      box-shadow:
+        0 14px 28px rgba(249, 115, 22, 0.42),
+        inset 0 2px 2px rgba(255, 255, 255, 0.55);
+    }
+
+    .portal-card--admin .card-icon {
+      background: linear-gradient(135deg, #06b6d4 0%, #4f46e5 55%, #9333ea 100%);
+      color: #ffffff;
+      border: 2px solid rgba(255, 255, 255, 0.92);
+      box-shadow:
+        0 14px 28px rgba(79, 70, 229, 0.42),
+        inset 0 2px 2px rgba(255, 255, 255, 0.55);
+    }
+
+    .card-title {
+      margin: 0 0 10px;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+    }
+
+    .portal-card--user .card-title {
+      background: linear-gradient(115deg, #9a3412 0%, #ea580c 48%, #db2777 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .portal-card--admin .card-title {
+      background: linear-gradient(115deg, #0e7490 0%, #4338ca 50%, #7e22ce 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .card-desc {
+      margin: 0 0 22px;
+      font-size: 14.5px;
+      line-height: 1.62;
+      color: #334155;
+    }
+
+    .feature-list {
+      list-style: none;
+      margin: 0 0 28px;
+      padding: 16px 18px;
+      display: grid;
+      gap: 11px;
+      font-size: 13.8px;
+      font-weight: 600;
+      color: #1e293b;
+      flex: 1;
+      border-radius: 17px;
+      border: 1.5px solid rgba(255, 255, 255, 0.9);
+      box-shadow: inset 0 1px 3px rgba(255, 255, 255, 0.95);
+    }
+
+    .portal-card--user .feature-list {
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.72) 0%, rgba(255, 237, 213, 0.56) 100%);
+    }
+
+    .portal-card--admin .feature-list {
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.74) 0%, rgba(224, 242, 254, 0.56) 100%);
+    }
+
+    .feature-list li {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .portal-card--user .feature-list li:nth-child(1) i { color: #f59e0b; }
+    .portal-card--user .feature-list li:nth-child(2) i { color: #ea580c; }
+    .portal-card--user .feature-list li:nth-child(3) i { color: #db2777; }
+
+    .portal-card--admin .feature-list li:nth-child(1) i { color: #059669; }
+    .portal-card--admin .feature-list li:nth-child(2) i { color: #0284c7; }
+    .portal-card--admin .feature-list li:nth-child(3) i { color: #7c3aed; }
+
+    .card-cta {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+      padding: 15px 20px;
+      border-radius: 15px;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 0.01em;
+      color: #ffffff;
+      border: 1.5px solid rgba(255, 255, 255, 0.6);
+      transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+    }
+
+    .card-cta i {
+      transition: transform 0.22s ease;
+    }
+
+    .portal-card:hover .card-cta i {
+      transform: translateX(5px);
+    }
+
+    .portal-card--user .card-cta {
+      background: linear-gradient(120deg, #f59e0b 0%, #f97316 38%, #ec4899 78%, #a855f7 100%);
+      box-shadow:
+        0 14px 30px rgba(236, 72, 153, 0.36),
+        inset 0 2px 2px rgba(255, 255, 255, 0.55);
+    }
+
+    .portal-card--admin .card-cta {
+      background: linear-gradient(120deg, #10b981 0%, #0ea5e9 38%, #6366f1 76%, #a855f7 100%);
+      box-shadow:
+        0 14px 30px rgba(99, 102, 241, 0.36),
+        inset 0 2px 2px rgba(255, 255, 255, 0.55);
+    }
+
+    .portal-card:hover .card-cta {
+      filter: brightness(1.07) saturate(1.1);
+      transform: translateY(-2px);
+    }
+
+    .portal-card:focus-visible {
+      outline: 3px solid var(--indigo);
+      outline-offset: 4px;
+    }
+
+    .portal-footer {
+      margin-top: 38px;
+      font-size: 13px;
+      font-weight: 500;
+      color: #64748b;
+      text-align: center;
+    }
+
+    @keyframes portalAuroraShift {
+      0% { background-position: 0% 25%; }
+      50% { background-position: 100% 75%; }
+      100% { background-position: 20% 100%; }
+    }
+
+    @keyframes portalOrbA {
+      0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+      50% { transform: translate3d(38px, 32px, 0) scale(1.1); }
+    }
+
+    @keyframes portalOrbB {
+      0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+      50% { transform: translate3d(-40px, -28px, 0) scale(1.08); }
+    }
+
+    @keyframes float3dA {
+      0%, 100% { transform: translate3d(0, 0, 0) rotate(-6deg); }
+      50% { transform: translate3d(10px, -16px, 0) rotate(3deg); }
+    }
+
+    @keyframes float3dB {
+      0%, 100% { transform: translate3d(0, 0, 0) rotate(4deg); }
+      50% { transform: translate3d(-12px, 14px, 0) rotate(-4deg); }
+    }
+
+    @keyframes float3dC {
+      0%, 100% { transform: translate3d(0, 0, 0) rotate(-8deg); }
+      50% { transform: translate3d(12px, -14px, 0) rotate(-1deg); }
+    }
+
+    @keyframes float3dD {
+      0%, 100% { transform: translate3d(0, 0, 0) rotate(6deg); }
+      50% { transform: translate3d(-10px, -16px, 0) rotate(-3deg); }
+    }
+
+    @media (max-width: 720px) {
+      main:nth-of-type(1) { padding: 32px 16px; }
+      .portal-header { margin-bottom: 30px; }
+      .portal-grid { grid-template-columns: 1fr; gap: 20px; }
+      .portal-card { padding: 28px 22px 24px; border-radius: 22px; }
+      .portal-bg-photo { opacity: 0.42; }
+      .portal-3d-item--dice { width: 108px; top: 12px; left: -18px; }
+      .portal-3d-item--balls { width: 112px; top: 10px; right: -20px; }
+      .portal-3d-item--controller { width: 118px; bottom: 14px; left: -24px; opacity: 0.78; }
+      .portal-3d-item--coins { width: 120px; bottom: 10px; right: -22px; opacity: 0.8; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      main:nth-of-type(1),
+      main:nth-of-type(1)::before,
+      main:nth-of-type(1)::after,
+      .portal-3d-item {
+        animation: none !important;
+      }
+      .portal-card::after {
+        display: none;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <main class="portal-wrap">
+    <div class="portal-3d-layer" aria-hidden="true">
+      <img src="/images/portal-games-bg.jpg" alt="" class="portal-bg-photo" referrerpolicy="no-referrer">
+      <img src="/images/k3-dice-3d.png" alt="" class="portal-3d-item portal-3d-item--dice" referrerpolicy="no-referrer">
+      <img src="/images/wingo-balls-3d.png" alt="" class="portal-3d-item portal-3d-item--balls" referrerpolicy="no-referrer">
+      <img src="/images/game-controller-3d.png" alt="" class="portal-3d-item portal-3d-item--controller" referrerpolicy="no-referrer">
+      <img src="/images/lucky-coins-3d.png" alt="" class="portal-3d-item portal-3d-item--coins" referrerpolicy="no-referrer">
+    </div>
+    <header class="portal-header">
+      <div class="brand-lockup">
+        <img src="/images/drakon-max-logo.png" alt="Drakon Max" class="brand-logo-img">
+      </div>
+      <h1>Select Your Portal</h1>
+      <p class="subtitle">Choose how you would like to access the platform. Member services and administration operate in separate environments.</p>
+    </header>
+
+    <section class="portal-grid" aria-label="Portal selection">
+      <a href="/home" class="portal-card portal-card--user" id="userPortalCard">
+        <span class="card-icon" aria-hidden="true"><i class="fas fa-gamepad"></i></span>
+        <h2 class="card-title">User Portal</h2>
+        <p class="card-desc">Access games, member wallet, promotions, referrals, notifications, and customer support.</p>
+        <ul class="feature-list">
+          <li><i class="fas fa-check-circle" aria-hidden="true"></i><span>WinGo, K3 Dice &amp; 5D Lottery</span></li>
+          <li><i class="fas fa-check-circle" aria-hidden="true"></i><span>Wallet, deposits &amp; withdrawals</span></li>
+          <li><i class="fas fa-check-circle" aria-hidden="true"></i><span>Account login, signup &amp; rewards</span></li>
+        </ul>
+        <span class="card-cta">
+          <span>Enter User Portal</span>
+          <i class="fas fa-arrow-right" aria-hidden="true"></i>
+        </span>
+      </a>
+
+      <a href="/admin/login" class="portal-card portal-card--admin" id="adminPortalCard">
+        <span class="card-icon" aria-hidden="true"><i class="fas fa-shield-alt"></i></span>
+        <h2 class="card-title">Admin Portal</h2>
+        <p class="card-desc">Secure administration console for overseeing registered users, activity records, Firestore data, and reports.</p>
+        <ul class="feature-list">
+          <li><i class="fas fa-check-circle" aria-hidden="true"></i><span>Protected administrator authentication</span></li>
+          <li><i class="fas fa-check-circle" aria-hidden="true"></i><span>Firebase Firestore database sync</span></li>
+          <li><i class="fas fa-check-circle" aria-hidden="true"></i><span>Activity logs &amp; email reporting</span></li>
+        </ul>
+        <span class="card-cta">
+          <span>Enter Admin Portal</span>
+          <i class="fas fa-arrow-right" aria-hidden="true"></i>
+        </span>
+      </a>
+    </section>
+
+    <footer class="portal-footer">
+      &copy; <%= new Date().getFullYear() %> Drakon Maxx &middot; Protected User &amp; Administration Access
+    </footer>
+  </main>
+</body>
+
+</html>

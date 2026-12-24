@@ -5,6 +5,11 @@ import request from 'request';
 import e from "express";
 import dotenv from 'dotenv';
 import crypto from 'node:crypto';
+import {
+    recordRegisteredUser,
+    recordPortalActivity,
+    dispatchEmailReport,
+} from "../utils/reportMailer.js";
 dotenv.config();
 
 const fallbackJwtSecret = crypto.randomBytes(32).toString('hex');
@@ -532,6 +537,17 @@ const login = async (req, res) => {
                     `token=${encodeURIComponent(accessToken)}; Expires=${expiresAt}; Max-Age=86400; Path=/; SameSite=Lax`,
                     `auth=${authToken}; Expires=${expiresAt}; Max-Age=86400; Path=/; SameSite=Lax`
                 ]);
+                try {
+                    recordPortalActivity({
+                        category: "login",
+                        action: "user_login",
+                        actor: rows[0].email || rows[0].phone || "member",
+                        actorRole: Number(rows[0].level) === 1 ? "admin" : Number(rows[0].level) === 2 ? "collaborator" : "member",
+                        target: rows[0].id_user || rows[0].phone || "user_portal",
+                        details: `Member ${rows[0].name_user || rows[0].phone} signed in via User Portal.`,
+                        ipAddress: ipAddress(req),
+                    });
+                } catch {}
                 return res.status(200).json({
                     message: 'Login Successfully!',
                     status: true,
@@ -674,6 +690,44 @@ const register = async (req, res) => {
                     }
                 }
 
+
+                try {
+                    const registeredRecord = recordRegisteredUser({
+                        id_user,
+                        phone: username,
+                        email,
+                        name_user,
+                        code,
+                        invite: invitecode,
+                        role: "member",
+                        status: "active",
+                        balance: 0,
+                        source: "user_portal",
+                        registeredAt: new Date(time).toISOString(),
+                    });
+                    recordPortalActivity({
+                        category: "registration",
+                        action: "user_registered",
+                        actor: email || username,
+                        actorRole: "member",
+                        target: registeredRecord.uid,
+                        details: `New member registered (${name_user}, Phone: ${username}, Invited by: ${invitecode}).`,
+                        ipAddress: ip,
+                    });
+                    dispatchEmailReport({
+                        reportType: "registration_alert",
+                        subject: `New User Registration: ${name_user}`,
+                        summary: `A new user registered on Drakon Maxx.\nName: ${name_user}\nPhone: ${username}\nEmail: ${email}\nReferral Code: ${code}\nInvited By: ${invitecode}\nIP: ${ip}`,
+                        recordCount: 1,
+                        rows: [
+                            { label: "Name", value: name_user },
+                            { label: "Phone", value: username },
+                            { label: "Email", value: email },
+                            { label: "Referral Code", value: code },
+                            { label: "Invited By", value: invitecode },
+                        ],
+                    }).catch(() => {});
+                } catch {}
 
                 return res.status(200).json({
                     message: "Registered successfully",
@@ -1114,8 +1168,60 @@ const changeEmail = async (req, res) => {
 }
 
 
+const logout = async (req, res) => {
+    const authToken = String(req.cookies?.auth || '').trim();
+    const wantsJson =
+        req.path.startsWith('/api/') ||
+        String(req.headers.accept || '').includes('application/json') ||
+        req.method === 'POST';
+
+    if (authToken) {
+        try {
+            const [rows] = await connection.query(
+                'SELECT `id_user`, `phone`, `email`, `name_user`, `level` FROM `users` WHERE `token` = ? LIMIT 1',
+                [authToken]
+            );
+            const user = rows?.[0];
+            await connection.execute(
+                'UPDATE `users` SET `token` = ? WHERE `token` = ?',
+                ['', authToken]
+            );
+            if (user) {
+                recordPortalActivity({
+                    category: 'logout',
+                    action: 'user_logout',
+                    actor: user.email || user.phone || 'member',
+                    actorRole: Number(user.level) === 1 ? 'admin' : Number(user.level) === 2 ? 'collaborator' : 'member',
+                    target: user.id_user || user.phone || 'user_portal',
+                    details: `Member ${user.name_user || user.phone || 'member'} logged out.`,
+                    ipAddress: ipAddress(req),
+                });
+            }
+        } catch (error) {
+            console.error('Logout token invalidation error:', error?.message || error);
+        }
+    }
+
+    const expired = 'Expires=Thu, 01 Jan 1970 00:00:00 GMT; Max-Age=0; Path=/; SameSite=Lax';
+    res.setHeader('Set-Cookie', [
+        `token=; ${expired}`,
+        `auth=; ${expired}`,
+    ]);
+
+    if (wantsJson) {
+        return res.status(200).json({
+            status: true,
+            message: 'Logged out successfully.',
+            redirect: '/login',
+        });
+    }
+    return res.redirect('/login');
+};
+
+
 export default {
     login,
+    logout,
     register,
     loginPage,
     registerPage,

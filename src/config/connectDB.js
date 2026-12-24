@@ -341,6 +341,19 @@ const createMockConnection = () => {
       if (user) user.token = token;
       return [{ affectedRows: user ? 1 : 0 }, []];
     }
+    if (/^\s*update\s+`?users`?\s+set\s+`?token`?\s*=\s*\?\s+where\s+`?token`?\s*=\s*\?\s*$/i.test(sql)) {
+      const [newToken, currentToken] = params;
+      let affectedRows = 0;
+      if (currentToken) {
+        users.forEach((entry) => {
+          if (entry.token === currentToken) {
+            entry.token = newToken;
+            affectedRows += 1;
+          }
+        });
+      }
+      return [{ affectedRows }, []];
+    }
     if (/set\s+password\s*=\s*\?(?:,\s*plain_password\s*=\s*(?:null|''))?,\s*token\s*=\s*\?\s+where\s+token\s*=\s*\?\s+and\s+password\s*=\s*\?/i.test(sql)) {
       const [newPassword, invalidatedToken, token, oldPassword] = params;
       const user = users.find((entry) => entry.token === token && entry.password === oldPassword);

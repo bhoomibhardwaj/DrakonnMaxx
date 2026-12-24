@@ -665,6 +665,104 @@ body.dm-dark .dm-section-pill:not(.dm-section-pill--crimson):not(.dm-section-pil
   border-color: rgba(196, 181, 253, 0.2);
 }
 
+/* Vibrant colorful styling for the 8 selected section pill headers */
+#sec-lottery > .dm-section-head > .dm-section-pill,
+#sec-recommended > .dm-section-head > .dm-section-pill,
+#sec-mini > .dm-section-head > .dm-section-pill,
+#sec-slots > .dm-section-head > .dm-section-pill,
+#sec-fishing > .dm-section-head > .dm-section-pill,
+#sec-sports > .dm-section-head > .dm-section-pill,
+#sec-casino > .dm-section-head > .dm-section-pill,
+#sec-earnings > .dm-section-head > .dm-section-pill,
+body.dm-dark #sec-lottery > .dm-section-head > .dm-section-pill,
+body.dm-dark #sec-recommended > .dm-section-head > .dm-section-pill,
+body.dm-dark #sec-mini > .dm-section-head > .dm-section-pill,
+body.dm-dark #sec-slots > .dm-section-head > .dm-section-pill,
+body.dm-dark #sec-fishing > .dm-section-head > .dm-section-pill,
+body.dm-dark #sec-sports > .dm-section-head > .dm-section-pill,
+body.dm-dark #sec-casino > .dm-section-head > .dm-section-pill,
+body.dm-dark #sec-earnings > .dm-section-head > .dm-section-pill {
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.46);
+  text-shadow: 0 1px 3px rgba(15, 23, 42, 0.28);
+  padding: 5px 14px 5px 6px;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+}
+
+#sec-lottery > .dm-section-head > .dm-section-pill:hover,
+#sec-recommended > .dm-section-head > .dm-section-pill:hover,
+#sec-mini > .dm-section-head > .dm-section-pill:hover,
+#sec-slots > .dm-section-head > .dm-section-pill:hover,
+#sec-fishing > .dm-section-head > .dm-section-pill:hover,
+#sec-sports > .dm-section-head > .dm-section-pill:hover,
+#sec-casino > .dm-section-head > .dm-section-pill:hover,
+#sec-earnings > .dm-section-head > .dm-section-pill:hover {
+  transform: translateY(-1px) scale(1.02);
+  filter: brightness(1.06);
+}
+
+#sec-lottery > .dm-section-head > .dm-section-pill .dm-section-icon,
+#sec-recommended > .dm-section-head > .dm-section-pill .dm-section-icon,
+#sec-mini > .dm-section-head > .dm-section-pill .dm-section-icon,
+#sec-slots > .dm-section-head > .dm-section-pill .dm-section-icon,
+#sec-fishing > .dm-section-head > .dm-section-pill .dm-section-icon,
+#sec-sports > .dm-section-head > .dm-section-pill .dm-section-icon,
+#sec-casino > .dm-section-head > .dm-section-pill .dm-section-icon,
+#sec-earnings > .dm-section-head > .dm-section-pill .dm-section-icon {
+  background: rgba(255, 255, 255, 0.24);
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  color: #ffffff;
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.6), 0 2px 6px rgba(15, 23, 42, 0.16);
+}
+
+#sec-lottery > .dm-section-head > .dm-section-pill,
+body.dm-dark #sec-lottery > .dm-section-head > .dm-section-pill {
+  background: linear-gradient(120deg, #5b21b6 0%, #7c3aed 48%, #14b8a6 100%);
+  box-shadow: 0 6px 16px rgba(91, 33, 182, 0.36), inset 0 1px 1px rgba(255, 255, 255, 0.48);
+}
+
+#sec-recommended > .dm-section-head > .dm-section-pill,
+body.dm-dark #sec-recommended > .dm-section-head > .dm-section-pill {
+  background: linear-gradient(120deg, #d97706 0%, #f59e0b 48%, #ea580c 100%);
+  box-shadow: 0 6px 16px rgba(234, 88, 12, 0.34), inset 0 1px 1px rgba(255, 255, 255, 0.45);
+}
+
+#sec-mini > .dm-section-head > .dm-section-pill,
+body.dm-dark #sec-mini > .dm-section-head > .dm-section-pill {
+  background: linear-gradient(120deg, #f43f5e 0%, #e11d48 52%, #db2777 100%);
+  box-shadow: 0 6px 16px rgba(225, 29, 72, 0.34), inset 0 1px 1px rgba(255, 255, 255, 0.45);
+}
+
+#sec-slots > .dm-section-head > .dm-section-pill,
+body.dm-dark #sec-slots > .dm-section-head > .dm-section-pill {
+  background: linear-gradient(120deg, #d97706 0%, #ea580c 55%, #dc2626 100%);
+  box-shadow: 0 6px 16px rgba(234, 88, 12, 0.36), inset 0 1px 1px rgba(255, 255, 255, 0.45);
+}
+
+#sec-fishing > .dm-section-head > .dm-section-pill,
+body.dm-dark #sec-fishing > .dm-section-head > .dm-section-pill {
+  background: linear-gradient(120deg, #06b6d4 0%, #0284c7 55%, #2563eb 100%);
+  box-shadow: 0 6px 16px rgba(2, 132, 199, 0.34), inset 0 1px 1px rgba(255, 255, 255, 0.45);
+}
+
+#sec-sports > .dm-section-head > .dm-section-pill,
+body.dm-dark #sec-sports > .dm-section-head > .dm-section-pill {
+  background: linear-gradient(120deg, #10b981 0%, #059669 52%, #0d9488 100%);
+  box-shadow: 0 6px 16px rgba(5, 150, 105, 0.34), inset 0 1px 1px rgba(255, 255, 255, 0.45);
+}
+
+#sec-casino > .dm-section-head > .dm-section-pill,
+body.dm-dark #sec-casino > .dm-section-head > .dm-section-pill {
+  background: linear-gradient(120deg, #ec4899 0%, #c026d3 52%, #7c3aed 100%);
+  box-shadow: 0 6px 16px rgba(192, 38, 211, 0.34), inset 0 1px 1px rgba(255, 255, 255, 0.45);
+}
+
+#sec-earnings > .dm-section-head > .dm-section-pill,
+body.dm-dark #sec-earnings > .dm-section-head > .dm-section-pill {
+  background: linear-gradient(120deg, #2563eb 0%, #4f46e5 56%, #06b6d4 100%);
+  box-shadow: 0 6px 16px rgba(79, 70, 229, 0.34), inset 0 1px 1px rgba(255, 255, 255, 0.45);
+}
+
 .dm-section-tools {
   display: flex;
   align-items: center;

@@ -63,31 +63,33 @@
     if (el) el.textContent = text;
   }
 
-  // Load real balance from /api/webapi/GetUserInfo
+  // Configure header #dmBalancePill as backend-connected Logout button
   function loadBalance() {
     var pill = document.getElementById('dmBalancePill');
     if (!pill) return;
-    fetch('/api/webapi/GetUserInfo', { credentials: 'same-origin', cache: 'no-store' })
-      .then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (payload) {
-        if (payload && payload.status === true && payload.data) {
-          pill.classList.remove('is-guest');
-          pill.href = '/wallet';
-          pill.textContent = '\u20B9 ' + Number(payload.data.money_user || 0).toLocaleString('en-IN', {
-            minimumFractionDigits: 2,
-            maximumFractionDigits: 2,
-          });
-        } else {
-          pill.classList.add('is-guest');
-          pill.href = '/login';
-          pill.textContent = 'Login';
-        }
+    pill.href = '/logout';
+    pill.textContent = 'Logout';
+    pill.setAttribute('aria-label', 'Logout');
+    if (pill.dataset.logoutBound === '1') return;
+    pill.dataset.logoutBound = '1';
+    pill.addEventListener('click', function (e) {
+      e.preventDefault();
+      if (pill.dataset.loggingOut === '1') return;
+      pill.dataset.loggingOut = '1';
+      pill.textContent = 'Logging out…';
+      fetch('/api/webapi/logout', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { Accept: 'application/json' },
       })
-      .catch(function () {
-        pill.classList.add('is-guest');
-        pill.href = '/login';
-        pill.textContent = 'Login';
-      });
+        .catch(function () { return null; })
+        .then(function () {
+          var exp = 'expires=Thu, 01 Jan 1970 00:00:00 GMT';
+          document.cookie = 'token=;' + exp + ';path=/';
+          document.cookie = 'auth=;' + exp + ';path=/';
+          window.location.href = '/login';
+        });
+    });
   }
 
   // Load real promotion & commission stats from /api/webapi/promotion

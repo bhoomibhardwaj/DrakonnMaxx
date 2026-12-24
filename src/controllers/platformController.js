@@ -1,4 +1,18 @@
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import connection from "../config/connectDB.js";
+import {
+  getReportRecipientEmail,
+  isEmailProviderConfigured,
+  recordRegisteredUser,
+  recordPortalActivity,
+  dispatchEmailReport,
+  listPortalUsers,
+  listPortalActivity,
+  listEmailReports,
+  buildDigestSummary,
+} from "../utils/reportMailer.js";
 import {
   getClientIp,
   checkLoginRateLimit,
@@ -738,6 +752,291 @@ export const apiAdminDashboardSummary = async (req, res) => {
     activePromotions: promotions.filter((p) => p.status === "active").length,
     recentLogs: logs,
   });
+};
+
+// ---------------- Firebase Web Config & Google Admin Auth ----------------
+const __platformDir = path.dirname(fileURLToPath(import.meta.url));
+const FIREBASE_CONFIG_PATH = path.resolve(__platformDir, "..", "..", "firebase-applet-config.json");
+const ALLOWED_ADMIN_EMAILS = new Set([
+  "bhoomibhardwaj835@gmail.com",
+  "growwhite786@gmail.com",
+]);
+
+const readPublicFirebaseConfig = () => {
+  try {
+    const raw = JSON.parse(fs.readFileSync(FIREBASE_CONFIG_PATH, "utf8"));
+    return {
+      projectId: raw.projectId || "",
+      appId: raw.appId || "",
+      apiKey: raw.apiKey || "",
+      authDomain: raw.authDomain || "",
+      firestoreDatabaseId: raw.firestoreDatabaseId || "",
+      storageBucket: raw.storageBucket || "",
+      messagingSenderId: raw.messagingSenderId || "",
+    };
+  } catch {
+    return null;
+  }
+};
+
+export const firebaseConfigEndpoint = async (_req, res) => {
+  const cfg = readPublicFirebaseConfig();
+  if (!cfg || !cfg.projectId || !cfg.apiKey) {
+    return res.status(404).json({ error: "Firebase configuration unavailable." });
+  }
+  return res.status(200).json(cfg);
+};
+
+export const adminFirebaseLoginSubmit = async (req, res) => {
+  if (!verifySameOriginRequest(req)) {
+    return res.status(403).json({ status: false, message: "Invalid request origin." });
+  }
+  const ip = getClientIp(req);
+  const rate = checkLoginRateLimit(ip);
+  if (!rate.allowed) {
+    return res.status(429).json({ status: false, message: `Too many attempts. Retry in ${rate.retryAfterSec}s.` });
+  }
+
+  const idToken = String(req.body?.idToken || "").trim();
+  if (!idToken || idToken.length > 4096) {
+    return res.status(400).json({ status: false, message: "Valid Firebase ID token is required." });
+  }
+
+  const cfg = readPublicFirebaseConfig();
+  if (!cfg?.apiKey) {
+    return res.status(503).json({ status: false, message: "Firebase authentication is not configured." });
+  }
+
+  try {
+    const verifyRes = await fetch(
+      `https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=${encodeURIComponent(cfg.apiKey)}`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ idToken }),
+      },
+    );
+    if (!verifyRes.ok) {
+      recordFailedLogin(ip);
+      return res.status(401).json({ status: false, message: "Google sign-in token could not be verified." });
+    }
+    const payload = await verifyRes.json();
+    const account = payload?.users?.[0];
+    const verifiedEmail = String(account?.email || "").trim().toLowerCase();
+    const emailVerified = account?.emailVerified === true;
+
+    if (!verifiedEmail || !emailVerified) {
+      recordFailedLogin(ip);
+      return res.status(403).json({ status: false, message: "A verified Google email address is required." });
+    }
+
+    if (!ALLOWED_ADMIN_EMAILS.has(verifiedEmail)) {
+      recordFailedLogin(ip);
+      await logAdminAction({
+        actor: verifiedEmail,
+        actorRole: "unauthorized",
+        action: "admin_google_login_denied",
+        target: "admin_portal",
+        details: "Unauthorized Google account attempted Admin Portal access.",
+        ip,
+      });
+      return res.status(403).json({
+        status: false,
+        message: "This Google account is not authorized for administrator access.",
+      });
+    }
+
+    clearLoginAttempts(ip);
+    const displayName = String(account?.displayName || verifiedEmail.split("@")[0] || "Administrator").slice(0, 120);
+    const { token, session } = createAdminSession({
+      email: verifiedEmail,
+      displayName,
+      role: "super_admin",
+      ip,
+    });
+    setAdminSessionCookie(res, token);
+
+    recordPortalActivity({
+      category: "login",
+      action: "admin_google_login",
+      actor: verifiedEmail,
+      actorRole: "super_admin",
+      target: "admin_portal",
+      details: "Administrator signed in using verified Google account.",
+      ipAddress: ip,
+    });
+    await logAdminAction({
+      actor: session.email,
+      actorRole: session.role,
+      action: "admin_google_login",
+      target: "admin_portal",
+      details: "Administrator signed in via Firebase Google Auth.",
+      ip,
+    });
+
+    return res.status(200).json({
+      status: true,
+      message: "Signed in to Admin Portal.",
+      redirect: sanitizeRedirectPath(req.body?.next, "/admin"),
+      admin: { email: session.email, displayName: session.displayName, role: session.role },
+    });
+  } catch (err) {
+    console.error("Firebase token verification error:", err?.message || err);
+    return res.status(502).json({ status: false, message: "Unable to verify Google account right now." });
+  }
+};
+
+// ---------------- Firestore Sync & Email Reports ----------------
+const collectRegisteredUsersSnapshot = async () => {
+  const byKey = new Map();
+  try {
+    const [dbUsers] = await connection.query(
+      "SELECT id, id_user, phone, email, name_user, code, invite, level, status, money, time FROM users",
+    );
+    (Array.isArray(dbUsers) ? dbUsers : []).forEach((u) => {
+      const normalized = recordRegisteredUser({
+        id_user: u.id_user || u.id,
+        phone: u.phone || "",
+        email: u.email || "",
+        name_user: u.name_user || "Member",
+        code: u.code || "",
+        invite: u.invite || "",
+        role: Number(u.level) === 1 ? "admin" : Number(u.level) === 2 ? "collaborator" : "member",
+        status: Number(u.status) === 0 ? "suspended" : "active",
+        balance: Number(u.money || 0),
+        source: "app_db",
+        registeredAt: u.time ? new Date(Number(u.time) || Date.now()).toISOString() : new Date().toISOString(),
+      });
+      byKey.set(normalized.userId, normalized);
+    });
+  } catch {}
+  listPortalUsers().forEach((u) => byKey.set(u.userId, u));
+  return Array.from(byKey.values());
+};
+
+export const adminReportsPage = async (_req, res) => {
+  const cfg = readPublicFirebaseConfig();
+  return res.render("manage/reports.ejs", {
+    reportRecipientEmail: getReportRecipientEmail(),
+    emailProviderConfigured: isEmailProviderConfigured(),
+    firebaseProjectId: cfg?.projectId || "",
+    firebaseDatabaseId: cfg?.firestoreDatabaseId || "",
+  });
+};
+
+export const apiAdminReportsData = async (_req, res) => {
+  const [users, auditLogs] = await Promise.all([
+    collectRegisteredUsersSnapshot(),
+    listAuditLogs({ limit: 40 }),
+  ]);
+
+  const activities = [
+    ...listPortalActivity(100),
+    ...auditLogs.map((l) => ({
+      eventId: `audit_${l.id || Date.now()}_${String(l.action || "evt").replace(/[^a-zA-Z0-9_-]/g, "_")}`.slice(0, 120),
+      category: "admin",
+      action: String(l.action || "admin_action").slice(0, 80),
+      actor: String(l.actor || "admin").slice(0, 191),
+      actorRole: String(l.actor_role || "admin").slice(0, 40),
+      target: String(l.target || "").slice(0, 160),
+      details: String(l.details || "").slice(0, 1000),
+      ipAddress: String(l.ip_address || "").slice(0, 64),
+      occurredAt: l.created_at ? new Date(Number(l.created_at) || Date.now()).toISOString() : new Date().toISOString(),
+    })),
+  ];
+
+  // Deduplicate by eventId
+  const seenEvents = new Set();
+  const dedupedActivities = activities.filter((item) => {
+    if (seenEvents.has(item.eventId)) return false;
+    seenEvents.add(item.eventId);
+    return true;
+  });
+
+  const reports = listEmailReports(60);
+  const digestPreview = buildDigestSummary({ users, activities: dedupedActivities });
+
+  return res.status(200).json({
+    status: true,
+    recipientEmail: getReportRecipientEmail(),
+    emailProviderConfigured: isEmailProviderConfigured(),
+    users,
+    activities: dedupedActivities.slice(0, 120),
+    reports,
+    digestPreview,
+  });
+};
+
+export const apiAdminSendReport = async (req, res) => {
+  if (!verifySameOriginRequest(req)) {
+    return res.status(403).json({ status: false, message: "Invalid request origin." });
+  }
+  const session = getAdminSessionFromReq(req);
+  const users = await collectRegisteredUsersSnapshot();
+  const activities = listPortalActivity(100);
+  const recipientEmail = getReportRecipientEmail();
+  const customNote = String(req.body?.note || "").trim().slice(0, 400);
+  const summaryBody = [
+    buildDigestSummary({ users, activities }),
+    customNote ? `\nAdmin Note: ${customNote}` : "",
+  ].join("");
+
+  const report = await dispatchEmailReport({
+    reportType: "manual_report",
+    subject: `Drakon Maxx Activity & Users Report (${new Date().toISOString().slice(0, 10)})`,
+    summary: summaryBody,
+    recipientEmail,
+    recordCount: users.length + activities.length,
+    rows: [
+      { label: "Registered Users", value: String(users.length) },
+      { label: "Activity Events", value: String(activities.length) },
+      { label: "Requested By", value: session?.email || "admin" },
+      ...activities.slice(0, 10).map((a) => ({
+        label: `${a.category}: ${a.action}`,
+        value: `${a.actor} — ${a.details}`.slice(0, 180),
+      })),
+    ],
+  });
+
+  await logAdminAction({
+    actor: session?.email || "admin",
+    actorRole: session?.role || "admin",
+    action: "report_dispatched",
+    target: recipientEmail,
+    details: `Report ${report.reportId} status: ${report.deliveryStatus} (${report.provider}).`,
+    ip: getClientIp(req),
+  });
+
+  return res.status(200).json({ status: true, report });
+};
+
+const csvCell = (value) => {
+  const raw = String(value ?? "");
+  const neutralized = /^[=+\-@\t\r]/.test(raw) ? `'${raw}` : raw;
+  return `"${neutralized.replace(/"/g, '""')}"`;
+};
+
+export const apiAdminExportReportsCsv = async (_req, res) => {
+  const users = await collectRegisteredUsersSnapshot();
+  const activities = listPortalActivity(200);
+  const lines = [
+    ["Record Type", "ID", "Name / Action", "Email / Actor", "Phone / Target", "Role", "Status / Category", "Details / Code", "Timestamp"]
+      .map(csvCell)
+      .join(","),
+  ];
+  users.forEach((u) => {
+    lines.push([
+      "USER", u.uid, u.displayName, u.email, u.phone, u.role, u.status, `Ref: ${u.referralCode}`, u.registeredAt,
+    ].map(csvCell).join(","));
+  });
+  activities.forEach((a) => {
+    lines.push([
+      "ACTIVITY", a.eventId, a.action, a.actor, a.target, a.actorRole, a.category, a.details, a.occurredAt,
+    ].map(csvCell).join(","));
+  });
+  res.setHeader("Content-Type", "text/csv; charset=utf-8");
+  res.setHeader("Content-Disposition", 'attachment; filename="drakon-maxx-report.csv"');
+  return res.status(200).send(lines.join("\n"));
 };
 
 export { NOTIFICATION_CATEGORIES };

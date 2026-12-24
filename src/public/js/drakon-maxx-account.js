@@ -59,12 +59,9 @@
           setText('daUidText', 'UID \u00B7 ' + (state.uid || '------'));
           setText('daTotalBalance', formatMoney(d.money_user));
           if (pill) {
-            pill.classList.remove('is-guest');
-            pill.href = '/wallet';
-            pill.textContent = '\u20B9 ' + Number(d.money_user || 0).toLocaleString('en-IN', {
-              minimumFractionDigits: 2,
-              maximumFractionDigits: 2,
-            });
+            pill.classList.add('is-guest');
+            pill.href = '/logout';
+            pill.textContent = 'Logout';
           }
           if (logoutLabel) logoutLabel.textContent = 'Log Out';
         } else {
@@ -72,10 +69,29 @@
           clearAuthCookies();
           if (pill) {
             pill.classList.add('is-guest');
-            pill.href = '/login';
-            pill.textContent = 'Login';
+            pill.href = '/logout';
+            pill.textContent = 'Logout';
           }
           if (logoutLabel) logoutLabel.textContent = 'Sign In / Sign Up';
+        }
+        if (pill && pill.dataset.logoutBound !== '1') {
+          pill.dataset.logoutBound = '1';
+          pill.addEventListener('click', function (e) {
+            e.preventDefault();
+            if (pill.dataset.loggingOut === '1') return;
+            pill.dataset.loggingOut = '1';
+            pill.textContent = 'Logging out…';
+            fetch('/api/webapi/logout', {
+              method: 'POST',
+              credentials: 'same-origin',
+              headers: { Accept: 'application/json' },
+            })
+              .catch(function () { return null; })
+              .then(function () {
+                clearAuthCookies();
+                window.location.href = '/login';
+              });
+          });
         }
       })
       .catch(function () {
