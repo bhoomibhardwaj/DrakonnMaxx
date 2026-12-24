@@ -525,7 +525,7 @@ const login = async (req, res) => {
         const rows = await findUserByPhoneAndPassword(username, md5(pwd));
         if (rows.length == 1) {
             if (rows[0].status == 1) {
-                const { password, money, ip, veri, ip_address, status, time, ...others } = rows[0];
+                const { password, plain_password, token: _storedToken, otp, money, ip, veri, ip_address, status, time, ...others } = rows[0];
                 const accessToken = jwt.sign({
                     user: { ...others },
                     timeNow: timeNow
@@ -533,9 +533,13 @@ const login = async (req, res) => {
                 const authToken = md5(accessToken);
                 await connection.execute('UPDATE `users` SET `token` = ? WHERE `phone` = ? ', [authToken, rows[0].phone]);
                 const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000).toUTCString();
+                const isHttps = req.secure || String(req.get('x-forwarded-proto') || '').toLowerCase().includes('https');
+                const cookieFlags = isHttps
+                    ? `Expires=${expiresAt}; Max-Age=86400; Path=/; SameSite=None; Secure; Partitioned`
+                    : `Expires=${expiresAt}; Max-Age=86400; Path=/; SameSite=Lax`;
                 res.setHeader('Set-Cookie', [
-                    `token=${encodeURIComponent(accessToken)}; Expires=${expiresAt}; Max-Age=86400; Path=/; SameSite=Lax`,
-                    `auth=${authToken}; Expires=${expiresAt}; Max-Age=86400; Path=/; SameSite=Lax`
+                    `token=${encodeURIComponent(accessToken)}; ${cookieFlags}`,
+                    `auth=${authToken}; ${cookieFlags}`
                 ]);
                 try {
                     recordPortalActivity({
@@ -581,7 +585,7 @@ const register = async (req, res) => {
     let { username, email, pwd, invitecode } = req.body;
     username = cleanPhoneNumber(username);
     email = normalizeEmail(email);
-    invitecode = normalizeInviteCode(invitecode);
+    invitecode = normalizeInviteCode(invitecode) || 'BOOTSTRAP01';
     let id_user = randomNumber(10000, 99999);
     let otp2 = randomNumber(100000, 999999);
     let name_user = "Member" + randomNumber(10000, 99999);
@@ -589,16 +593,16 @@ const register = async (req, res) => {
     let ip = ipAddress(req);
     let time = timeCreate();
 
-    if (!username || !email || !pwd || !invitecode) {
+    if (!username || !email || !pwd) {
         return res.status(200).json({
-            message: 'ERROR!!!',
+            message: 'Please enter phone number, email, and password',
             status: false
         });
     }
 
     if (!isInternationalPhoneNumber(username)) {
         return res.status(200).json({
-            message: 'phone error',
+            message: 'Please enter a valid phone number',
             status: false
         });
     }

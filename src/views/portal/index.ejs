@@ -198,9 +198,10 @@
     }
 
     .portal-grid {
-      width: min(940px, 100%);
+      width: min(490px, 100%);
       display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-columns: minmax(0, 1fr);
+      justify-content: center;
       gap: 28px;
       perspective: 1200px;
     }
@@ -402,20 +403,28 @@
     .portal-card--admin .feature-list li:nth-child(2) i { color: #0284c7; }
     .portal-card--admin .feature-list li:nth-child(3) i { color: #7c3aed; }
 
+    .portal-cta-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      width: 100%;
+    }
+
     .card-cta {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 10px;
+      gap: 8px;
       width: 100%;
-      padding: 15px 20px;
+      padding: 15px 18px;
       border-radius: 15px;
       font-family: 'Plus Jakarta Sans', sans-serif;
       font-size: 15px;
       font-weight: 800;
       letter-spacing: 0.01em;
+      text-decoration: none;
       color: #ffffff;
-      border: 1.5px solid rgba(255, 255, 255, 0.6);
+      border: 1.5px solid rgba(255, 255, 255, 0.65);
       transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
     }
 
@@ -423,30 +432,30 @@
       transition: transform 0.22s ease;
     }
 
-    .portal-card:hover .card-cta i {
-      transform: translateX(5px);
+    .card-cta:hover i {
+      transform: translateX(4px);
     }
 
-    .portal-card--user .card-cta {
-      background: linear-gradient(120deg, #f59e0b 0%, #f97316 38%, #ec4899 78%, #a855f7 100%);
+    .portal-card--user .card-cta--primary {
+      background: linear-gradient(120deg, #f59e0b 0%, #f97316 42%, #ec4899 82%, #a855f7 100%);
       box-shadow:
         0 14px 30px rgba(236, 72, 153, 0.36),
         inset 0 2px 2px rgba(255, 255, 255, 0.55);
     }
 
-    .portal-card--admin .card-cta {
-      background: linear-gradient(120deg, #10b981 0%, #0ea5e9 38%, #6366f1 76%, #a855f7 100%);
+    .portal-card--user .card-cta--secondary {
+      background: linear-gradient(120deg, #0ea5e9 0%, #6366f1 55%, #8b5cf6 100%);
       box-shadow:
-        0 14px 30px rgba(99, 102, 241, 0.36),
+        0 14px 30px rgba(99, 102, 241, 0.32),
         inset 0 2px 2px rgba(255, 255, 255, 0.55);
     }
 
-    .portal-card:hover .card-cta {
+    .card-cta:hover {
       filter: brightness(1.07) saturate(1.1);
       transform: translateY(-2px);
     }
 
-    .portal-card:focus-visible {
+    .card-cta:focus-visible {
       outline: 3px solid var(--indigo);
       outline-offset: 4px;
     }
@@ -534,44 +543,35 @@
       <div class="brand-lockup">
         <img src="/images/drakon-max-logo.png" alt="Drakon Max" class="brand-logo-img">
       </div>
-      <h1>Select Your Portal</h1>
-      <p class="subtitle">Choose how you would like to access the platform. Member services and administration operate in separate environments.</p>
+      <h1>Welcome to Drakon Max</h1>
+      <p class="subtitle">Sign in to your account or create a new member account to play games, manage your wallet, and claim daily rewards.</p>
     </header>
 
-    <section class="portal-grid" aria-label="Portal selection">
-      <a href="/home" class="portal-card portal-card--user" id="userPortalCard">
-        <span class="card-icon" aria-hidden="true"><i class="fas fa-gamepad"></i></span>
-        <h2 class="card-title">User Portal</h2>
+    <section class="portal-grid" aria-label="Member login and registration">
+      <div class="portal-card portal-card--user" id="userPortalCard">
+        <span class="card-icon" aria-hidden="true"><i class="fas fa-user-check"></i></span>
+        <h2 class="card-title">LogIn/Register</h2>
         <p class="card-desc">Access games, member wallet, promotions, referrals, notifications, and customer support.</p>
         <ul class="feature-list">
           <li><i class="fas fa-check-circle" aria-hidden="true"></i><span>WinGo, K3 Dice &amp; 5D Lottery</span></li>
           <li><i class="fas fa-check-circle" aria-hidden="true"></i><span>Wallet, deposits &amp; withdrawals</span></li>
           <li><i class="fas fa-check-circle" aria-hidden="true"></i><span>Account login, signup &amp; rewards</span></li>
         </ul>
-        <span class="card-cta">
-          <span>Enter User Portal</span>
-          <i class="fas fa-arrow-right" aria-hidden="true"></i>
-        </span>
-      </a>
-
-      <a href="/admin/login" class="portal-card portal-card--admin" id="adminPortalCard">
-        <span class="card-icon" aria-hidden="true"><i class="fas fa-shield-alt"></i></span>
-        <h2 class="card-title">Admin Portal</h2>
-        <p class="card-desc">Secure administration console for overseeing registered users, activity records, Firestore data, and reports.</p>
-        <ul class="feature-list">
-          <li><i class="fas fa-check-circle" aria-hidden="true"></i><span>Protected administrator authentication</span></li>
-          <li><i class="fas fa-check-circle" aria-hidden="true"></i><span>Firebase Firestore database sync</span></li>
-          <li><i class="fas fa-check-circle" aria-hidden="true"></i><span>Activity logs &amp; email reporting</span></li>
-        </ul>
-        <span class="card-cta">
-          <span>Enter Admin Portal</span>
-          <i class="fas fa-arrow-right" aria-hidden="true"></i>
-        </span>
-      </a>
+        <div class="portal-cta-row">
+          <a href="/login" class="card-cta card-cta--primary" id="portalLoginBtn">
+            <span>Log In</span>
+            <i class="fas fa-sign-in-alt" aria-hidden="true"></i>
+          </a>
+          <a href="/register" class="card-cta card-cta--secondary" id="portalRegisterBtn">
+            <span>Register</span>
+            <i class="fas fa-user-plus" aria-hidden="true"></i>
+          </a>
+        </div>
+      </div>
     </section>
 
     <footer class="portal-footer">
-      &copy; <%= new Date().getFullYear() %> Drakon Maxx &middot; Protected User &amp; Administration Access
+      &copy; <%= new Date().getFullYear() %> Drakon Max &middot; Secure Member Access
     </footer>
   </main>
 </body>
