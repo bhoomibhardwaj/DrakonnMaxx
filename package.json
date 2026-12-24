@@ -38,6 +38,7 @@
         "dotenv": "^16.4.5",
         "ejs": "^3.1.10",
         "express": "^4.17.1",
+        "flag-icons": "^7.9.0",
         "iconv-lite": "^0.6.3",
         "jsonwebtoken": "^9.0.2",
         "md5": "^2.3.0",
