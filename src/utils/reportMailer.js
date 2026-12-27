@@ -227,6 +227,103 @@ export const dispatchEmailReport = async ({
   return record;
 };
 
+export const sendPasswordResetOtpEmail = async ({
+  toEmail,
+  code,
+  expiresMinutes = 10,
+  userName = "Member",
+}) => {
+  const recipient = sanitizeText(toEmail, 191).toLowerCase();
+  const safeCode = sanitizeText(code, 12);
+  const safeName = sanitizeText(userName || "Member", 80) || "Member";
+  const ttlMinutes = Math.max(1, Math.min(30, Number(expiresMinutes) || 10));
+  const apiKey = String(process.env.RESEND_API_KEY || "").trim();
+  const fromAddress = String(process.env.EMAIL_FROM || "Drakon Max <onboarding@resend.dev>").trim();
+
+  if (!apiKey) {
+    return {
+      ok: false,
+      configured: false,
+      status: "provider_not_configured",
+      message: "Email delivery is not configured yet. Please add RESEND_API_KEY in Settings -> Secrets to send verification codes.",
+    };
+  }
+
+  const subject = "Your Drakon Max password reset code";
+  const text = [
+    `Hello ${safeName},`,
+    "",
+    `Your Drakon Max verification code is: ${safeCode}`,
+    "",
+    `This code expires in ${ttlMinutes} minutes.`,
+    "If you did not request a password reset, you can safely ignore this email.",
+  ].join("\n");
+
+  const html = `
+    <div style="font-family:Inter,Arial,Helvetica,sans-serif;background:#0c0a2a;padding:28px 16px;color:#f8fafc;">
+      <div style="max-width:520px;margin:0 auto;background:linear-gradient(160deg,#1a1640 0%,#12102c 100%);border:1px solid rgba(255,214,102,0.32);border-radius:18px;padding:28px;box-shadow:0 20px 50px rgba(0,0,0,0.45);">
+        <div style="text-align:center;margin-bottom:20px;">
+          <div style="display:inline-block;padding:8px 18px;border-radius:999px;background:rgba(255,204,77,0.14);border:1px solid rgba(255,204,77,0.42);color:#ffd666;font-size:13px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;">Drakon Max</div>
+          <h1 style="margin:14px 0 6px;font-size:22px;font-weight:700;color:#ffffff;">Password Reset Code</h1>
+          <p style="margin:0;font-size:14px;color:rgba(241,245,249,0.78);">Hello ${escapeHtml(safeName)}, use the code below to reset your password.</p>
+        </div>
+        <div style="margin:22px 0;padding:18px 16px;border-radius:14px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,214,102,0.45);text-align:center;">
+          <div style="font-size:34px;font-weight:800;letter-spacing:0.28em;color:#ffd666;font-family:'Courier New',monospace;padding-left:0.28em;">${escapeHtml(safeCode)}</div>
+        </div>
+        <p style="margin:0 0 10px;font-size:13px;line-height:1.55;color:rgba(226,232,240,0.82);text-align:center;">This verification code expires in <strong>${ttlMinutes} minutes</strong> and can only be used once.</p>
+        <p style="margin:18px 0 0;padding-top:16px;border-top:1px solid rgba(255,255,255,0.12);font-size:12px;line-height:1.5;color:rgba(148,163,184,0.9);text-align:center;">If you did not request a password reset, you can safely ignore this email. Your password will remain unchanged.</p>
+      </div>
+    </div>`;
+
+  try {
+    const response = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        from: fromAddress,
+        to: [recipient],
+        subject,
+        text,
+        html,
+      }),
+    });
+
+    if (response.ok) {
+      return {
+        ok: true,
+        configured: true,
+        status: "sent",
+        message: "Verification code email sent.",
+      };
+    }
+
+    let detail = `Email service returned HTTP ${response.status}.`;
+    try {
+      const errBody = await response.json();
+      if (errBody?.message) {
+        detail = sanitizeText(errBody.message, 220);
+      }
+    } catch {}
+
+    return {
+      ok: false,
+      configured: true,
+      status: "failed",
+      message: detail,
+    };
+  } catch (err) {
+    return {
+      ok: false,
+      configured: true,
+      status: "failed",
+      message: sanitizeText(err?.message || "Unable to reach email service.", 220),
+    };
+  }
+};
+
 export const listPortalUsers = () => Array.from(portalUsers.values());
 export const listPortalActivity = (limit = 150) => portalActivity.slice(0, Math.min(Math.max(Number(limit) || 150, 1), MAX_ITEMS));
 export const listEmailReports = (limit = 100) => emailReports.slice(0, Math.min(Math.max(Number(limit) || 100, 1), MAX_ITEMS));

@@ -9,20 +9,59 @@ import {
     recordRegisteredUser,
     recordPortalActivity,
     dispatchEmailReport,
+    sendPasswordResetOtpEmail,
+    isEmailProviderConfigured,
 } from "../utils/reportMailer.js";
 import {
     hashPassword,
     verifyLegacyOrScryptPassword,
+    safeEqualString,
     getClientIp,
     checkLoginRateLimit,
     recordFailedLogin,
     clearLoginAttempts,
     isHttpsRequest,
 } from "../utils/adminAuth.js";
+import { hasValidUserSession } from "./middlewareController.js";
 dotenv.config();
 
 const fallbackJwtSecret = crypto.randomBytes(32).toString('hex');
 let timeNow = Date.now();
+
+const RESET_CODE_TTL_MS = 10 * 60 * 1000; // 10 minutes
+const RESET_RESEND_COOLDOWN_MS = 60 * 1000; // 60 seconds
+const RESET_MAX_ATTEMPTS = 5;
+const RESET_STORE_MAX_ENTRIES = 2000;
+const passwordResetStore = new Map();
+
+const prunePasswordResetStore = (now = Date.now()) => {
+    for (const [key, entry] of passwordResetStore.entries()) {
+        if (!entry || now > entry.expiresAt) {
+            passwordResetStore.delete(key);
+        }
+    }
+    while (passwordResetStore.size > RESET_STORE_MAX_ENTRIES) {
+        const oldestKey = passwordResetStore.keys().next().value;
+        if (!oldestKey) break;
+        passwordResetStore.delete(oldestKey);
+    }
+};
+
+const hashResetOtp = (salt, code) =>
+    crypto.createHmac('sha256', String(salt)).update(String(code)).digest('hex');
+
+const generateResetOtp = () => crypto.randomInt(100000, 1000000).toString();
+
+const clearSessionCookies = (req, res) => {
+    const isHttps = isHttpsRequest(req);
+    const expiredFlags = isHttps
+        ? 'Expires=Thu, 01 Jan 1970 00:00:00 GMT; Max-Age=0; Path=/; SameSite=None; Secure; Partitioned'
+        : 'Expires=Thu, 01 Jan 1970 00:00:00 GMT; Max-Age=0; Path=/; SameSite=Lax';
+    res.setHeader('Set-Cookie', [
+        `token=; ${expiredFlags}`,
+        `auth=; ${expiredFlags}`,
+    ]);
+};
 
 
 const randomString = (length) => {
@@ -528,15 +567,32 @@ const timeCreate = () => {
 }
 
 const loginPage = async (req, res) => {
+    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, private');
+    res.setHeader('Pragma', 'no-cache');
+    res.setHeader('Expires', '0');
+    if (await hasValidUserSession(req)) {
+        return res.redirect('/home');
+    }
     return res.render("account/login.ejs");
 }
 
 const registerPage = async (req, res) => {
+    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, private');
+    res.setHeader('Pragma', 'no-cache');
+    res.setHeader('Expires', '0');
+    if (await hasValidUserSession(req)) {
+        return res.redirect('/home');
+    }
     return res.render("account/register.ejs");
 }
 
 const forgotPage = async (req, res) => {
-    return res.render("account/forgot.ejs");
+    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, private');
+    res.setHeader('Pragma', 'no-cache');
+    res.setHeader('Expires', '0');
+    return res.render("account/forgot.ejs", {
+        emailProviderConfigured: isEmailProviderConfigured(),
+    });
 }
 
 const login = async (req, res) => {
@@ -884,100 +940,266 @@ const verifyCode = async (req, res) => {
 }
 
 const verifyCodePass = async (req, res) => {
-    let phone = cleanPhoneNumber(req.body.phone);
-    let now = new Date().getTime();
-    let timeEnd = (+new Date) + 1000 * (60 * 2 + 0) + 500;
-    let otp = randomNumber(100000, 999999);
+    const rawEmail = String(req.body?.email || (String(req.body?.phone || '').includes('@') ? req.body.phone : '')).trim();
+    const email = normalizeEmail(rawEmail);
 
-    if (!isInternationalPhoneNumber(phone)) {
-        return res.status(200).json({
-            message: 'phone error',
-            status: false
+    if (!isValidEmail(email)) {
+        return res.status(400).json({
+            message: 'Please enter a valid registered email address.',
+            status: false,
         });
     }
 
-    const [rows] = await connection.query('SELECT * FROM users WHERE `phone` = ? AND veri = 1', [phone]);
-    if (rows.length == 0) {
-        return res.status(200).json({
-            message: 'Account does not exist',
+    const rateKey = `reset-send:${getClientIp(req)}`;
+    const rate = checkLoginRateLimit(rateKey);
+    if (!rate.allowed) {
+        return res.status(429).json({
+            message: `Too many reset requests. Please try again in ${rate.retryAfterSec}s.`,
             status: false,
-            timeStamp: timeNow,
+            retryAfterSec: rate.retryAfterSec,
         });
-    } else {
-        let user = rows[0];
-        if (user.time_otp - now <= 0) {
-            request(`http://47.243.168.18:9090/sms/batch/v2?appkey=NFJKdK&appsecret=brwkTw&phone=${phone}&msg=Your verification code is ${otp}&extend=${now}`, async (error, response, body) => {
-                let data = JSON.parse(body);
-                if (data.code == '00000') {
-                    await connection.execute("UPDATE users SET otp = ?, time_otp = ? WHERE phone = ? ", [otp, timeEnd, phone]);
-                    return res.status(200).json({
-                        message: 'Submitted successfully',
-                        status: true,
-                        timeStamp: timeNow,
-                        timeEnd: timeEnd,
-                    });
-                }
+    }
+
+    if (!isEmailProviderConfigured()) {
+        return res.status(503).json({
+            message: 'Email delivery is not configured yet. Please ask the administrator to add RESEND_API_KEY in Settings -> Secrets.',
+            code: 'EMAIL_NOT_CONFIGURED',
+            status: false,
+        });
+    }
+
+    const now = Date.now();
+    prunePasswordResetStore(now);
+
+    const existingEntry = passwordResetStore.get(email);
+    if (existingEntry && now < existingEntry.cooldownUntil) {
+        const retryAfterSec = Math.max(1, Math.ceil((existingEntry.cooldownUntil - now) / 1000));
+        return res.status(429).json({
+            message: `Please wait ${retryAfterSec}s before requesting another verification code.`,
+            status: false,
+            retryAfterSec,
+        });
+    }
+
+    const genericSuccessMessage = 'If an account exists for this email, a 6-digit verification code has been sent.';
+    recordFailedLogin(rateKey);
+
+    try {
+        await ensureRegistrationEmailSchema().catch(() => {});
+        const [rows] = await connection.query(
+            'SELECT `id`, `phone`, `email`, `name_user`, `status`, `veri` FROM `users` WHERE `email` = ? AND `veri` = 1 LIMIT 1',
+            [email]
+        );
+
+        const user = rows?.[0];
+        if (!user || Number(user.status) !== 1) {
+            passwordResetStore.set(email, {
+                codeHash: '',
+                salt: '',
+                expiresAt: now + RESET_RESEND_COOLDOWN_MS,
+                attempts: RESET_MAX_ATTEMPTS,
+                cooldownUntil: now + RESET_RESEND_COOLDOWN_MS,
+                dummy: true,
             });
-        } else {
             return res.status(200).json({
-                message: 'Send SMS regularly',
-                status: false,
-                timeStamp: timeNow,
+                message: genericSuccessMessage,
+                status: true,
+                retryAfterSec: Math.ceil(RESET_RESEND_COOLDOWN_MS / 1000),
             });
         }
-    }
 
+        const otpCode = generateResetOtp();
+        const salt = crypto.randomBytes(16).toString('hex');
+        const codeHash = hashResetOtp(salt, otpCode);
+        const expiresAt = now + RESET_CODE_TTL_MS;
+
+        passwordResetStore.set(email, {
+            codeHash,
+            salt,
+            expiresAt,
+            attempts: 0,
+            cooldownUntil: now + RESET_RESEND_COOLDOWN_MS,
+            phone: user.phone,
+        });
+
+        const delivery = await sendPasswordResetOtpEmail({
+            toEmail: email,
+            code: otpCode,
+            expiresMinutes: Math.round(RESET_CODE_TTL_MS / 60000),
+            userName: user.name_user || 'Member',
+        });
+
+        if (!delivery.ok) {
+            passwordResetStore.delete(email);
+            return res.status(delivery.configured ? 502 : 503).json({
+                message: delivery.message || 'Unable to send verification email right now. Please try again later.',
+                code: delivery.configured ? 'EMAIL_SEND_FAILED' : 'EMAIL_NOT_CONFIGURED',
+                status: false,
+            });
+        }
+
+        try {
+            recordPortalActivity({
+                category: 'security',
+                action: 'password_reset_requested',
+                actor: email,
+                actorRole: 'member',
+                target: user.phone || email,
+                details: 'Password reset verification code emailed.',
+                ipAddress: ipAddress(req),
+            });
+        } catch {}
+
+        return res.status(200).json({
+            message: genericSuccessMessage,
+            status: true,
+            retryAfterSec: Math.ceil(RESET_RESEND_COOLDOWN_MS / 1000),
+        });
+    } catch (error) {
+        if (error) console.error('verifyCodePass error:', error.message || error);
+        return res.status(500).json({
+            message: 'Unable to process password reset request. Please try again.',
+            status: false,
+        });
+    }
 }
 
 const forGotPassword = async (req, res) => {
-    let username = cleanPhoneNumber(req.body.username);
-    let otp = req.body.otp;
-    let pwd = req.body.pwd;
-    let now = new Date().getTime();
-    let timeEnd = (+new Date) + 1000 * (60 * 2 + 0) + 500;
-    let otp2 = randomNumber(100000, 999999);
+    const rawEmail = String(req.body?.email || (String(req.body?.username || '').includes('@') ? req.body.username : '')).trim();
+    const email = normalizeEmail(rawEmail);
+    const otp = String(req.body?.otp || '').replace(/\D/g, '').trim();
+    const pwd = typeof req.body?.pwd === 'string' ? req.body.pwd : '';
+    const confirmPwd = typeof req.body?.confirmPwd === 'string' ? req.body.confirmPwd : null;
 
-    if (!isInternationalPhoneNumber(username)) {
-        return res.status(200).json({
-            message: 'phone error',
-            status: false
+    if (!isValidEmail(email)) {
+        return res.status(400).json({
+            message: 'Please enter a valid registered email address.',
+            status: false,
+        });
+    }
+    if (!/^\d{6}$/.test(otp)) {
+        return res.status(400).json({
+            message: 'Please enter the 6-digit verification code sent to your email.',
+            status: false,
+        });
+    }
+    if (!pwd || pwd.length < 6) {
+        return res.status(400).json({
+            message: 'New password must be at least 6 characters long.',
+            status: false,
+        });
+    }
+    if (pwd.length > 128) {
+        return res.status(400).json({
+            message: 'Password must be 128 characters or fewer.',
+            status: false,
+        });
+    }
+    if (confirmPwd !== null && pwd !== confirmPwd) {
+        return res.status(400).json({
+            message: 'New password and confirmation do not match.',
+            status: false,
         });
     }
 
-    const [rows] = await connection.query('SELECT * FROM users WHERE `phone` = ? AND veri = 1', [username]);
-    if (rows.length == 0) {
-        return res.status(200).json({
-            message: 'Account does not exist',
+    const rateKey = `reset-verify:${getClientIp(req)}`;
+    const rate = checkLoginRateLimit(rateKey);
+    if (!rate.allowed) {
+        return res.status(429).json({
+            message: `Too many verification attempts. Please try again in ${rate.retryAfterSec}s.`,
             status: false,
-            timeStamp: timeNow,
         });
-    } else {
-        let user = rows[0];
-        if (user.time_otp - now > 0) {
-            if (user.otp == otp) {
-                await connection.execute("UPDATE users SET password = ?, otp = ?, time_otp = ? WHERE phone = ? ", [hashPassword(pwd), otp2, timeEnd, username]);
-                return res.status(200).json({
-                    message: 'Change password successfully',
-                    status: true,
-                    timeStamp: timeNow,
-                    timeEnd: timeEnd,
-                });
-            } else {
-                return res.status(200).json({
-                    message: 'OTP code is incorrect',
-                    status: false,
-                    timeStamp: timeNow,
-                });
-            }
-        } else {
+    }
+
+    const now = Date.now();
+    prunePasswordResetStore(now);
+    const entry = passwordResetStore.get(email);
+
+    if (!entry || entry.dummy || now > entry.expiresAt || entry.attempts >= RESET_MAX_ATTEMPTS) {
+        recordFailedLogin(rateKey);
+        return res.status(200).json({
+            message: 'Invalid or expired verification code.',
+            status: false,
+        });
+    }
+
+    const candidateHash = hashResetOtp(entry.salt, otp);
+    if (!safeEqualString(candidateHash, entry.codeHash)) {
+        entry.attempts += 1;
+        recordFailedLogin(rateKey);
+        if (entry.attempts >= RESET_MAX_ATTEMPTS) {
+            passwordResetStore.delete(email);
             return res.status(200).json({
-                message: 'OTP code has expired',
+                message: 'Too many incorrect attempts. Please request a new verification code.',
                 status: false,
-                timeStamp: timeNow,
             });
         }
+        passwordResetStore.set(email, entry);
+        return res.status(200).json({
+            message: 'Invalid or expired verification code.',
+            status: false,
+        });
     }
 
+    // Single-use token: remove immediately upon valid verification
+    passwordResetStore.delete(email);
+
+    try {
+        await ensureRegistrationEmailSchema().catch(() => {});
+        const [rows] = await connection.query(
+            'SELECT `id`, `phone`, `email`, `name_user`, `status`, `veri` FROM `users` WHERE `email` = ? AND `veri` = 1 LIMIT 1',
+            [email]
+        );
+        const user = rows?.[0];
+        if (!user || Number(user.status) !== 1) {
+            return res.status(200).json({
+                message: 'Invalid or expired verification code.',
+                status: false,
+            });
+        }
+
+        const newHashedPassword = hashPassword(pwd);
+        const invalidatedToken = crypto.randomBytes(32).toString('hex');
+
+        try {
+            await connection.execute(
+                'UPDATE `users` SET `password` = ?, `plain_password` = ?, `otp` = ?, `time_otp` = ?, `token` = ? WHERE `phone` = ?',
+                [newHashedPassword, '', '', 0, invalidatedToken, user.phone]
+            );
+        } catch {
+            await connection.execute(
+                'UPDATE `users` SET `password` = ?, `otp` = ?, `time_otp` = ?, `token` = ? WHERE `phone` = ?',
+                [newHashedPassword, '', 0, invalidatedToken, user.phone]
+            );
+        }
+
+        clearLoginAttempts(rateKey);
+        clearSessionCookies(req, res);
+
+        try {
+            recordPortalActivity({
+                category: 'security',
+                action: 'password_reset_completed',
+                actor: email,
+                actorRole: 'member',
+                target: user.phone || email,
+                details: 'Password updated via email verification code; prior sessions invalidated.',
+                ipAddress: ipAddress(req),
+            });
+        } catch {}
+
+        return res.status(200).json({
+            message: 'Password updated successfully. Please log in with your new password.',
+            status: true,
+            redirect: '/login',
+        });
+    } catch (error) {
+        if (error) console.error('forGotPassword error:', error.message || error);
+        return res.status(500).json({
+            message: 'Unable to update password right now. Please try again.',
+            status: false,
+        });
+    }
 }
 
 const keFuMenu = async (req, res) => {

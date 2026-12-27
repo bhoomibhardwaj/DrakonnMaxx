@@ -3,7 +3,7 @@ import accountController from '../controllers/accountController.js';
 import homeController from '../controllers/homeController.js';
 import winGoController from '../controllers/winGoController.js';
 import userController from '../controllers/userController.js';
-import middlewareController from '../controllers/middlewareController.js';
+import middlewareController, { hasValidUserSession } from '../controllers/middlewareController.js';
 import adminController from '../controllers/admin.js';
 import dailyController from '../controllers/dailyController.js';
 import k5Controller from '../controllers/k5Controller.js';
@@ -27,12 +27,18 @@ const initWebRouter = (app) => {
     router.post('/api/sent/otp/verify/reset', accountController.verifyCodePass);
     router.post('/api/resetPasword', accountController.forGotPassword);
 
-    // portal selector first screen (User Portal vs Admin Portal)
-    router.get('/', (_req, res) => {
+    // portal selector first screen (Login / Register mandatory before entering app)
+    router.get('/', async (req, res) => {
+        res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, private');
+        res.setHeader('Pragma', 'no-cache');
+        res.setHeader('Expires', '0');
+        if (await hasValidUserSession(req)) {
+            return res.redirect('/home');
+        }
         return res.render('portal/index.ejs');
     });
     router.get('/firebase-applet-config.json', platformController.firebaseConfigEndpoint);
-    router.get('/home', homeController.homePage);
+    router.get('/home', middlewareController, homeController.homePage);
 
     router.get('/checkIn', middlewareController, homeController.checkInPage);
     router.get('/checkDes', middlewareController, homeController.checkDes);
@@ -69,7 +75,7 @@ const initWebRouter = (app) => {
     router.get('/about', middlewareController, homeController.aboutPage);
     router.get('/redenvelopes', middlewareController, homeController.redenvelopes);
     router.get('/mian/forgot', middlewareController, homeController.forgot);
-    router.get('/newtutorial', homeController.newtutorial);
+    router.get('/newtutorial', middlewareController, homeController.newtutorial);
     router.get('/about/privacyPolicy', middlewareController, homeController.privacyPolicy);
     router.get('/about/riskAgreement', middlewareController, homeController.riskAgreement);
 
@@ -182,18 +188,18 @@ const initWebRouter = (app) => {
     router.post('/api/webapi/manager/buff', dailyController.middlewareDailyController, dailyController.buffMoney); // get info account
 
 
-    // user notifications & support
-    router.get('/notifications', platformController.userNotificationsPage);
-    router.get('/support', platformController.userSupportPage);
-    router.get('/api/notifications', platformController.apiUserNotifications);
-    router.post('/api/notifications/read-all', platformController.apiUserMarkAllRead);
-    router.post('/api/notifications/:id/read', platformController.apiUserMarkNotificationRead);
-    router.delete('/api/notifications/:id', platformController.apiUserDismissNotification);
-    router.get('/api/promotions/active', platformController.apiPublicPromotions);
-    router.get('/api/support/tickets', platformController.apiUserListTickets);
-    router.post('/api/support/tickets', platformController.apiUserCreateTicket);
-    router.get('/api/support/tickets/:id', platformController.apiUserTicketDetail);
-    router.post('/api/support/tickets/:id/reply', platformController.apiUserReplyTicket);
+    // user notifications & support (authenticated members only)
+    router.get('/notifications', middlewareController, platformController.userNotificationsPage);
+    router.get('/support', middlewareController, platformController.userSupportPage);
+    router.get('/api/notifications', middlewareController, platformController.apiUserNotifications);
+    router.post('/api/notifications/read-all', middlewareController, platformController.apiUserMarkAllRead);
+    router.post('/api/notifications/:id/read', middlewareController, platformController.apiUserMarkNotificationRead);
+    router.delete('/api/notifications/:id', middlewareController, platformController.apiUserDismissNotification);
+    router.get('/api/promotions/active', middlewareController, platformController.apiPublicPromotions);
+    router.get('/api/support/tickets', middlewareController, platformController.apiUserListTickets);
+    router.post('/api/support/tickets', middlewareController, platformController.apiUserCreateTicket);
+    router.get('/api/support/tickets/:id', middlewareController, platformController.apiUserTicketDetail);
+    router.post('/api/support/tickets/:id/reply', middlewareController, platformController.apiUserReplyTicket);
 
     // admin authentication (separate portal login)
     router.get('/admin/login', platformController.adminLoginPage);

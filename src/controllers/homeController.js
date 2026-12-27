@@ -77,8 +77,7 @@ const transfer = async (req, res) => {
 const mianPage = async (req, res) => {
     let auth = req.cookies.auth;
     const [user] = await connection.query('SELECT `level` FROM users WHERE `token` = ? ', [auth]);
-    const isMockMode = (process.env.SKIP_DB || '').toString().trim().toLowerCase() === 'true';
-    let level = user[0]?.level ?? (isMockMode ? 1 : 0);
+    let level = user[0]?.level ?? 0;
     return res.render("member/index.ejs", { level });
 }
 const aboutPage = async (req, res) => {
