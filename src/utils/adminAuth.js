@@ -36,11 +36,34 @@ export const verifyPassword = (password, storedHash) => {
   }
 };
 
+export const isScryptHash = (storedHash) =>
+  typeof storedHash === "string" && storedHash.startsWith("scrypt:");
+
+export const verifyLegacyOrScryptPassword = (password, storedHash) => {
+  if (typeof password !== "string" || !password || typeof storedHash !== "string" || !storedHash) {
+    return { ok: false, needsRehash: false };
+  }
+  if (isScryptHash(storedHash)) {
+    return { ok: verifyPassword(password, storedHash), needsRehash: false };
+  }
+  // Legacy MD5 hash compatibility for pre-existing user rows; signals upgrade to scrypt on success.
+  const md5Hex = crypto.createHash("md5").update(password).digest("hex");
+  const ok = safeEqualString(md5Hex.toLowerCase(), storedHash.trim().toLowerCase());
+  return { ok, needsRehash: ok };
+};
+
 export const safeEqualString = (a, b) => {
   const bufA = Buffer.from(String(a || ""), "utf8");
   const bufB = Buffer.from(String(b || ""), "utf8");
   if (bufA.length !== bufB.length) return false;
   return crypto.timingSafeEqual(bufA, bufB);
+};
+
+export const isHttpsRequest = (req) => {
+  if (!req) return true;
+  if (req.secure) return true;
+  const proto = String(req.get?.("x-forwarded-proto") || req.headers?.["x-forwarded-proto"] || "").toLowerCase();
+  return proto.includes("https");
 };
 
 export const getClientIp = (req) => {
@@ -105,7 +128,7 @@ export const createAdminSession = ({ email, displayName, role = "super_admin", i
   const now = Date.now();
   const session = {
     id: sessionId,
-    email: String(email || "admin@drakonmaxx.local"),
+    email: String(email || "growwhite786@gmail.com"),
     displayName: String(displayName || "Administrator"),
     role: String(role || "super_admin"),
     ip,
@@ -138,27 +161,25 @@ export const destroyAdminSession = (req) => {
   }
 };
 
-export const setAdminSessionCookie = (res, token) => {
+export const setAdminSessionCookie = (res, token, req = null) => {
+  const isHttps = isHttpsRequest(req);
   const parts = [
     `${ADMIN_COOKIE_NAME}=${encodeURIComponent(token)}`,
     "Path=/",
     "HttpOnly",
-    "Secure",
-    "SameSite=None",
-    "Partitioned",
+    ...(isHttps ? ["Secure", "SameSite=None", "Partitioned"] : ["SameSite=Lax"]),
     `Max-Age=${Math.floor(SESSION_TTL_MS / 1000)}`,
   ];
   res.append("Set-Cookie", parts.join("; "));
 };
 
-export const clearAdminSessionCookie = (res) => {
+export const clearAdminSessionCookie = (res, req = null) => {
+  const isHttps = isHttpsRequest(req);
   const parts = [
     `${ADMIN_COOKIE_NAME}=`,
     "Path=/",
     "HttpOnly",
-    "Secure",
-    "SameSite=None",
-    "Partitioned",
+    ...(isHttps ? ["Secure", "SameSite=None", "Partitioned"] : ["SameSite=Lax"]),
     "Max-Age=0",
   ];
   res.append("Set-Cookie", parts.join("; "));

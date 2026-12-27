@@ -84,7 +84,7 @@ export const adminLoginPage = async (req, res) => {
   const nextPath = sanitizeRedirectPath(req.query.next, "/admin");
   return res.render("manage/login.ejs", {
     needsSetup: !status.configured,
-    adminEmail: status.email || "admin@drakonmaxx.local",
+    adminEmail: status.email || "growwhite786@gmail.com",
     nextPath,
   });
 };
@@ -111,7 +111,7 @@ export const adminSetupSubmit = async (req, res) => {
     return res.status(429).json({ status: false, message: `Too many attempts. Try again in ${rate.retryAfterSec}s.` });
   }
   const { email, displayName, password, confirmPassword } = req.body || {};
-  const cleanEmail = String(email || "admin@drakonmaxx.local").trim().toLowerCase();
+  const cleanEmail = String(email || "growwhite786@gmail.com").trim().toLowerCase();
   if (!cleanEmail.includes("@") || cleanEmail.length > 191) {
     return res.status(400).json({ status: false, message: "Enter a valid administrator email address." });
   }
@@ -134,7 +134,7 @@ export const adminSetupSubmit = async (req, res) => {
     role: claimed.role,
     ip,
   });
-  setAdminSessionCookie(res, token);
+  setAdminSessionCookie(res, token, req);
   await logAdminAction({
     actor: session.email,
     actorRole: session.role,
@@ -190,7 +190,7 @@ export const adminLoginSubmit = async (req, res) => {
     role: result.role,
     ip,
   });
-  setAdminSessionCookie(res, token);
+  setAdminSessionCookie(res, token, req);
   await logAdminAction({
     actor: session.email,
     actorRole: session.role,
@@ -220,7 +220,7 @@ export const adminLogout = async (req, res) => {
     });
   }
   destroyAdminSession(req);
-  clearAdminSessionCookie(res);
+  clearAdminSessionCookie(res, req);
   if (String(req.headers.accept || "").includes("application/json")) {
     return res.status(200).json({ status: true, redirect: "/admin/login" });
   }
@@ -854,7 +854,7 @@ export const adminFirebaseLoginSubmit = async (req, res) => {
       role: "super_admin",
       ip,
     });
-    setAdminSessionCookie(res, token);
+    setAdminSessionCookie(res, token, req);
 
     recordPortalActivity({
       category: "login",

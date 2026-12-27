@@ -6,6 +6,7 @@ import jwt from 'jsonwebtoken'
 import md5 from "md5";
 import { randomBytes } from 'node:crypto';
 import request from 'request';
+import { hashPassword, verifyLegacyOrScryptPassword, isHttpsRequest } from "../utils/adminAuth.js";
 
 import axios from 'axios';
 let timeNow = Date.now();
@@ -971,24 +972,48 @@ const changePassword = async (req, res) => {
         const clearPlainPassword = plainPasswordColumn
             ? `, plain_password = ${plainPasswordColumn.Null === 'NO' ? "''" : 'NULL'}`
             : '';
-        // Rotate the database token so every existing session is invalidated,
-        // including on legacy schemas that require a non-NULL token.
-        const invalidatedToken = randomBytes(32).toString('hex');
-        // The old hash also guards against stale or repeated requests.
-        const [result] = await connection.execute(
-            `UPDATE users SET password = ?${clearPlainPassword}, token = ? WHERE token = ? AND password = ?`,
-            [md5(newPassWord), invalidatedToken, auth, md5(password)]
+        const [userRows] = await connection.execute(
+            'SELECT `token`, `password` FROM `users` WHERE `token` = ? LIMIT 1',
+            [auth]
         );
-        if (result.affectedRows !== 1) {
-            const [sessions] = await connection.execute('SELECT token FROM users WHERE token = ?', [auth]);
+        if (!userRows?.length) {
             return res.status(200).json({
-                message: sessions.length ? 'Incorrect old password' : 'Your session expired. Please log in again.',
+                message: 'Your session expired. Please log in again.',
+                status: false,
+            });
+        }
+        const currentStoredPassword = userRows[0].password;
+        if (!verifyLegacyOrScryptPassword(password, currentStoredPassword).ok) {
+            return res.status(200).json({
+                message: 'Incorrect old password',
                 status: false,
             });
         }
 
-        res.clearCookie('auth');
-        res.clearCookie('token');
+        // Rotate the database token so every existing session is invalidated,
+        // including on legacy schemas that require a non-NULL token.
+        const invalidatedToken = randomBytes(32).toString('hex');
+        const nextHash = hashPassword(newPassWord);
+        // The old hash also guards against stale or repeated requests.
+        const [result] = await connection.execute(
+            `UPDATE users SET password = ?${clearPlainPassword}, token = ? WHERE token = ? AND password = ?`,
+            [nextHash, invalidatedToken, auth, currentStoredPassword]
+        );
+        if (result.affectedRows !== 1) {
+            return res.status(200).json({
+                message: 'Could not update password. Please refresh and try again.',
+                status: false,
+            });
+        }
+
+        const isHttps = isHttpsRequest(req);
+        const expired = isHttps
+            ? 'Expires=Thu, 01 Jan 1970 00:00:00 GMT; Max-Age=0; Path=/; SameSite=None; Secure; Partitioned'
+            : 'Expires=Thu, 01 Jan 1970 00:00:00 GMT; Max-Age=0; Path=/; SameSite=Lax';
+        res.setHeader('Set-Cookie', [
+            `token=; ${expired}`,
+            `auth=; ${expired}`,
+        ]);
         return res.status(200).json({
             message: 'Password updated. Please log in with your new password.',
             status: true,

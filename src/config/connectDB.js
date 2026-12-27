@@ -235,7 +235,8 @@ const createMockConnection = () => {
       rows = users.filter((user) => phoneMatches(user.phone, phone));
     } else if (/where\s+`?email`?\s*=\s*\?/i.test(sql)) {
       const [email] = params;
-      rows = users.filter((user) => String(user.email || "") === String(email || ""));
+      const needle = String(email || "").trim().toLowerCase();
+      rows = users.filter((user) => String(user.email || "").trim().toLowerCase() === needle);
     } else if (/where\s+phone\s+like\s*\?/i.test(sql)) {
       const [phonePattern] = params;
       const prefix = String(phonePattern || "").replace(/%$/, "");

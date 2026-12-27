@@ -10,6 +10,15 @@ import {
     recordPortalActivity,
     dispatchEmailReport,
 } from "../utils/reportMailer.js";
+import {
+    hashPassword,
+    verifyLegacyOrScryptPassword,
+    getClientIp,
+    checkLoginRateLimit,
+    recordFailedLogin,
+    clearLoginAttempts,
+    isHttpsRequest,
+} from "../utils/adminAuth.js";
 dotenv.config();
 
 const fallbackJwtSecret = crypto.randomBytes(32).toString('hex');
@@ -194,7 +203,24 @@ const updateDynamicRowByPhone = async (tableName, phone, values) => {
     );
 }
 
-const findUserByPhoneAndPassword = async (phone, passwordHash) => {
+const findUserByIdentifier = async (rawIdentifier) => {
+    const trimmed = String(rawIdentifier || '').trim();
+    if (!trimmed) return { rows: [], mode: null };
+
+    if (trimmed.includes('@')) {
+        const email = normalizeEmail(trimmed);
+        if (!isValidEmail(email)) return { rows: [], mode: 'email' };
+        await ensureRegistrationEmailSchema().catch(() => {});
+        const [emailRows] = await connection.query(
+            'SELECT * FROM users WHERE email = ? LIMIT 1',
+            [email]
+        );
+        return { rows: emailRows || [], mode: 'email' };
+    }
+
+    const phone = cleanPhoneNumber(trimmed);
+    if (!phone) return { rows: [], mode: 'phone' };
+
     const [exactRows] = await connection.query(
         'SELECT * FROM users WHERE phone = ?',
         [phone]
@@ -202,24 +228,24 @@ const findUserByPhoneAndPassword = async (phone, passwordHash) => {
 
     // Once an exact phone exists, never let a suffix match redirect login to another account.
     if (exactRows.length > 0) {
-        return exactRows.filter((user) => user.password === passwordHash);
+        return { rows: exactRows, mode: 'phone' };
     }
 
     // Legacy records may contain only the national number. Permit that lookup only
     // when the suffix identifies a single account in the entire users table.
     const lastTenDigits = getLastTenDigits(phone);
-    if (!lastTenDigits) return [];
+    if (!lastTenDigits) return { rows: [], mode: 'phone' };
 
     const [suffixRows] = await connection.query(
         'SELECT * FROM users WHERE phone LIKE ? ORDER BY id DESC LIMIT 2 ',
         [`%${lastTenDigits}`]
     );
 
-    if (suffixRows.length !== 1 || suffixRows[0].password !== passwordHash) {
-        return [];
+    if (suffixRows.length !== 1) {
+        return { rows: [], mode: 'phone' };
     }
 
-    return suffixRows;
+    return { rows: suffixRows, mode: 'phone' };
 }
 
 const insertRegisteredUser = async ({
@@ -235,13 +261,14 @@ const insertRegisteredUser = async ({
     ip,
     time
 }) => {
+    const passwordHash = hashPassword(pwd);
     const dynamicValues = {
         id_user,
         phone: username,
         email,
         name_user,
-        password: md5(pwd),
-        plain_password: pwd,
+        password: passwordHash,
+        plain_password: '',
         money: 0,
         total_money: 0,
         code,
@@ -269,27 +296,27 @@ const insertRegisteredUser = async ({
     const insertAttempts = [
         {
             sql: "INSERT INTO users SET id_user = ?,phone = ?,email = ?,name_user = ?,password = ?, plain_password = ?, money = ?,code = ?,invite = ?,ctv = ?,veri = ?,otp = ?,ip_address = ?,status = ?,time = ?, free_bonus = ?, first_deposit = ?",
-            params: [id_user, username, email, name_user, md5(pwd), pwd, 0, code, invitecode, ctv, 1, otp2, ip, 1, time, 500, 0]
+            params: [id_user, username, email, name_user, passwordHash, '', 0, code, invitecode, ctv, 1, otp2, ip, 1, time, 500, 0]
         },
         {
             sql: "INSERT INTO users SET id_user = ?,phone = ?,email = ?,name_user = ?,password = ?, plain_password = ?, money = ?,code = ?,invite = ?,veri = ?,otp = ?,ip_address = ?,status = ?,time = ?",
-            params: [id_user, username, email, name_user, md5(pwd), pwd, 0, code, invitecode, 1, otp2, ip, 1, time]
+            params: [id_user, username, email, name_user, passwordHash, '', 0, code, invitecode, 1, otp2, ip, 1, time]
         },
         {
             sql: "INSERT INTO users SET id_user = ?,phone = ?,email = ?,name_user = ?,password = ?, money = ?,code = ?,invite = ?,veri = ?,otp = ?,ip_address = ?,status = ?,time = ?",
-            params: [id_user, username, email, name_user, md5(pwd), 0, code, invitecode, 1, otp2, ip, 1, time]
+            params: [id_user, username, email, name_user, passwordHash, 0, code, invitecode, 1, otp2, ip, 1, time]
         },
         {
             sql: "INSERT INTO users SET id_user = ?,phone = ?,email = ?,name_user = ?,password = ?, plain_password = ?, money = ?,code = ?,invite = ?,ctv = ?,veri = ?,ip_address = ?,status = ?,time = ?, free_bonus = ?, first_deposit = ?",
-            params: [id_user, username, email, name_user, md5(pwd), pwd, 0, code, invitecode, ctv, 1, ip, 1, time, 500, 0]
+            params: [id_user, username, email, name_user, passwordHash, '', 0, code, invitecode, ctv, 1, ip, 1, time, 500, 0]
         },
         {
             sql: "INSERT INTO users SET id_user = ?,phone = ?,email = ?,name_user = ?,password = ?, plain_password = ?, money = ?,code = ?,invite = ?,veri = ?,ip_address = ?,status = ?,time = ?",
-            params: [id_user, username, email, name_user, md5(pwd), pwd, 0, code, invitecode, 1, ip, 1, time]
+            params: [id_user, username, email, name_user, passwordHash, '', 0, code, invitecode, 1, ip, 1, time]
         },
         {
             sql: "INSERT INTO users SET id_user = ?,phone = ?,email = ?,name_user = ?,password = ?, money = ?,code = ?,invite = ?,veri = ?,ip_address = ?,status = ?,time = ?",
-            params: [id_user, username, email, name_user, md5(pwd), 0, code, invitecode, 1, ip, 1, time]
+            params: [id_user, username, email, name_user, passwordHash, 0, code, invitecode, 1, ip, 1, time]
         }
     ];
 
@@ -319,11 +346,12 @@ const updateRegisteredUserDraft = async ({
     ip,
     time
 }) => {
+    const passwordHash = hashPassword(pwd);
     const dynamicValues = {
         email,
         name_user,
-        password: md5(pwd),
-        plain_password: pwd,
+        password: passwordHash,
+        plain_password: '',
         money: 0,
         code,
         invite: invitecode,
@@ -348,27 +376,27 @@ const updateRegisteredUserDraft = async ({
     const updateAttempts = [
         {
             sql: "UPDATE users SET email = ?, name_user = ?, password = ?, plain_password = ?, money = ?, code = ?, invite = ?, ctv = ?, veri = ?, otp = ?, ip_address = ?, status = ?, time = ?, free_bonus = ?, first_deposit = ? WHERE phone = ?",
-            params: [email, name_user, md5(pwd), pwd, 0, code, invitecode, ctv, 1, otp2, ip, 1, time, 500, 0, username]
+            params: [email, name_user, passwordHash, '', 0, code, invitecode, ctv, 1, otp2, ip, 1, time, 500, 0, username]
         },
         {
             sql: "UPDATE users SET email = ?, name_user = ?, password = ?, plain_password = ?, money = ?, code = ?, invite = ?, veri = ?, otp = ?, ip_address = ?, status = ?, time = ? WHERE phone = ?",
-            params: [email, name_user, md5(pwd), pwd, 0, code, invitecode, 1, otp2, ip, 1, time, username]
+            params: [email, name_user, passwordHash, '', 0, code, invitecode, 1, otp2, ip, 1, time, username]
         },
         {
             sql: "UPDATE users SET email = ?, name_user = ?, password = ?, money = ?, code = ?, invite = ?, veri = ?, otp = ?, ip_address = ?, status = ?, time = ? WHERE phone = ?",
-            params: [email, name_user, md5(pwd), 0, code, invitecode, 1, otp2, ip, 1, time, username]
+            params: [email, name_user, passwordHash, 0, code, invitecode, 1, otp2, ip, 1, time, username]
         },
         {
             sql: "UPDATE users SET email = ?, name_user = ?, password = ?, plain_password = ?, money = ?, code = ?, invite = ?, ctv = ?, veri = ?, ip_address = ?, status = ?, time = ?, free_bonus = ?, first_deposit = ? WHERE phone = ?",
-            params: [email, name_user, md5(pwd), pwd, 0, code, invitecode, ctv, 1, ip, 1, time, 500, 0, username]
+            params: [email, name_user, passwordHash, '', 0, code, invitecode, ctv, 1, ip, 1, time, 500, 0, username]
         },
         {
             sql: "UPDATE users SET email = ?, name_user = ?, password = ?, plain_password = ?, money = ?, code = ?, invite = ?, veri = ?, ip_address = ?, status = ?, time = ? WHERE phone = ?",
-            params: [email, name_user, md5(pwd), pwd, 0, code, invitecode, 1, ip, 1, time, username]
+            params: [email, name_user, passwordHash, '', 0, code, invitecode, 1, ip, 1, time, username]
         },
         {
             sql: "UPDATE users SET email = ?, name_user = ?, password = ?, money = ?, code = ?, invite = ?, veri = ?, ip_address = ?, status = ?, time = ? WHERE phone = ?",
-            params: [email, name_user, md5(pwd), 0, code, invitecode, 1, ip, 1, time, username]
+            params: [email, name_user, passwordHash, 0, code, invitecode, 1, ip, 1, time, username]
         }
     ];
 
@@ -512,28 +540,57 @@ const forgotPage = async (req, res) => {
 }
 
 const login = async (req, res) => {
-    let { username, pwd } = req.body;
-    username = cleanPhoneNumber(username);
+    const rawIdentifier = String(req.body?.username || req.body?.email || '').trim();
+    const pwd = typeof req.body?.pwd === 'string' ? req.body.pwd : '';
 
-    if (!username || !pwd || !username) {//!isNumber(username)
+    if (!rawIdentifier || !pwd) {
         return res.status(200).json({
-            message: 'ERROR!!!'
+            message: 'Please enter your phone number or email and password',
+            status: false
+        });
+    }
+
+    const rateKey = `user:${getClientIp(req)}`;
+    const rate = checkLoginRateLimit(rateKey);
+    if (!rate.allowed) {
+        return res.status(429).json({
+            message: `Too many login attempts. Please try again in ${rate.retryAfterSec}s.`,
+            status: false
         });
     }
 
     try {
-        const rows = await findUserByPhoneAndPassword(username, md5(pwd));
-        if (rows.length == 1) {
-            if (rows[0].status == 1) {
-                const { password, plain_password, token: _storedToken, otp, money, ip, veri, ip_address, status, time, ...others } = rows[0];
+        const { rows, mode } = await findUserByIdentifier(rawIdentifier);
+        const matchedUser = rows.find((user) => verifyLegacyOrScryptPassword(pwd, user.password).ok);
+
+        if (matchedUser) {
+            if (matchedUser.status == 1) {
+                clearLoginAttempts(rateKey);
+                const verifyResult = verifyLegacyOrScryptPassword(pwd, matchedUser.password);
+                if (verifyResult.needsRehash) {
+                    const upgradedHash = hashPassword(pwd);
+                    try {
+                        await connection.execute(
+                            'UPDATE `users` SET `password` = ?, `plain_password` = ? WHERE `phone` = ?',
+                            [upgradedHash, '', matchedUser.phone]
+                        );
+                    } catch {
+                        await connection.execute(
+                            'UPDATE `users` SET `password` = ? WHERE `phone` = ?',
+                            [upgradedHash, matchedUser.phone]
+                        ).catch(() => {});
+                    }
+                }
+
+                const { password, plain_password, token: _storedToken, otp, money, ip, veri, ip_address, status, time, ...others } = matchedUser;
                 const accessToken = jwt.sign({
                     user: { ...others },
-                    timeNow: timeNow
+                    timeNow: Date.now()
                 }, process.env.JWT_ACCESS_TOKEN || fallbackJwtSecret, { expiresIn: "1d" });
                 const authToken = md5(accessToken);
-                await connection.execute('UPDATE `users` SET `token` = ? WHERE `phone` = ? ', [authToken, rows[0].phone]);
+                await connection.execute('UPDATE `users` SET `token` = ? WHERE `phone` = ? ', [authToken, matchedUser.phone]);
                 const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000).toUTCString();
-                const isHttps = req.secure || String(req.get('x-forwarded-proto') || '').toLowerCase().includes('https');
+                const isHttps = isHttpsRequest(req);
                 const cookieFlags = isHttps
                     ? `Expires=${expiresAt}; Max-Age=86400; Path=/; SameSite=None; Secure; Partitioned`
                     : `Expires=${expiresAt}; Max-Age=86400; Path=/; SameSite=Lax`;
@@ -545,10 +602,10 @@ const login = async (req, res) => {
                     recordPortalActivity({
                         category: "login",
                         action: "user_login",
-                        actor: rows[0].email || rows[0].phone || "member",
-                        actorRole: Number(rows[0].level) === 1 ? "admin" : Number(rows[0].level) === 2 ? "collaborator" : "member",
-                        target: rows[0].id_user || rows[0].phone || "user_portal",
-                        details: `Member ${rows[0].name_user || rows[0].phone} signed in via User Portal.`,
+                        actor: matchedUser.email || matchedUser.phone || "member",
+                        actorRole: Number(matchedUser.level) === 1 ? "admin" : Number(matchedUser.level) === 2 ? "collaborator" : "member",
+                        target: matchedUser.id_user || matchedUser.phone || "user_portal",
+                        details: `Member ${matchedUser.name_user || matchedUser.phone} signed in via User Portal (${mode || 'phone'}).`,
                         ipAddress: ipAddress(req),
                     });
                 } catch {}
@@ -556,17 +613,23 @@ const login = async (req, res) => {
                     message: 'Login Successfully!',
                     status: true,
                     token: accessToken,
-                    value: authToken
+                    value: authToken,
+                    user: {
+                        name_user: matchedUser.name_user,
+                        phone: matchedUser.phone,
+                        email: matchedUser.email || '',
+                    },
                 });
             } else {
                 return res.status(200).json({
-                    message: 'Error',
+                    message: 'Account is disabled. Please contact support.',
                     status: false
                 });
             }
         } else {
+            recordFailedLogin(rateKey);
             return res.status(200).json({
-                message: 'Incorrect Username or Password',
+                message: 'Incorrect phone/email or password',
                 status: false
             });
         }
@@ -892,7 +955,7 @@ const forGotPassword = async (req, res) => {
         let user = rows[0];
         if (user.time_otp - now > 0) {
             if (user.otp == otp) {
-                await connection.execute("UPDATE users SET password = ?, otp = ?, time_otp = ? WHERE phone = ? ", [md5(pwd), otp2, timeEnd, username]);
+                await connection.execute("UPDATE users SET password = ?, otp = ?, time_otp = ? WHERE phone = ? ", [hashPassword(pwd), otp2, timeEnd, username]);
                 return res.status(200).json({
                     message: 'Change password successfully',
                     status: true,
@@ -1106,7 +1169,7 @@ const changeEmail = async (req, res) => {
             });
         }
 
-        if (user.password !== md5(password)) {
+        if (!verifyLegacyOrScryptPassword(password, user.password).ok) {
             return res.status(200).json({
                 message: 'Incorrect password',
                 status: false,
@@ -1206,7 +1269,10 @@ const logout = async (req, res) => {
         }
     }
 
-    const expired = 'Expires=Thu, 01 Jan 1970 00:00:00 GMT; Max-Age=0; Path=/; SameSite=Lax';
+    const isHttps = isHttpsRequest(req);
+    const expired = isHttps
+        ? 'Expires=Thu, 01 Jan 1970 00:00:00 GMT; Max-Age=0; Path=/; SameSite=None; Secure; Partitioned'
+        : 'Expires=Thu, 01 Jan 1970 00:00:00 GMT; Max-Age=0; Path=/; SameSite=Lax';
     res.setHeader('Set-Cookie', [
         `token=; ${expired}`,
         `auth=; ${expired}`,

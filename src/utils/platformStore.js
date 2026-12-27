@@ -284,7 +284,7 @@ export const ensurePlatformSchema = async () => {
 // ---------------- Admin Credentials & Setup ----------------
 export const getAdminCredentialStatus = async () => {
   const envPasscode = String(process.env.ADMIN_PASSCODE || "").trim();
-  const envEmail = String(process.env.ADMIN_EMAIL || "admin@drakonmaxx.local").trim().toLowerCase();
+  const envEmail = String(process.env.ADMIN_EMAIL || "growwhite786@gmail.com").trim().toLowerCase();
 
   if (envPasscode) {
     return {
@@ -327,7 +327,7 @@ export const claimFirstRunAdmin = async ({ email, displayName, password }) => {
   if (status.configured) {
     return { ok: false, reason: "already_configured" };
   }
-  const cleanEmail = String(email || "admin@drakonmaxx.local").trim().toLowerCase().slice(0, 191);
+  const cleanEmail = String(email || "growwhite786@gmail.com").trim().toLowerCase().slice(0, 191);
   const cleanName = String(displayName || "Administrator").trim().slice(0, 120) || "Administrator";
   const passwordHash = hashPassword(password);
   const now = Date.now();
@@ -361,7 +361,7 @@ export const verifyAdminLogin = async ({ email, password }) => {
     if (!emailOk || !passOk) return { ok: false };
     return {
       ok: true,
-      email: envEmail || cleanEmail || "admin@drakonmaxx.local",
+      email: envEmail || cleanEmail || "growwhite786@gmail.com",
       displayName: "Administrator",
       role: "super_admin",
     };
