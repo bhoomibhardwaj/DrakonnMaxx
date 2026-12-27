@@ -840,3 +840,22 @@
     animation: none !important;
   }
 }
+
+/* Performance containment & smooth 60fps WinGo transitions (no visual changes) */
+#app .mian.game > .game-head > .total-box,
+#app .mian.game > .game-betting > .content > .time-box,
+#app .mian.game > .game-list > .con-box:nth-of-type(2) > .list > div > .hb {
+  contain: layout style;
+}
+
+#app .mian.game > .game-head > .total-box::after,
+#app .mian.game > .game-betting > .content > .time-box::after,
+#app .mian.game > .game-head > .notice > .van-notice-bar::after {
+  will-change: transform;
+}
+
+body.dm-tab-hidden *,
+body.dm-tab-hidden *::before,
+body.dm-tab-hidden *::after {
+  animation-play-state: paused !important;
+}

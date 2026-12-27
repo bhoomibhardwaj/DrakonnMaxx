@@ -326,55 +326,52 @@ function playAudio2() {
 
 function cownDownTimer() {
     let countDownDate = new Date("2030-07-16T23:59:59.9999999+01:00").getTime();
-    setInterval(function () {
-        let now = new Date().getTime();
-        let distance = countDownDate - now;
-        let minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+    let $min = $(".flex-row-end .li-item:eq(1)");
+    let $sec1 = $(".flex-row-end .li-item:eq(2)");
+    let $sec2 = $(".flex-row-end .li-item:eq(3)");
+    let $markBox = $(".mark-box");
+    let $mark1 = $(".mark-box .item:eq(1)");
+    let $html = $("html");
+    let lastKey = "";
+    let wasLocked = false;
 
-        let checkData = Number($('html').attr('data-dpr'));
+    function tick() {
+        let distance = countDownDate - Date.now();
+        let minutes = Math.floor((distance % 3600000) / 60000);
+        let checkData = Number($html.attr('data-dpr'));
         let minute = Math.ceil(minutes % checkData);
-        let seconds1 = Math.floor((distance % (1000 * 60)) / 10000);
-        let seconds2 = Math.floor(((distance % (1000 * 60)) / 1000) % 10);
-        $(".flex-row-end .li-item:eq(1)").text(minute);
-        $(".flex-row-end .li-item:eq(2)").text(seconds1);
-        $(".flex-row-end .li-item:eq(3)").text(seconds2);
+        let seconds1 = Math.floor((distance % 60000) / 10000);
+        let seconds2 = Math.floor(((distance % 60000) / 1000) % 10);
+        let key = minute + ":" + seconds1 + ":" + seconds2;
+        if (key === lastKey) return;
+        lastKey = key;
 
-        if (minute == 0 && seconds1 == 0 && seconds2 <= 5) {
-            $('.mark-box').show();
-            $('.mark-box .item:eq(1)').text(seconds2);
-            $('.mark-box').show();
-            dropDown();
-        }
-        if (minute >= 0 && seconds1 >= 1 && seconds2 <= 9) {
-            $('.mark-box').hide();
-        }
-    }, 250);
-    setInterval(function () {
-        let now = new Date().getTime();//.toLocaleString("en-US", {timeZone: "Asia/Ho_Chi_Minh"});
-        let distance = countDownDate - now;
-        let minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
-        let checkData = Number($('html').attr('data-dpr'));
-        let minute = Math.ceil(minutes % checkData);
-        let seconds1 = Math.floor((distance % (1000 * 60)) / 10000);
-        let seconds2 = Math.floor(((distance % (1000 * 60)) / 1000) % 10);
+        $min.text(minute);
+        $sec1.text(seconds1);
+        $sec2.text(seconds2);
+
         const check_volume = localStorage.getItem('volume');
-
-        if (minute == 0 && seconds1 == 0 && seconds2 <= 5) {
-            if (clicked) {
-                if (check_volume == 'on') {
-                    playAudio1();
-                }
+        let isLocked = minute == 0 && seconds1 == 0 && seconds2 <= 5;
+        if (isLocked) {
+            if (!wasLocked) {
+                $markBox.show();
+                dropDown();
+                wasLocked = true;
+            }
+            $mark1.text(seconds2);
+            if (clicked && check_volume == 'on') playAudio1();
+        } else {
+            if (wasLocked || (minute >= 0 && seconds1 >= 1 && seconds2 <= 9)) {
+                $markBox.hide();
+                wasLocked = false;
+            }
+            if (minute == (checkData - 1) && seconds1 == 5 && seconds2 >= 9 && clicked && check_volume == 'on') {
+                playAudio2();
             }
         }
-
-        if (minute == (checkData - 1) && seconds1 == 5 && seconds2 >= 9) {
-            if (clicked) {
-                if (check_volume == 'on') {
-                    playAudio2();
-                }
-            }
-        }
-    }, 1000);
+    }
+    tick();
+    setInterval(tick, 250);
 }
 
 cownDownTimer();

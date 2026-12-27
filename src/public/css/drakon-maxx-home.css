@@ -2691,4 +2691,30 @@ body.dm-dark #sec-casino .dm-poster-grid > .dm-poster-card {
   }
 }
 
+/* Performance containment & smooth 60fps scrolling (no visual changes) */
+.dm-topbar,
+.dm-bottom-nav,
+.dm-hero-track {
+  transform: translateZ(0);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.dm-poster-card,
+.dm-winner-card,
+.dm-board-row,
+.dm-hero-slide {
+  contain: layout style;
+}
+
+.dm-section:not(#sec-lottery):not(#sec-recommended) {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 260px;
+}
+
+body.dm-tab-hidden *,
+body.dm-tab-hidden *::before,
+body.dm-tab-hidden *::after {
+  animation-play-state: paused !important;
+}
 

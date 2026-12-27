@@ -1565,66 +1565,61 @@ $(".game-list .con-box:eq(1) .page-nav .arr:eq(0)").click(function (e) {
 window.onload = function () {
   function cownDownTimer() {
     var countDownDate = new Date("2030-07-16T23:59:59.9999999+01:00").getTime();
-    setInterval(function () {
-      var now = new Date().getTime();
-      var distance = countDownDate - now;
-      var minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
-      var minute = Math.ceil(minutes % 3);
-      var seconds1 = Math.floor((distance % (1000 * 60)) / 10000);
-      var seconds2 = Math.floor(((distance % (1000 * 60)) / 1000) % 10);
-      // $(".number .item:eq(0)").text(seconds1);
-      $(".number .item:eq(1)").text(minute);
+    var $min = $(".number .item:eq(1)");
+    var $sec1 = $(".number .item:eq(3)");
+    var $sec2 = $(".number .item:eq(4)");
+    var $markBox = $(".box .mark-box ");
+    var $mark0 = $(".box .mark-box .item:eq(0)");
+    var $mark1 = $(".box .mark-box .item:eq(1)");
+    var lastKey = "";
+    var wasLocked = false;
 
-      $(".number .item:eq(3)").text(seconds1);
-      $(".number .item:eq(4)").text(seconds2);
-    }, 100);
-    setInterval(() => {
-      var now = new Date().getTime();
-      var distance = countDownDate - now;
-      var minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+    function tick() {
+      var distance = countDownDate - Date.now();
+      var minutes = Math.floor((distance % 3600000) / 60000);
       var minute = Math.ceil(minutes % 3);
-      var seconds1 = Math.floor((distance % (1000 * 60)) / 10000);
-      var seconds2 = Math.floor(((distance % (1000 * 60)) / 1000) % 10);
-      if (minute == 0 && seconds1 == 0 && seconds2 <= 5) {
-        if (clicked) {
-          playAudio1();
-        }
-      }
-      if (minute == 2 && seconds1 == 5 && seconds2 == 9) {
-        if (clicked) {
-          playAudio2();
-        }
-      }
-    }, 1000);
-    setInterval(function () {
-      var now = new Date().getTime();
-      var distance = countDownDate - now;
-      var minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
-      var minute = Math.ceil(minutes % 3);
-      var seconds1 = Math.floor((distance % (1000 * 60)) / 10000);
-      var seconds2 = Math.floor(((distance % (1000 * 60)) / 1000) % 10);
-      if (minute == 0 && seconds1 == 0 && seconds2 <= 5) {
-        $(".van-overlay").fadeOut();
-        $(".popup-join").css("transform", "translateY(600px)");
-        $(".betting-mark .amount-box .li, .multiple-box .li").css({
-          "background-color": "rgb(240, 240, 240)",
-          color: "rgb(0, 0, 0)",
-        });
-        $(".betting-mark .amount-box .li:eq(0), .multiple-box .li:eq(0)").css({
-          "background-color": "rgb(240, 240, 240)",
-          color: "rgb(255, 255, 255)",
-        });
-        $(".stepper-box .digit-box input").val(1);
-        $(".amount-box").attr("data-money", "1");
-        $(".foot .right span:eq(1)").text(1000 + "");
+      var seconds1 = Math.floor((distance % 60000) / 10000);
+      var seconds2 = Math.floor(((distance % 60000) / 1000) % 10);
+      var key = minute + ":" + seconds1 + ":" + seconds2;
+      if (key === lastKey) return;
+      lastKey = key;
 
-        $(".box .mark-box ").css("display", "flex");
-        $(".box .mark-box .item:eq(0)").text(seconds1);
-        $(".box .mark-box .item:eq(1)").text(seconds2);
+      $min.text(minute);
+      $sec1.text(seconds1);
+      $sec2.text(seconds2);
+
+      var isLocked = minute == 0 && seconds1 == 0 && seconds2 <= 5;
+      if (isLocked) {
+        if (clicked) playAudio1();
+        if (!wasLocked) {
+          $(".van-overlay").fadeOut();
+          $(".popup-join").css("transform", "translateY(600px)");
+          $(".betting-mark .amount-box .li, .multiple-box .li").css({
+            "background-color": "rgb(240, 240, 240)",
+            color: "rgb(0, 0, 0)",
+          });
+          $(".betting-mark .amount-box .li:eq(0), .multiple-box .li:eq(0)").css({
+            "background-color": "rgb(240, 240, 240)",
+            color: "rgb(255, 255, 255)",
+          });
+          $(".stepper-box .digit-box input").val(1);
+          $(".amount-box").attr("data-money", "1");
+          $(".foot .right span:eq(1)").text("1000");
+          $markBox.css("display", "flex");
+          wasLocked = true;
+        }
+        $mark0.text(seconds1);
+        $mark1.text(seconds2);
       } else {
-        $(".box .mark-box ").css("display", "none");
+        if (minute == 2 && seconds1 == 5 && seconds2 == 9 && clicked) playAudio2();
+        if (wasLocked) {
+          $markBox.css("display", "none");
+          wasLocked = false;
+        }
       }
-    }, 250);
+    }
+    tick();
+    setInterval(tick, 250);
   }
 
   cownDownTimer();

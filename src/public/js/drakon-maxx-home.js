@@ -13,23 +13,85 @@
     }, 3200);
   }
 
-  // Real backend game access check (preserves existing backend contract)
-  window.openControlledGame = async function (gameUrl) {
-    try {
-      var res = await fetch('/api/webapi/games/status', {
-        method: 'GET',
-        cache: 'no-store',
-        headers: { Accept: 'application/json' },
-      });
-      var data = await res.json();
-      if (res.ok && data.status === true && data.enabled === true) {
-        window.location.href = gameUrl;
-        return;
-      }
-      toast('Games are temporarily paused by administrator.');
-    } catch (e) {
-      toast('Unable to reach game server right now.');
+  // Cached backend game status check for instant game launches (preserves backend contract)
+  var gameStatusCache = { enabled: null, ts: 0, inflight: null };
+  var GAME_STATUS_TTL_MS = 15000;
+  var prefetchedRoutes = {};
+
+  function fetchGameStatus(force) {
+    var now = Date.now();
+    if (!force && gameStatusCache.enabled !== null && now - gameStatusCache.ts < GAME_STATUS_TTL_MS) {
+      return Promise.resolve({ ok: true, enabled: gameStatusCache.enabled });
     }
+    if (gameStatusCache.inflight) return gameStatusCache.inflight;
+    gameStatusCache.inflight = fetch('/api/webapi/games/status', {
+      method: 'GET',
+      cache: 'no-store',
+      headers: { Accept: 'application/json' },
+    })
+      .then(function (res) {
+        return res.json().then(function (data) {
+          var enabled = Boolean(res.ok && data && data.status === true && data.enabled === true);
+          if (res.ok && data && data.status === true) {
+            gameStatusCache.enabled = enabled;
+            gameStatusCache.ts = Date.now();
+          }
+          return { ok: res.ok && data && data.status === true, enabled: enabled };
+        });
+      })
+      .catch(function () {
+        return { ok: false, enabled: false };
+      })
+      .finally(function () {
+        gameStatusCache.inflight = null;
+      });
+    return gameStatusCache.inflight;
+  }
+
+  function prefetchRoute(url) {
+    if (!url || prefetchedRoutes[url] || url.charAt(0) !== '/') return;
+    prefetchedRoutes[url] = true;
+    var link = document.createElement('link');
+    link.rel = 'prefetch';
+    link.href = url;
+    link.as = 'document';
+    document.head.appendChild(link);
+  }
+
+  function initGamePrefetch() {
+    var warm = function () {
+      fetchGameStatus(false);
+      ['/win', '/k3', '/5d', '/win/3'].forEach(prefetchRoute);
+    };
+    if (window.requestIdleCallback) {
+      window.requestIdleCallback(warm, { timeout: 1500 });
+    } else {
+      setTimeout(warm, 900);
+    }
+    var handleIntent = function (e) {
+      var target = e.target && e.target.closest ? e.target.closest('[onclick*="openControlledGame"]') : null;
+      if (!target) return;
+      var m = (target.getAttribute('onclick') || '').match(/openControlledGame\(['"]([^'"]+)['"]\)/);
+      if (m && m[1]) {
+        prefetchRoute(m[1]);
+        fetchGameStatus(false);
+      }
+    };
+    document.addEventListener('pointerenter', handleIntent, { capture: true, passive: true });
+    document.addEventListener('touchstart', handleIntent, { capture: true, passive: true });
+  }
+
+  window.openControlledGame = async function (gameUrl) {
+    var status = await fetchGameStatus(false);
+    if (status.ok && status.enabled) {
+      window.location.href = gameUrl;
+      return;
+    }
+    if (status.ok && !status.enabled) {
+      toast('Games are temporarily paused by administrator.');
+      return;
+    }
+    toast('Unable to reach game server right now.');
   };
 
   // Format INR currency cleanly
@@ -119,7 +181,28 @@
         badge.textContent = realBadge.textContent;
       }
     }
-    setInterval(syncBadge, 800);
+    var badgeObserver = null;
+    function attachBadgeObserver() {
+      var realBadge = document.getElementById('dkNotifBadge');
+      if (!realBadge || badgeObserver) return Boolean(realBadge);
+      badgeObserver = new MutationObserver(syncBadge);
+      badgeObserver.observe(realBadge, {
+        attributes: true,
+        attributeFilter: ['hidden'],
+        characterData: true,
+        childList: true,
+        subtree: true,
+      });
+      syncBadge();
+      return true;
+    }
+    if (!attachBadgeObserver()) {
+      var bodyWait = new MutationObserver(function () {
+        if (attachBadgeObserver()) bodyWait.disconnect();
+      });
+      bodyWait.observe(document.body, { childList: true, subtree: true });
+      setTimeout(function () { bodyWait.disconnect(); }, 10000);
+    }
   }
 
   // Hero Carousel
@@ -142,7 +225,10 @@
     }
     function reset() {
       if (timer) clearInterval(timer);
-      timer = setInterval(function () { go(idx + 1); }, 5000);
+      timer = setInterval(function () {
+        if (document.hidden) return;
+        go(idx + 1);
+      }, 5000);
     }
     if (prev) prev.addEventListener('click', function () { go(idx - 1); reset(); });
     if (next) next.addEventListener('click', function () { go(idx + 1); reset(); });
@@ -548,7 +634,9 @@
         if (aEl) aEl.textContent = '\u20B9' + amt;
       });
     }
-    setInterval(tick, 3200);
+    setInterval(function () {
+      if (!document.hidden) tick();
+    }, 3200);
   }
 
   // Live animated Earnings Activity SVG Chart
@@ -582,6 +670,7 @@
     render();
 
     setInterval(function () {
+      if (document.hidden) return;
       var last = pts[pts.length - 1];
       var next = Math.max(24, Math.min(88, Math.round(last + (Math.random() - 0.45) * 26)));
       pts.shift();
@@ -620,13 +709,19 @@
     }
     paint();
     setInterval(function () {
+      if (document.hidden) return;
       var first = seed.shift();
       seed.push(first);
       paint();
     }, 3400);
   }
 
+  document.addEventListener('visibilitychange', function () {
+    document.body.classList.toggle('dm-tab-hidden', document.hidden);
+  });
+
   document.addEventListener('DOMContentLoaded', function () {
+    document.body.classList.toggle('dm-tab-hidden', document.hidden);
     hydratePosters();
     initTheme();
     initCarousel();
@@ -638,5 +733,6 @@
     initChart();
     initLeaderboard();
     loadBalance();
+    initGamePrefetch();
   });
 })();
