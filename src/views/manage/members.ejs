@@ -12,6 +12,7 @@
   <link href="//cdn.jsdelivr.net/npm/@sweetalert2/theme-dark@4/dark.css" rel="stylesheet" />
   <link rel="stylesheet" href="/dist/css/adminlte.min.css" />
   <link rel="stylesheet" href="/css/admin.css" />
+  <link rel="stylesheet" href="/css/admin-modern.css" />
   <style>
     .block-click {
       pointer-events: none;
@@ -57,8 +58,14 @@
           </div>
         </div>
 
-        <div class="form-group" style="margin-bottom: 16px;">
-          <input type="text" id="search" class="form-control" style="max-width: 420px; width: 100%;" placeholder="Search by phone number, UID, or username..." />
+        <div class="adm-search-bar">
+          <input type="text" id="search" class="adm-search-input" placeholder="Search by phone number, UID, email, or referral code..." />
+          <select id="statusFilter" class="adm-select" aria-label="Filter members by status">
+            <option value="all">All statuses</option>
+            <option value="1">Active only</option>
+            <option value="banned">Suspended / Banned</option>
+          </select>
+          <button type="button" id="refreshMembersBtn" class="adm-btn adm-btn-secondary adm-btn-sm">Refresh</button>
         </div>
 
         <!-- Main content -->
@@ -88,7 +95,6 @@
                     <th class="text-center">Direct</th>
                     <th class="text-center">Status</th>
                     <th class="text-center">Email</th>
-                    <th class="text-center">Password</th>
                     <th class="text-center">Action</th>
                   </tr>
                 </thead>
@@ -234,57 +240,57 @@
 
     const renderMemberRows = (users, showDirectLink = true) => {
       let html = '';
-      if (!Array.isArray(users) || users.length === 0) {
+      const statusFilter = ($('#statusFilter').val() || 'all');
+      const filtered = (Array.isArray(users) ? users : []).filter((u) => {
+        if (statusFilter === '1') return Number(u.status) === 1;
+        if (statusFilter === 'banned') return Number(u.status) !== 1;
+        return true;
+      });
+      if (filtered.length === 0) {
         document.querySelector("tbody").innerHTML = `
           <tr>
-            <td colspan="10" class="text-center py-4">No members found</td>
+            <td colspan="9" class="text-center py-4" style="color: var(--adm-text-muted);">No members match the current filter.</td>
           </tr>`;
         return;
       }
 
-      users.forEach((user) => {
+      filtered.forEach((user) => {
         const directCount = Number(user.direct_count ?? 0);
         const referralPhone = user.referral_phone || user.referral || user.invite || '-';
         const directCell = showDirectLink
-          ? `<b class="direct-count" data-code="${escapeHtml(user.code)}" style="cursor: pointer;">${directCount}</b>`
+          ? `<b class="direct-count" data-code="${escapeHtml(user.code)}" style="cursor: pointer; color: var(--adm-primary-light);">${directCount}</b>`
           : `<b>${directCount}</b>`;
+        const isActive = Number(user.status) === 1;
+        const safePhone = encodeURIComponent(String(user.phone || ''));
+        const safeId = escapeHtml(user.id);
 
         html += `
       <tr class="text-center">
-        <td>${user.id_user}</td>
+        <td class="adm-mono">${escapeHtml(user.id_user || user.id)}</td>
         <td>
-          <b style="color: #2003db">${user.phone}</b>
+          <b class="adm-mono" style="color: var(--adm-primary-light);">${escapeHtml(user.phone || '—')}</b>
         </td>
-        <td>
-          <b>${moneyText(user.money)}</b>
+        <td class="adm-mono">
+          <b>₹${moneyText(user.money)}</b>
         </td>
-        <td>
-          <b>${escapeHtml(user.code)}</b>
+        <td class="adm-mono">
+          <b>${escapeHtml(user.code || '—')}</b>
         </td>
-        <td>
-          <b style="color: #2003db">${escapeHtml(referralPhone)}</b>
+        <td class="adm-mono" style="color: var(--adm-text-secondary);">
+          ${escapeHtml(referralPhone)}
         </td>
         <td>
           ${directCell}
         </td>
         <td class="project-state">
-          ${(user.status == 1) ? '<span class="badge badge-success">Active</span>' : '<span class="badge badge-warning">Banned</span>'}
+          ${isActive ? '<span class="adm-status-live">Active</span>' : '<span class="adm-status-danger">Suspended</span>'}
         </td>
-        <td>
-          <b>${escapeHtml(user.email || '-')}</b>
+        <td style="color: var(--adm-text-secondary);">
+          ${escapeHtml(user.email || '-')}
         </td>
-        <td>
-          <b style="color: #2003db">${user.plain_password}</b>
-        </td>
-        <td class="project-actions text-center" style="min-width: 100px">
-          <a class="btn btn-primary btn-sm confirm-btn" href="/admin/member/info/${user.phone}">
-            <i class="fas fa-folder"></i> Profile</a>
-          ${(user.status == 1) ? `<a class="btn btn-info btn-sm btn-danger" id="${user.id}" href="#">
-          <i class="fas fa-pencil-alt"></i> Lock Up
-          </a>` : ''}
-          ${(user.status == 2) ? `<a class="btn btn-info btn-sm btn-info1" id="${user.id}" href="#">
-            <i class="fas fa-pencil-alt"></i> Open
-          </a>` : ''}
+        <td class="project-actions text-center" style="min-width: 150px;">
+          <a class="adm-btn adm-btn-secondary adm-btn-sm" href="/admin/member/info/${safePhone}">Profile</a>
+          ${isActive ? `<button type="button" class="adm-btn adm-btn-secondary adm-btn-sm btn-suspend-user" data-id="${safeId}" style="color: var(--adm-danger); border-color: rgba(248,113,113,0.34); margin-left: 6px;">Suspend</button>` : `<button type="button" class="adm-btn adm-btn-primary adm-btn-sm btn-activate-user" data-id="${safeId}" style="margin-left: 6px;">Activate</button>`}
         </td>
       </tr>`;
       });
@@ -294,52 +300,69 @@
         fetchReferredUsers($(this).data('code'));
       });
 
-      $('.btn-danger').click(function (e) {
-        e.preventDefault();
-        let check = confirm("Are you sure you want to lock this account ?");
-        let id = $(this).attr('id');
-        if (check) {
-          $.ajax({
-            type: "POST",
-            url: "/api/webapi/admin/banned",
-            data: {
-              id: id,
-              type: 'close'
-            },
-            dataType: "json",
-            success: function (response) {
-              alert(response.message);
-              location.reload();
-            }
-          });
-        }
+      $('.btn-suspend-user').click(async function () {
+        const id = $(this).data('id');
+        const confirmRes = await Swal.fire({
+          icon: 'warning',
+          title: 'Suspend account?',
+          text: 'This member will be temporarily locked from signing in.',
+          showCancelButton: true,
+          confirmButtonText: 'Suspend',
+          confirmButtonColor: '#dc2626',
+        });
+        if (!confirmRes.isConfirmed) return;
+        $.ajax({
+          type: 'POST',
+          url: '/api/webapi/admin/banned',
+          data: { id, type: 'close' },
+          dataType: 'json',
+          success: function (response) {
+            Swal.fire({ icon: 'success', title: 'Updated', text: response.message || 'Account suspended.', timer: 1300, showConfirmButton: false });
+            setTimeout(() => location.reload(), 600);
+          },
+          error: function () {
+            Swal.fire({ icon: 'error', title: 'Error', text: 'Could not update account status.' });
+          }
+        });
       });
 
-      $('.btn-info1').click(function (e) {
-        e.preventDefault();
-        let check = confirm("Are you sure you want to unlock this account ?");
-        let id = $(this).attr('id');
-        if (check) {
-          $.ajax({
-            type: "POST",
-            url: "/api/webapi/admin/banned",
-            data: {
-              id: id,
-              type: 'open'
-            },
-            dataType: "json",
-            success: function (response) {
-              alert(response.message);
-              location.reload();
-            }
-          });
-        }
+      $('.btn-activate-user').click(async function () {
+        const id = $(this).data('id');
+        const confirmRes = await Swal.fire({
+          icon: 'question',
+          title: 'Activate account?',
+          text: 'Restore full member access for this account.',
+          showCancelButton: true,
+          confirmButtonText: 'Activate',
+          confirmButtonColor: '#d4a646',
+        });
+        if (!confirmRes.isConfirmed) return;
+        $.ajax({
+          type: 'POST',
+          url: '/api/webapi/admin/banned',
+          data: { id, type: 'open' },
+          dataType: 'json',
+          success: function (response) {
+            Swal.fire({ icon: 'success', title: 'Updated', text: response.message || 'Account activated.', timer: 1300, showConfirmButton: false });
+            setTimeout(() => location.reload(), 600);
+          },
+          error: function () {
+            Swal.fire({ icon: 'error', title: 'Error', text: 'Could not update account status.' });
+          }
+        });
       });
-
     };
 
-    const RenderReferredUsers = (users) => renderMemberRows(users, false);
-    const Render = (datas) => renderMemberRows(datas, true);
+    let lastLoadedUsers = [];
+    $('#statusFilter').on('change', function () {
+      renderMemberRows(lastLoadedUsers, true);
+    });
+    $('#refreshMembersBtn').on('click', function () {
+      location.reload();
+    });
+
+    const RenderReferredUsers = (users) => { lastLoadedUsers = users || []; renderMemberRows(lastLoadedUsers, false); };
+    const Render = (datas) => { lastLoadedUsers = datas || []; renderMemberRows(lastLoadedUsers, true); };
 
     let pageno = 0;
     let limit = 30;

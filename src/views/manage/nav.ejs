@@ -22,9 +22,15 @@
             </a>
         </li>
         <li class="nav-item">
-            <a class="adm-topbar-action" href="/home">
+            <a class="adm-topbar-action" href="/admin/logs" title="Activity Logs">
+                <i class="fas fa-shield-alt" style="font-size: 11px;"></i>
+                <span class="d-none d-sm-inline">Audit</span>
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="adm-topbar-action" href="/" target="_blank" rel="noopener">
                 <i class="fas fa-external-link-alt" style="font-size: 11px;"></i>
-                <span class="d-none d-sm-inline">Open website</span>
+                <span class="d-none d-sm-inline">Live Site</span>
             </a>
         </li>
         <li class="nav-item">
@@ -198,23 +204,21 @@
         </nav>
 
         <div class="adm-sidebar-footer">
+            <div class="adm-session-meta">
+                <span class="adm-session-id"><%= (typeof adminSession !== 'undefined' && adminSession && adminSession.adminId) ? adminSession.adminId : '9576211749' %></span>
+                <span class="adm-session-role">Super Admin</span>
+            </div>
             <ul class="nav nav-pills nav-sidebar flex-column" role="menu">
+                <li class="nav-item">
+                    <a href="/admin/manager/settings" class="nav-link">
+                        <i class="nav-icon fas fa-user-shield"></i>
+                        <p>Security</p>
+                    </a>
+                </li>
                 <li class="nav-item">
                     <a href="/admin/logout" class="nav-link">
                         <i class="nav-icon fas fa-sign-out-alt"></i>
                         <p>Sign Out</p>
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a href="/" class="nav-link">
-                        <i class="nav-icon fas fa-th"></i>
-                        <p>Switch Portal</p>
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a href="/home" class="nav-link">
-                        <i class="nav-icon fas fa-arrow-left"></i>
-                        <p>User Portal</p>
                     </a>
                 </li>
             </ul>

@@ -169,6 +169,10 @@ const createMockConnection = () => {
       k3d3: "-1",
       k3d5: "-1",
       k3d10: "-1",
+      bs1: "1",
+      bs3: "1",
+      bs5: "1",
+      bs10: "1",
       win_rate: 80,
     },
   ];
@@ -244,6 +248,12 @@ const createMockConnection = () => {
     } else if (/where\s+`?token`?\s*=\s*\?/i.test(sql)) {
       const [token] = params;
       rows = users.filter((user) => user.token === token);
+    } else if (/where\s+`?id_user`?\s*=\s*\?/i.test(sql)) {
+      const [idUser] = params;
+      rows = users.filter((user) => String(user.id_user) === String(idUser));
+    } else if (/where\s+`?id`?\s*=\s*\?/i.test(sql)) {
+      const [idVal] = params;
+      rows = users.filter((user) => Number(user.id) === Number(idVal));
     } else if (/where\s+`?code`?\s*=\s*\?/i.test(sql)) {
       const [code] = params;
       rows = users.filter((user) => user.code === code);
@@ -429,6 +439,26 @@ const createMockConnection = () => {
       const [amount, token] = params;
       const user = users.find((entry) => entry.token === token);
       if (user) user.money = Number(user.money || 0) + Number(amount || 0);
+      return [{ affectedRows: user ? 1 : 0 }, []];
+    }
+    if (/set\s+money\s*=\s*money\s*\+\s*\?\s+where\s+id_user\s*=\s*\?/i.test(sql)) {
+      const [amount, idUser] = params;
+      const user = users.find((entry) => String(entry.id_user) === String(idUser));
+      if (user) user.money = Number(user.money || 0) + Number(amount || 0);
+      return [{ affectedRows: user ? 1 : 0 }, []];
+    }
+    if (/set\s+money\s*=\s*money\s*-\s*\?\s+where\s+id_user\s*=\s*\?/i.test(sql)) {
+      const [amount, idUser] = params;
+      const user = users.find((entry) => String(entry.id_user) === String(idUser));
+      if (user) user.money = Number(user.money || 0) - Number(amount || 0);
+      return [{ affectedRows: user ? 1 : 0 }, []];
+    }
+    if (/set\s+status\s*=\s*(\d+)\s+where\s+id\s*=\s*\?/i.test(sql)) {
+      const statusMatch = sql.match(/set\s+status\s*=\s*(\d+)/i);
+      const nextStatus = Number(statusMatch?.[1] ?? 1);
+      const [id] = params;
+      const user = users.find((entry) => Number(entry.id) === Number(id));
+      if (user) user.status = nextStatus;
       return [{ affectedRows: user ? 1 : 0 }, []];
     }
     if (/set\s+money\s*=\s*money\s*\+\s*\?,\s*roses_f\s*=\s*roses_f\s*\+\s*\?/i.test(sql)) {
@@ -738,11 +768,26 @@ const createMockConnection = () => {
     if (/^\s*select/i.test(sql) && /from\s+minutes_1/i.test(sql) && /sum\(\s*money\s*\)\s+as\s+total/i.test(sql)) {
       return [[{ total: 0 }], []];
     }
+    if (/^\s*select/i.test(sql) && /from\s+(?:minutes_1|result_k3|result_5d|wingo|k3|5d)/i.test(sql) && /count\(\s*(?:\*|id)\s*\)\s+as\s+total/i.test(sql)) {
+      return [[{ total: 0 }], []];
+    }
     if (/^\s*select/i.test(sql) && /from\s+fixed_deposits/i.test(sql)) {
       return [selectFixedDeposits(sql, params), []];
     }
     if (/^\s*select/i.test(sql) && /from\s+admin/i.test(sql)) {
       return [adminRows.map((row) => pickFields(row, sql)), []];
+    }
+    if (/^\s*update\s+`?admin`?\s+set\s+/i.test(sql)) {
+      const setPart = sql.match(/set\s+(.+?)(?:\s+where\s+.*)?$/i)?.[1] || "";
+      const assigns = setPart.split(",").map((a) => a.trim());
+      let pIdx = 0;
+      assigns.forEach((assign) => {
+        const m = assign.match(/^`?([a-z0-9_]+)`?\s*=\s*\?$/i);
+        if (m && pIdx < params.length) {
+          adminRows[0][m[1]] = params[pIdx++];
+        }
+      });
+      return [{ affectedRows: 1 }, []];
     }
     if (/^\s*update\s+`?users`?/i.test(sql)) {
       return updateUsers(sql, params);

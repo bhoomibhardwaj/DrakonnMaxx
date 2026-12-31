@@ -1,6 +1,11 @@
 import connection from "../config/connectDB.js";
 import { REFERRAL_MAX_LEVEL } from "../config/copyGamingPlans.js";
-import { getAdminSessionFromReq, getClientIp, verifySameOriginRequest } from "../utils/adminAuth.js";
+import {
+    getAdminSessionFromReq,
+    getClientIp,
+    verifySameOriginRequest,
+    isOnlyAuthorizedAdminSession,
+} from "../utils/adminAuth.js";
 import { sendTemplateNotification, logAdminAction } from "../utils/platformStore.js";
 import jwt from 'jsonwebtoken'
 import md5 from "md5";
@@ -231,81 +236,80 @@ const settings = async (req, res) => {
 }
 
 
-// Verify authenticated administrator session (RBAC protected)
+// Verify strictly authorized dedicated Super Admin session (no customer cookie bypass)
 const middlewareAdminController = async (req, res, next) => {
+    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, private');
+    res.setHeader('Pragma', 'no-cache');
     const wantsJson = req.path.startsWith('/api/') || String(req.headers.accept || '').includes('application/json');
     if (!verifySameOriginRequest(req)) {
         return res.status(403).json({ status: false, message: 'Invalid request origin.' });
     }
 
-    // 1. Primary path: dedicated signed Admin Portal session cookie
     const adminSession = getAdminSessionFromReq(req);
-    if (adminSession) {
+    if (isOnlyAuthorizedAdminSession(adminSession)) {
         req.adminSession = adminSession;
+        res.locals.adminSession = {
+            adminId: adminSession.adminId,
+            displayName: adminSession.displayName,
+            role: adminSession.role,
+        };
         return next();
     }
 
-    // 2. Secondary path: existing level-1 admin user authenticated via app cookie (when DB connected)
-    const auth = req.cookies.auth;
-    if (auth && !isLocalBypass) {
-        try {
-            const [rows] = await connection.execute('SELECT `token`,`level`,`status`,`phone`,`name_user` FROM `users` WHERE `token` = ? AND veri = 1', [auth]);
-            if (rows && rows[0] && auth == rows[0].token && rows[0].status == 1 && Number(rows[0].level) === 1) {
-                req.adminSession = {
-                    email: rows[0].phone,
-                    displayName: rows[0].name_user || 'Admin',
-                    role: 'admin',
-                };
-                return next();
-            }
-        } catch {}
-    }
-
     if (wantsJson) {
-        return res.status(401).json({ status: false, message: 'Administrator sign-in required.' });
+        return res.status(401).json({ status: false, message: 'Authorized Super Admin sign-in required.' });
     }
     const nextUrl = encodeURIComponent(req.originalUrl || '/admin');
     return res.redirect(`/admin/login?next=${nextUrl}`);
 }
 
+const WINGO_TYPE_MAP = {
+    '1': { game: 'wingo', col: 'wingo1', bs: 'bs1' },
+    '2': { game: 'wingo3', col: 'wingo3', bs: 'bs3' },
+    '3': { game: 'wingo5', col: 'wingo5', bs: 'bs5' },
+    '4': { game: 'wingo10', col: 'wingo10', bs: 'bs10' },
+};
+
 const totalJoin = async (req, res) => {
-    let auth = req.cookies.auth;
-    let typeid = req.body.typeid;
-    if (!typeid) {
-        return res.status(200).json({
-            message: 'Failed',
+    const typeid = String(req.body.typeid || '').trim();
+    const mapped = WINGO_TYPE_MAP[typeid];
+    if (!mapped) {
+        return res.status(400).json({
+            message: 'Invalid game mode.',
             status: false,
-            timeStamp: timeNow,
+            timeStamp: Date.now(),
         });
     }
-    let game = '';
-    if (typeid == '1') game = 'wingo';
-    if (typeid == '2') game = 'wingo3';
-    if (typeid == '3') game = 'wingo5';
-    if (typeid == '4') game = 'wingo10';
-
-    const [rows] = await connection.query('SELECT * FROM users WHERE `token` = ? ', [auth]);
-
-    if (rows.length > 0) {
-        const [wingoall] = await connection.query(`SELECT * FROM minutes_1 WHERE game = "${game}" AND status = 0 AND level = 0 ORDER BY id ASC `, [auth]);
-        const [winGo1] = await connection.execute(`SELECT * FROM wingo WHERE status = 0 AND game = '${game}' ORDER BY id DESC LIMIT 1 `, []);
-        const [winGo10] = await connection.execute(`SELECT * FROM wingo WHERE status != 0 AND game = '${game}' ORDER BY id DESC LIMIT 10 `, []);
-        const [setting] = await connection.execute(`SELECT * FROM admin `, []);
+    try {
+        const [wingoall] = await connection.query(
+            `SELECT * FROM minutes_1 WHERE game = ? AND status = 0 AND level = 0 ORDER BY id ASC`,
+            [mapped.game],
+        );
+        const [winGo1] = await connection.execute(
+            `SELECT * FROM wingo WHERE status = 0 AND game = ? ORDER BY id DESC LIMIT 1`,
+            [mapped.game],
+        );
+        const [winGo10] = await connection.execute(
+            `SELECT * FROM wingo WHERE status != 0 AND game = ? ORDER BY id DESC LIMIT 10`,
+            [mapped.game],
+        );
+        const [setting] = await connection.execute(`SELECT * FROM admin`, []);
 
         return res.status(200).json({
             message: 'Success',
             status: true,
-            datas: wingoall,
-            lotterys: winGo1,
-            list_orders: winGo10,
-            setting: setting,
-            timeStamp: timeNow,
+            datas: Array.isArray(wingoall) ? wingoall : [],
+            lotterys: Array.isArray(winGo1) ? winGo1 : [],
+            list_orders: Array.isArray(winGo10) ? winGo10 : [],
+            setting: Array.isArray(setting) ? setting : [],
+            timeStamp: Date.now(),
         });
-    } else {
-        return res.status(200).json({
-            message: 'Failed',
+    } catch (err) {
+        console.error('totalJoin error:', err?.message || err);
+        return res.status(500).json({
+            message: 'Could not load round data.',
             status: false,
-            timeStamp: timeNow,
+            timeStamp: Date.now(),
         });
     }
 }
@@ -501,61 +505,72 @@ const statistical2 = async (req, res) => {
 }
 
 const changeAdmin = async (req, res) => {
-    let auth = req.cookies.auth;
-    let value = req.body.value;
-    let type = req.body.type;
-    let typeid = req.body.typeid;
+    const rawValue = String(req.body.value ?? '').trim();
+    const type = String(req.body.type || '').trim();
+    const typeid = String(req.body.typeid || '').trim();
+    const mapped = WINGO_TYPE_MAP[typeid];
 
-    if (!value || !type || !typeid) return res.status(200).json({
-        message: 'Failed',
-        status: false,
-        timeStamp: timeNow,
-    });;
-    let game = '';
-    let bs = '';
-    if (typeid == '1') {
-        game = 'wingo1';
-        bs = 'bs1';
+    if (!rawValue || !type || !mapped) {
+        return res.status(400).json({
+            message: 'Valid game mode, type, and value are required.',
+            status: false,
+            timeStamp: Date.now(),
+        });
     }
-    if (typeid == '2') {
-        game = 'wingo3';
-        bs = 'bs3';
-    }
-    if (typeid == '3') {
-        game = 'wingo5';
-        bs = 'bs5';
-    }
-    if (typeid == '4') {
-        game = 'wingo10';
-        bs = 'bs10';
-    }
+
+    const ALLOWED_RESULTS = new Set(['-1', '0', '1', '2', '3', '4', '5', '6', '7', '8', '9']);
     switch (type) {
-        case 'change-wingo1':
-            await connection.query(`UPDATE admin SET ${game} = ? `, [value]);
+        case 'change-wingo1': {
+            if (!ALLOWED_RESULTS.has(rawValue)) {
+                return res.status(400).json({
+                    message: 'Result must be -1 (random) or a digit 0–9.',
+                    status: false,
+                });
+            }
+            await connection.query(`UPDATE admin SET ${mapped.col} = ?`, [rawValue]);
+            await logAdminAction({
+                actor: req.adminSession?.adminId || 'admin',
+                actorRole: req.adminSession?.role || 'super_admin',
+                action: 'wingo_result_override',
+                target: mapped.game,
+                details: `Set next WinGo result (${mapped.col}) to ${rawValue}.`,
+                ip: getClientIp(req),
+            });
             return res.status(200).json({
                 message: 'Editing results successfully',
                 status: true,
-                timeStamp: timeNow,
+                timeStamp: Date.now(),
             });
-            break;
-        case 'change-win_rate':
-            await connection.query(`UPDATE admin SET ${bs} = ? `, [value]);
+        }
+        case 'change-win_rate': {
+            if (!['0', '1', '2'].includes(rawValue) && !/^\d{1,3}$/.test(rawValue)) {
+                return res.status(400).json({
+                    message: 'Invalid win rate setting.',
+                    status: false,
+                });
+            }
+            await connection.query(`UPDATE admin SET ${mapped.bs} = ?`, [rawValue]);
+            await logAdminAction({
+                actor: req.adminSession?.adminId || 'admin',
+                actorRole: req.adminSession?.role || 'super_admin',
+                action: 'wingo_rate_updated',
+                target: mapped.game,
+                details: `Updated win rate (${mapped.bs}) to ${rawValue}.`,
+                ip: getClientIp(req),
+            });
             return res.status(200).json({
                 message: 'Editing win rate successfully',
                 status: true,
-                timeStamp: timeNow,
+                timeStamp: Date.now(),
             });
-            break;
-
+        }
         default:
-            return res.status(200).json({
-                message: 'Failed',
+            return res.status(400).json({
+                message: 'Unsupported action type.',
                 status: false,
-                timeStamp: timeNow,
+                timeStamp: Date.now(),
             });
-            break;
     }
-
 }
 
 function formateT(params) {
@@ -2070,54 +2085,42 @@ const listBet = async (req, res) => {
     });
 }
 
+const D5_COL_MAP = { '1': 'k5d', '3': 'k5d3', '5': 'k5d5', '10': 'k5d10' };
+const K3_COL_MAP = { '1': 'k3d', '3': 'k3d3', '5': 'k3d5', '10': 'k3d10' };
+
 const listOrderOld = async (req, res) => {
-    let { gameJoin } = req.body;
-
-    let checkGame = ['1', '3', '5', '10'].includes(String(gameJoin));
-    if (!checkGame) {
-        return res.status(200).json({
+    const gameKey = String(req.body.gameJoin || '');
+    const join = D5_COL_MAP[gameKey];
+    if (!join) {
+        return res.status(400).json({
             code: 0,
-            msg: "No more data",
-            data: {
-                gameslist: [],
-            },
+            msg: "Invalid game mode",
+            data: { gameslist: [] },
             status: false
         });
     }
-    let game = Number(gameJoin);
+    const game = Number(gameKey);
 
-    let join = '';
-    if (game == 1) join = 'k5d';
-    if (game == 3) join = 'k5d3';
-    if (game == 5) join = 'k5d5';
-    if (game == 10) join = 'k5d10';
-
-    const [k5d] = await connection.query(`SELECT * FROM 5d WHERE status != 0 AND game = '${game}' ORDER BY id DESC LIMIT 10 `);
-    const [period] = await connection.query(`SELECT period FROM 5d WHERE status = 0 AND game = '${game}' ORDER BY id DESC LIMIT 1 `);
-    const [waiting] = await connection.query(`SELECT phone, money, price, amount, bet FROM result_5d WHERE status = 0 AND level = 0 AND game = '${game}' ORDER BY id ASC `);
+    const [k5d] = await connection.query(`SELECT * FROM 5d WHERE status != 0 AND game = ? ORDER BY id DESC LIMIT 10`, [game]);
+    const [period] = await connection.query(`SELECT period FROM 5d WHERE status = 0 AND game = ? ORDER BY id DESC LIMIT 1`, [game]);
+    const [waiting] = await connection.query(`SELECT phone, money, price, amount, bet FROM result_5d WHERE status = 0 AND level = 0 AND game = ? ORDER BY id ASC`, [game]);
     const [settings] = await connection.query(`SELECT ${join} FROM admin`);
-    if (k5d.length == 0) {
+    if (!k5d || k5d.length == 0 || !k5d[0] || !period?.[0]) {
         return res.status(200).json({
             code: 0,
             msg: "No more data",
-            data: {
-                gameslist: [],
-            },
-            status: false
-        });
-    }
-    if (!k5d[0] || !period[0]) {
-        return res.status(200).json({
-            message: 'Error!',
-            status: false
+            data: { gameslist: [] },
+            bet: waiting || [],
+            settings: settings || [],
+            join,
+            period: period?.[0]?.period || '—',
+            status: true
         });
     }
     return res.status(200).json({
         code: 0,
         msg: "Get success",
-        data: {
-            gameslist: k5d,
-        },
+        data: { gameslist: k5d },
         bet: waiting,
         settings: settings,
         join: join,
@@ -2127,53 +2130,38 @@ const listOrderOld = async (req, res) => {
 }
 
 const listOrderOldK3 = async (req, res) => {
-    let { gameJoin } = req.body;
-
-    let checkGame = ['1', '3', '5', '10'].includes(String(gameJoin));
-    if (!checkGame) {
-        return res.status(200).json({
+    const gameKey = String(req.body.gameJoin || '');
+    const join = K3_COL_MAP[gameKey];
+    if (!join) {
+        return res.status(400).json({
             code: 0,
-            msg: "No more data",
-            data: {
-                gameslist: [],
-            },
+            msg: "Invalid game mode",
+            data: { gameslist: [] },
             status: false
         });
     }
-    let game = Number(gameJoin);
+    const game = Number(gameKey);
 
-    let join = '';
-    if (game == 1) join = 'k3d';
-    if (game == 3) join = 'k3d3';
-    if (game == 5) join = 'k3d5';
-    if (game == 10) join = 'k3d10';
-
-    const [k5d] = await connection.query(`SELECT * FROM k3 WHERE status != 0 AND game = '${game}' ORDER BY id DESC LIMIT 10 `);
-    const [period] = await connection.query(`SELECT period FROM k3 WHERE status = 0 AND game = '${game}' ORDER BY id DESC LIMIT 1 `);
-    const [waiting] = await connection.query(`SELECT phone, money, price, typeGame, amount, bet FROM result_k3 WHERE status = 0 AND level = 0 AND game = '${game}' ORDER BY id ASC `);
+    const [k3Rows] = await connection.query(`SELECT * FROM k3 WHERE status != 0 AND game = ? ORDER BY id DESC LIMIT 10`, [game]);
+    const [period] = await connection.query(`SELECT period FROM k3 WHERE status = 0 AND game = ? ORDER BY id DESC LIMIT 1`, [game]);
+    const [waiting] = await connection.query(`SELECT phone, money, price, typeGame, amount, bet FROM result_k3 WHERE status = 0 AND level = 0 AND game = ? ORDER BY id ASC`, [game]);
     const [settings] = await connection.query(`SELECT ${join} FROM admin`);
-    if (k5d.length == 0) {
+    if (!k3Rows || k3Rows.length == 0 || !k3Rows[0] || !period?.[0]) {
         return res.status(200).json({
             code: 0,
             msg: "No more data",
-            data: {
-                gameslist: [],
-            },
-            status: false
-        });
-    }
-    if (!k5d[0] || !period[0]) {
-        return res.status(200).json({
-            message: 'Error!',
-            status: false
+            data: { gameslist: [] },
+            bet: waiting || [],
+            settings: settings || [],
+            join,
+            period: period?.[0]?.period || '—',
+            status: true
         });
     }
     return res.status(200).json({
         code: 0,
         msg: "Get Success",
-        data: {
-            gameslist: k5d,
-        },
+        data: { gameslist: k3Rows },
         bet: waiting,
         settings: settings,
         join: join,
@@ -2183,53 +2171,57 @@ const listOrderOldK3 = async (req, res) => {
 }
 
 const editResult = async (req, res) => {
-    let { game, list } = req.body;
+    const gameKey = String(req.body.game || '');
+    const list = String(req.body.list ?? '').trim();
+    const join = D5_COL_MAP[gameKey];
 
-    if (!list || !game) {
-        return res.status(200).json({
-            message: 'ERROR!!!',
+    if (!join || !list || (list !== '-1' && !/^[0-9|,\s]{1,64}$/.test(list))) {
+        return res.status(400).json({
+            message: 'Enter a valid 5D game mode and result (-1 or digits).',
             status: false
         });
     }
 
-    let join = '';
-    if (game == 1) join = 'k5d';
-    if (game == 3) join = 'k5d3';
-    if (game == 5) join = 'k5d5';
-    if (game == 10) join = 'k5d10';
-
-    const sql = `UPDATE admin SET ${join} = ?`;
-    await connection.execute(sql, [list]);
+    await connection.execute(`UPDATE admin SET ${join} = ?`, [list]);
+    await logAdminAction({
+        actor: req.adminSession?.adminId || 'admin',
+        actorRole: req.adminSession?.role || 'super_admin',
+        action: 'd5_result_override',
+        target: join,
+        details: `Set 5D next result queue (${join}) to ${list}.`,
+        ip: getClientIp(req),
+    });
     return res.status(200).json({
-        message: 'Editing is successful',//Register Sucess
+        message: 'Editing is successful',
         status: true
     });
-
 }
 
 const editResult2 = async (req, res) => {
-    let { game, list } = req.body;
+    const gameKey = String(req.body.game || '');
+    const list = String(req.body.list ?? '').trim();
+    const join = K3_COL_MAP[gameKey];
 
-    if (!list || !game) {
-        return res.status(200).json({
-            message: 'ERROR!!!',
+    if (!join || !list || (list !== '-1' && !/^[1-6|,\s]{1,64}$/.test(list))) {
+        return res.status(400).json({
+            message: 'Enter a valid K3 game mode and dice result (-1 or dice digits 1–6).',
             status: false
         });
     }
 
-    let join = '';
-    if (game == 1) join = 'k3d';
-    if (game == 3) join = 'k3d3';
-    if (game == 5) join = 'k3d5';
-    if (game == 10) join = 'k3d10';
-
-    const sql = `UPDATE admin SET ${join} = ?`;
-    await connection.execute(sql, [list]);
+    await connection.execute(`UPDATE admin SET ${join} = ?`, [list]);
+    await logAdminAction({
+        actor: req.adminSession?.adminId || 'admin',
+        actorRole: req.adminSession?.role || 'super_admin',
+        action: 'k3_result_override',
+        target: join,
+        details: `Set K3 next result queue (${join}) to ${list}.`,
+        ip: getClientIp(req),
+    });
     return res.status(200).json({
-        message: 'Editing is successful',//Register Sucess
+        message: 'Editing is successful',
         status: true
     });
-
 }
 
 const CreatedSalary = async (req, res) => {

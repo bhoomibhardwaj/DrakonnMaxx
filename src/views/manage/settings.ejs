@@ -149,7 +149,7 @@
                     <div class="adm-card-header">
                         <div>
                             <h2 class="adm-card-title">Admin Security & Profile Password</h2>
-                            <p class="adm-card-desc">Update your administrator display name or rotate your sign-in password</p>
+                            <p class="adm-card-desc">Authorized Admin ID: <span class="adm-mono" style="color: var(--adm-primary-light);">9576211749</span> · Password is overridden whenever <code>ADMIN_PASSWORD</code> is set in server secrets.</p>
                         </div>
                     </div>
                     <div class="adm-card-body">
@@ -157,7 +157,7 @@
                         <form id="adminSecurityForm">
                             <div class="adm-field">
                                 <label class="adm-label" for="secDisplayName">Display name (optional)</label>
-                                <input type="text" class="adm-input" id="secDisplayName" placeholder="Drakon Administrator">
+                                <input type="text" class="adm-input" id="secDisplayName" placeholder="Drakon Super Admin">
                             </div>
                             <div class="adm-field">
                                 <label class="adm-label" for="secCurrentPassword">Current password</label>
@@ -185,21 +185,21 @@
             data: "data",
             dataType: "json",
             success: function (response) {
-                let bank = response.datas[0];
-                let momo = response.momo;
-                $('#edit-momo-name_bank').val(momo.bank_name);
-                $('#edit-momo-name').val(momo.username);
-                $('#edit-momo-info').val(momo.upi_id);
-                $('#edit-momo-qr').val(momo.usdt_wallet_address);
+                let bank = (Array.isArray(response?.datas) && response.datas[0]) || {};
+                let momo = response?.momo || {};
+                let settingsRow = (Array.isArray(response?.settings) && response.settings[0]) || {};
+                $('#edit-momo-name_bank').val(momo.bank_name || '');
+                $('#edit-momo-name').val(momo.username || '');
+                $('#edit-momo-info').val(momo.upi_id || '');
+                $('#edit-momo-qr').val(momo.usdt_wallet_address || '');
 
-                $('#edit-banking-name_bank').val(bank.name_bank);
-                $('#edit-banking-name').val(bank.name_user);
-                $('#edit-banking-info').val(bank.stk);
-                // $('#edit-momo-qr').val(momo.qr_code_image);
+                $('#edit-banking-name_bank').val(bank.name_bank || '');
+                $('#edit-banking-name').val(bank.name_user || '');
+                $('#edit-banking-info').val(bank.stk || '');
 
-                $('#telegram').val(response.settings[0].telegram);
-                $('#cskh').val(response.settings[0].cskh);
-                $('#myapp_web').val(response.settings[0].app);
+                $('#telegram').val(settingsRow.telegram || '');
+                $('#cskh').val(settingsRow.cskh || '');
+                $('#myapp_web').val(settingsRow.app || '');
             }
         });
     </script>
@@ -402,7 +402,7 @@
             try {
                 const res = await fetch('/api/admin/profile/password', {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
+                    headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
                     body: JSON.stringify({
                         displayName: document.getElementById('secDisplayName').value.trim(),
                         currentPassword: document.getElementById('secCurrentPassword').value,

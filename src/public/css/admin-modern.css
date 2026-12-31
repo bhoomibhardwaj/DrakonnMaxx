@@ -888,3 +888,233 @@ body {
     scroll-behavior: auto !important;
   }
 }
+
+/* =====================================================================
+   Drakon Maxx Dark-Gold Glassmorphism Console Enhancements
+   ===================================================================== */
+html,
+body {
+  background-color: #06070b !important;
+  background-image:
+    radial-gradient(circle at 12% 0%, rgba(212, 166, 70, 0.14), transparent 34%),
+    radial-gradient(circle at 92% 96%, rgba(180, 126, 36, 0.10), transparent 38%),
+    linear-gradient(160deg, #05060a 0%, #090c14 55%, #08070c 100%) !important;
+  background-attachment: fixed !important;
+}
+
+.main-header.navbar {
+  background: rgba(9, 12, 20, 0.72) !important;
+  backdrop-filter: blur(20px) saturate(140%) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(140%) !important;
+  border-bottom: 1px solid rgba(212, 166, 70, 0.18) !important;
+}
+
+.main-sidebar {
+  background: linear-gradient(180deg, rgba(10, 13, 21, 0.92) 0%, rgba(7, 9, 14, 0.96) 100%) !important;
+  backdrop-filter: blur(22px) !important;
+  -webkit-backdrop-filter: blur(22px) !important;
+  border-right: 1px solid rgba(212, 166, 70, 0.16) !important;
+}
+
+.adm-session-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px 12px 10px;
+  margin-bottom: 6px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.adm-session-id {
+  font-family: var(--adm-font-mono);
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--adm-primary-light);
+  letter-spacing: 0.03em;
+}
+
+.adm-session-role {
+  font-size: 11px;
+  color: var(--adm-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.adm-card,
+.adm-kpi-card {
+  background: linear-gradient(155deg, rgba(19, 24, 36, 0.72) 0%, rgba(11, 14, 22, 0.80) 100%) !important;
+  backdrop-filter: blur(18px) saturate(135%) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(135%) !important;
+  border: 1px solid rgba(212, 166, 70, 0.18) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 232, 179, 0.08), 0 16px 40px rgba(0, 0, 0, 0.36) !important;
+}
+
+.adm-kpi-card:hover {
+  border-color: rgba(212, 166, 70, 0.36) !important;
+}
+
+.adm-kpi-value {
+  font-variant-numeric: tabular-nums;
+}
+
+.adm-search-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.adm-search-input {
+  flex: 1 1 240px;
+  min-width: 180px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(6, 8, 13, 0.68);
+  color: var(--adm-text);
+  font-size: 13.5px;
+  outline: none;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.adm-search-input:focus {
+  border-color: var(--adm-primary);
+  box-shadow: 0 0 0 3px rgba(212, 166, 70, 0.16);
+}
+
+.adm-select {
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(6, 8, 13, 0.72);
+  color: var(--adm-text);
+  font-size: 13px;
+  outline: none;
+}
+
+.adm-select:focus {
+  border-color: var(--adm-primary);
+}
+
+/* Harmonize legacy AdminLTE cards, tables, forms & info-boxes inside Admin Portal */
+.content-wrapper .card {
+  background: linear-gradient(155deg, rgba(19, 24, 36, 0.74) 0%, rgba(11, 14, 22, 0.82) 100%) !important;
+  backdrop-filter: blur(18px) !important;
+  -webkit-backdrop-filter: blur(18px) !important;
+  border: 1px solid rgba(212, 166, 70, 0.18) !important;
+  border-radius: 14px !important;
+  color: var(--adm-text) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 232, 179, 0.08), 0 16px 36px rgba(0, 0, 0, 0.34) !important;
+}
+
+.content-wrapper .card-header {
+  background: rgba(255, 255, 255, 0.02) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+  color: var(--adm-text) !important;
+}
+
+.content-wrapper .card-title {
+  font-family: var(--adm-font-display);
+  font-weight: 600;
+  color: var(--adm-primary-light) !important;
+}
+
+.content-wrapper .card-footer {
+  background: rgba(255, 255, 255, 0.015) !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
+}
+
+.content-wrapper .table {
+  color: var(--adm-text) !important;
+  background: transparent !important;
+}
+
+.content-wrapper .table thead th {
+  background: rgba(212, 166, 70, 0.06) !important;
+  border-color: rgba(255, 255, 255, 0.08) !important;
+  color: var(--adm-text-secondary) !important;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.content-wrapper .table td,
+.content-wrapper .table th {
+  border-color: rgba(255, 255, 255, 0.07) !important;
+  vertical-align: middle;
+}
+
+.content-wrapper .table-striped tbody tr:nth-of-type(odd) {
+  background: rgba(255, 255, 255, 0.02) !important;
+}
+
+.content-wrapper .table-hover tbody tr:hover {
+  background: rgba(212, 166, 70, 0.06) !important;
+}
+
+.content-wrapper .info-box {
+  background: linear-gradient(155deg, rgba(19, 24, 36, 0.78) 0%, rgba(11, 14, 22, 0.86) 100%) !important;
+  border: 1px solid rgba(212, 166, 70, 0.22) !important;
+  border-radius: 14px !important;
+  color: var(--adm-text) !important;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.32) !important;
+  cursor: pointer;
+  transition: transform 0.14s ease, border-color 0.14s ease;
+}
+
+.content-wrapper .info-box:hover {
+  border-color: rgba(212, 166, 70, 0.48) !important;
+  transform: translateY(-2px);
+}
+
+.content-wrapper .info-box-text,
+.content-wrapper .info-box-number {
+  color: var(--adm-text) !important;
+}
+
+.content-wrapper .form-control,
+.content-wrapper select.form-control {
+  background: rgba(6, 8, 13, 0.72) !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  color: var(--adm-text) !important;
+  border-radius: 10px !important;
+}
+
+.content-wrapper .form-control:focus {
+  border-color: var(--adm-primary) !important;
+  box-shadow: 0 0 0 3px rgba(212, 166, 70, 0.18) !important;
+}
+
+.content-wrapper .bg-light,
+.content-wrapper .bg-white {
+  background: rgba(15, 20, 32, 0.78) !important;
+  color: var(--adm-text) !important;
+}
+
+.content-wrapper .modal-content {
+  background: #0d111a !important;
+  border: 1px solid rgba(212, 166, 70, 0.3) !important;
+  color: var(--adm-text) !important;
+}
+
+.adm-filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 18px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+@media (max-width: 768px) {
+  .content-wrapper {
+    padding: 14px 12px 28px !important;
+  }
+  .adm-main-grid,
+  .adm-two-col {
+    grid-template-columns: 1fr !important;
+  }
+}

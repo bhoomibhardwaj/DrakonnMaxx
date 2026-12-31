@@ -1,9 +1,13 @@
 import crypto from "node:crypto";
 
 const ADMIN_COOKIE_NAME = "drakon_admin_session";
+const DEFAULT_ADMIN_ID = "9576211749";
 const SESSION_TTL_MS = 12 * 60 * 60 * 1000; // 12 hours
 const LOGIN_WINDOW_MS = 15 * 60 * 1000; // 15 minutes
 const LOGIN_MAX_ATTEMPTS = 12;
+
+export const getConfiguredAdminId = () =>
+  String(process.env.ADMIN_ID || DEFAULT_ADMIN_ID).trim();
 
 const SESSION_SECRET =
   process.env.ADMIN_SESSION_SECRET ||
@@ -123,13 +127,15 @@ const verifyTokenSignature = (token) => {
   return safeEqualString(sig, expected) ? sessionId : null;
 };
 
-export const createAdminSession = ({ email, displayName, role = "super_admin", ip = "" }) => {
+export const createAdminSession = ({ adminId, email, displayName, role = "super_admin", ip = "" }) => {
   const sessionId = crypto.randomBytes(24).toString("hex");
   const now = Date.now();
+  const normalizedId = String(adminId || getConfiguredAdminId()).trim();
   const session = {
     id: sessionId,
-    email: String(email || "growwhite786@gmail.com"),
-    displayName: String(displayName || "Administrator"),
+    adminId: normalizedId,
+    email: String(email || normalizedId),
+    displayName: String(displayName || "Super Admin"),
     role: String(role || "super_admin"),
     ip,
     createdAt: now,
@@ -203,9 +209,14 @@ export const verifySameOriginRequest = (req) => {
   }
 };
 
-export const hasRole = (session, allowedRoles = ["super_admin", "admin"]) => {
+export const hasRole = (session, allowedRoles = ["super_admin"]) => {
   if (!session) return false;
   return allowedRoles.includes(session.role);
+};
+
+export const isOnlyAuthorizedAdminSession = (session) => {
+  if (!session || session.role !== "super_admin") return false;
+  return safeEqualString(String(session.adminId || "").trim(), getConfiguredAdminId());
 };
 
 export const sanitizeRedirectPath = (value, fallback = "/admin") => {
@@ -215,4 +226,4 @@ export const sanitizeRedirectPath = (value, fallback = "/admin") => {
   return path;
 };
 
-export { ADMIN_COOKIE_NAME };
+export { ADMIN_COOKIE_NAME, DEFAULT_ADMIN_ID };

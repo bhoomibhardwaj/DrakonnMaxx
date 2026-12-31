@@ -1,5 +1,5 @@
 import connection from "../config/connectDB.js";
-import { hashPassword, verifyPassword, safeEqualString } from "./adminAuth.js";
+import { hashPassword, verifyPassword, safeEqualString, getConfiguredAdminId } from "./adminAuth.js";
 
 const isMockDb = () => (process.env.SKIP_DB || "").toString().trim().toLowerCase() === "true";
 
@@ -282,27 +282,33 @@ export const ensurePlatformSchema = async () => {
 };
 
 // ---------------- Admin Credentials & Setup ----------------
-export const getAdminCredentialStatus = async () => {
-  const envPasscode = String(process.env.ADMIN_PASSCODE || "").trim();
-  const envEmail = String(process.env.ADMIN_EMAIL || "growwhite786@gmail.com").trim().toLowerCase();
+const getConfiguredAdminPassword = () =>
+  String(process.env.ADMIN_PASSWORD || process.env.ADMIN_PASSCODE || "").trim();
 
-  if (envPasscode) {
+export const getAdminCredentialStatus = async () => {
+  const adminId = getConfiguredAdminId();
+  const envPassword = getConfiguredAdminPassword();
+
+  if (envPassword) {
     return {
       configured: true,
       source: "env",
-      email: envEmail,
-      displayName: "Administrator",
+      adminId,
+      email: adminId,
+      displayName: "Drakon Super Admin",
       role: "super_admin",
     };
   }
 
   if (isMockDb()) {
+    const claimed = Boolean(mem.adminCreds?.passwordHash);
     return {
-      configured: Boolean(mem.adminCreds?.passwordHash),
-      source: mem.adminCreds?.passwordHash ? "claimed" : "none",
-      email: mem.adminCreds?.email || envEmail,
-      displayName: mem.adminCreds?.displayName || "Administrator",
-      role: mem.adminCreds?.role || "super_admin",
+      configured: claimed,
+      source: claimed ? "claimed" : "none",
+      adminId,
+      email: adminId,
+      displayName: mem.adminCreds?.displayName || "Drakon Super Admin",
+      role: "super_admin",
     };
   }
 
@@ -314,68 +320,95 @@ export const getAdminCredentialStatus = async () => {
     return {
       configured: true,
       source: "claimed",
-      email: rows[0].email,
-      displayName: rows[0].display_name || "Administrator",
-      role: rows[0].role || "super_admin",
+      adminId,
+      email: adminId,
+      displayName: rows[0].display_name || "Drakon Super Admin",
+      role: "super_admin",
     };
   }
-  return { configured: false, source: "none", email: envEmail, displayName: "Administrator", role: "super_admin" };
+  return {
+    configured: false,
+    source: "none",
+    adminId,
+    email: adminId,
+    displayName: "Drakon Super Admin",
+    role: "super_admin",
+  };
 };
 
-export const claimFirstRunAdmin = async ({ email, displayName, password }) => {
+export const claimFirstRunAdmin = async ({ adminId, displayName, password }) => {
+  const expectedAdminId = getConfiguredAdminId();
+  const submittedId = String(adminId || "").trim();
+  if (!submittedId || !safeEqualString(submittedId, expectedAdminId)) {
+    return { ok: false, reason: "invalid_admin_id" };
+  }
+
   const status = await getAdminCredentialStatus();
   if (status.configured) {
     return { ok: false, reason: "already_configured" };
   }
-  const cleanEmail = String(email || "growwhite786@gmail.com").trim().toLowerCase().slice(0, 191);
-  const cleanName = String(displayName || "Administrator").trim().slice(0, 120) || "Administrator";
+
+  const cleanName = String(displayName || "Drakon Super Admin").trim().slice(0, 120) || "Drakon Super Admin";
   const passwordHash = hashPassword(password);
   const now = Date.now();
 
   if (isMockDb()) {
     if (mem.adminCreds?.passwordHash) return { ok: false, reason: "already_configured" };
-    mem.adminCreds = { id: 1, email: cleanEmail, displayName: cleanName, role: "super_admin", passwordHash, updatedAt: now };
-    return { ok: true, email: cleanEmail, displayName: cleanName, role: "super_admin" };
+    mem.adminCreds = {
+      id: 1,
+      adminId: expectedAdminId,
+      email: expectedAdminId,
+      displayName: cleanName,
+      role: "super_admin",
+      passwordHash,
+      updatedAt: now,
+    };
+    return { ok: true, adminId: expectedAdminId, email: expectedAdminId, displayName: cleanName, role: "super_admin" };
   }
 
   await ensurePlatformSchema();
   const [res] = await connection.execute(
     `INSERT IGNORE INTO dm_admin_credentials (id, email, display_name, role, password_hash, updated_at) VALUES (1, ?, ?, 'super_admin', ?, ?)`,
-    [cleanEmail, cleanName, passwordHash, now],
+    [expectedAdminId, cleanName, passwordHash, now],
   );
   if (!Number(res?.affectedRows || 0)) {
     return { ok: false, reason: "already_configured" };
   }
-  return { ok: true, email: cleanEmail, displayName: cleanName, role: "super_admin" };
+  return { ok: true, adminId: expectedAdminId, email: expectedAdminId, displayName: cleanName, role: "super_admin" };
 };
 
-export const verifyAdminLogin = async ({ email, password }) => {
-  const envPasscode = String(process.env.ADMIN_PASSCODE || "").trim();
-  const envEmail = String(process.env.ADMIN_EMAIL || "").trim().toLowerCase();
-  const cleanEmail = String(email || "").trim().toLowerCase();
+export const verifyAdminLogin = async ({ adminId, email, password }) => {
+  const expectedAdminId = getConfiguredAdminId();
+  const submittedId = String(adminId ?? email ?? "").trim();
+  const submittedPassword = String(password || "");
 
-  // Configured ADMIN_PASSCODE always overrides any claimed fallback hash
-  if (envPasscode) {
-    const emailOk = !envEmail || cleanEmail === envEmail;
-    const passOk = safeEqualString(password, envPasscode);
-    if (!emailOk || !passOk) return { ok: false };
+  // Reject any identifier that does not strictly match the single authorized Admin ID
+  if (!submittedId || !safeEqualString(submittedId, expectedAdminId)) {
+    return { ok: false };
+  }
+
+  // Configured ADMIN_PASSWORD (or legacy ADMIN_PASSCODE) always overrides any claimed fallback hash
+  const envPassword = getConfiguredAdminPassword();
+  if (envPassword) {
+    if (!safeEqualString(submittedPassword, envPassword)) return { ok: false };
     return {
       ok: true,
-      email: envEmail || cleanEmail || "growwhite786@gmail.com",
-      displayName: "Administrator",
+      adminId: expectedAdminId,
+      email: expectedAdminId,
+      displayName: "Drakon Super Admin",
       role: "super_admin",
     };
   }
 
   if (isMockDb()) {
     if (!mem.adminCreds?.passwordHash) return { ok: false, needsSetup: true };
-    if (cleanEmail && mem.adminCreds.email && cleanEmail !== mem.adminCreds.email) return { ok: false };
-    if (!verifyPassword(password, mem.adminCreds.passwordHash)) return { ok: false };
+    if (!verifyPassword(submittedPassword, mem.adminCreds.passwordHash)) return { ok: false };
     return {
       ok: true,
-      email: mem.adminCreds.email,
-      displayName: mem.adminCreds.displayName,
-      role: mem.adminCreds.role,
+      adminId: expectedAdminId,
+      email: expectedAdminId,
+      displayName: mem.adminCreds.displayName || "Drakon Super Admin",
+      role: "super_admin",
     };
   }
 
@@ -384,27 +417,27 @@ export const verifyAdminLogin = async ({ email, password }) => {
     `SELECT email, display_name, role, password_hash FROM dm_admin_credentials WHERE id = 1 LIMIT 1`,
   );
   if (!rows || !rows[0]?.password_hash) return { ok: false, needsSetup: true };
-  if (cleanEmail && rows[0].email && cleanEmail !== String(rows[0].email).toLowerCase()) return { ok: false };
-  if (!verifyPassword(password, rows[0].password_hash)) return { ok: false };
+  if (!verifyPassword(submittedPassword, rows[0].password_hash)) return { ok: false };
   return {
     ok: true,
-    email: rows[0].email,
-    displayName: rows[0].display_name || "Administrator",
-    role: rows[0].role || "super_admin",
+    adminId: expectedAdminId,
+    email: expectedAdminId,
+    displayName: rows[0].display_name || "Drakon Super Admin",
+    role: "super_admin",
   };
 };
 
 export const updateAdminPassword = async ({ currentPassword, newPassword, displayName }) => {
   const status = await getAdminCredentialStatus();
   if (status.source === "env") {
-    return { ok: false, message: "Password is managed via the ADMIN_PASSCODE environment secret." };
+    return { ok: false, message: "Password is managed via the ADMIN_PASSWORD environment secret." };
   }
-  const verified = await verifyAdminLogin({ email: status.email, password: currentPassword });
+  const verified = await verifyAdminLogin({ adminId: status.adminId, password: currentPassword });
   if (!verified.ok) {
     return { ok: false, message: "Current password is incorrect." };
   }
   const newHash = hashPassword(newPassword);
-  const cleanName = String(displayName || status.displayName || "Administrator").trim().slice(0, 120);
+  const cleanName = String(displayName || status.displayName || "Drakon Super Admin").trim().slice(0, 120);
   const now = Date.now();
 
   if (isMockDb()) {

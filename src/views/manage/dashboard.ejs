@@ -82,6 +82,26 @@
       <!-- Secondary Operations Summary Strip -->
       <section class="adm-kpi-grid" aria-label="Operations summary">
         <div class="adm-kpi-card">
+          <p class="adm-kpi-label">Wallet balance</p>
+          <p class="adm-kpi-value" id="kpiWalletTotal">—</p>
+          <p class="adm-kpi-meta">
+            <span id="kpiNetFlow">Net flow: ₹0</span>
+            <span class="sep">·</span>
+            <a href="/admin/transactions" style="color: var(--adm-primary-light); text-decoration: none;">Ledger</a>
+          </p>
+        </div>
+
+        <div class="adm-kpi-card">
+          <p class="adm-kpi-label">Game rounds</p>
+          <p class="adm-kpi-value" id="kpiTotalRounds">—</p>
+          <p class="adm-kpi-meta">
+            <span id="kpiRoundsBreakdown">WinGo · 5D · K3</span>
+            <span class="sep">·</span>
+            <a href="/admin/games" style="color: var(--adm-primary-light); text-decoration: none;">Games</a>
+          </p>
+        </div>
+
+        <div class="adm-kpi-card">
           <p class="adm-kpi-label">Open support tickets</p>
           <p class="adm-kpi-value" id="kpiOpenTickets">—</p>
           <p class="adm-kpi-meta">
@@ -95,23 +115,9 @@
           <p class="adm-kpi-label">Active promotions</p>
           <p class="adm-kpi-value" id="kpiActivePromos">—</p>
           <p class="adm-kpi-meta">
-            <a href="/admin/promotions" style="color: var(--adm-primary-light); text-decoration: none;">Manage campaigns</a>
-          </p>
-        </div>
-
-        <div class="adm-kpi-card">
-          <p class="adm-kpi-label">Recent notifications</p>
-          <p class="adm-kpi-value" id="kpiNotifCount">—</p>
-          <p class="adm-kpi-meta">
-            <a href="/admin/notifications" style="color: var(--adm-primary-light); text-decoration: none;">Notifications centre</a>
-          </p>
-        </div>
-
-        <div class="adm-kpi-card">
-          <p class="adm-kpi-label">Recorded admin actions</p>
-          <p class="adm-kpi-value" id="kpiLogCount">—</p>
-          <p class="adm-kpi-meta">
-            <a href="/admin/logs" style="color: var(--adm-primary-light); text-decoration: none;">Audit logs</a>
+            <span id="kpiNotifCount">0 alerts</span>
+            <span class="sep">·</span>
+            <span id="kpiLogCount">0 logs</span>
           </p>
         </div>
       </section>
@@ -217,7 +223,10 @@
             <h2 class="adm-card-title">Members directory</h2>
             <p class="adm-card-desc">Recently registered accounts and live wallet balances</p>
           </div>
-          <a href="/admin/manager/members" class="adm-btn adm-btn-secondary adm-btn-sm">Open full list</a>
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+            <input type="text" id="dashMemberSearch" class="adm-search-input" style="flex:0 1 220px;padding:7px 12px;font-size:12.5px;" placeholder="Filter members…">
+            <a href="/admin/manager/members" class="adm-btn adm-btn-secondary adm-btn-sm">Open full list</a>
+          </div>
         </div>
         <div class="adm-table-wrap">
           <table class="adm-table">
@@ -383,11 +392,17 @@
       const renderSummaryPanels = (summary) => {
         const notifs = Array.isArray(summary.notifications) ? summary.notifications : [];
         const logs = Array.isArray(summary.recentLogs) ? summary.recentLogs : [];
+        const a = summary.analytics || {};
+        document.getElementById('kpiWalletTotal').textContent = fmtMoney(a.totalWalletBalance || 0);
+        document.getElementById('kpiNetFlow').textContent = `Net flow: ${fmtMoney(a.netCashFlow || 0)}`;
+        const rounds = a.rounds || {};
+        document.getElementById('kpiTotalRounds').textContent = Number(rounds.total || 0).toLocaleString('en-IN');
+        document.getElementById('kpiRoundsBreakdown').textContent = `WG ${Number(rounds.wingo || 0)} · 5D ${Number(rounds.d5 || 0)} · K3 ${Number(rounds.k3 || 0)}`;
         document.getElementById('kpiOpenTickets').textContent = Number(summary.unreadTickets || 0).toLocaleString('en-IN');
         document.getElementById('kpiTotalTickets').textContent = `${Number(summary.totalTickets || 0)} total`;
         document.getElementById('kpiActivePromos').textContent = Number(summary.activePromotions || 0).toLocaleString('en-IN');
-        document.getElementById('kpiNotifCount').textContent = notifs.length.toLocaleString('en-IN');
-        document.getElementById('kpiLogCount').textContent = logs.length.toLocaleString('en-IN');
+        document.getElementById('kpiNotifCount').textContent = `${notifs.length} alerts`;
+        document.getElementById('kpiLogCount').textContent = `${logs.length} logs`;
 
         const notifEl = document.getElementById('admRecentNotifs');
         if (!notifs.length) {
@@ -483,6 +498,16 @@
           document.getElementById('admMembersBody').innerHTML = `<tr><td colspan="7" style="text-align:center;color:var(--adm-danger);padding:24px;">Unable to load dashboard data. Please try refreshing.</td></tr>`;
         }
       };
+
+      const memberSearch = document.getElementById('dashMemberSearch');
+      if (memberSearch) {
+        memberSearch.addEventListener('input', () => {
+          const q = memberSearch.value.trim().toLowerCase();
+          document.querySelectorAll('#admMembersBody tr').forEach((tr) => {
+            tr.style.display = !q || tr.textContent.toLowerCase().includes(q) ? '' : 'none';
+          });
+        });
+      }
 
       document.getElementById('admRefreshBtn').addEventListener('click', () => {
         loadDashboard();

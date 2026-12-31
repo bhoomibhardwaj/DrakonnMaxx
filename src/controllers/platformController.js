@@ -15,6 +15,7 @@ import {
 } from "../utils/reportMailer.js";
 import {
   getClientIp,
+  getConfiguredAdminId,
   checkLoginRateLimit,
   recordFailedLogin,
   clearLoginAttempts,
@@ -25,6 +26,7 @@ import {
   clearAdminSessionCookie,
   verifySameOriginRequest,
   sanitizeRedirectPath,
+  isOnlyAuthorizedAdminSession,
 } from "../utils/adminAuth.js";
 import {
   NOTIFICATION_CATEGORIES,
@@ -78,26 +80,32 @@ const resolveCurrentUser = async (req) => {
 
 // ---------------- Admin Auth Pages & Endpoints ----------------
 export const adminLoginPage = async (req, res) => {
+  res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, private");
   const session = getAdminSessionFromReq(req);
-  if (session) return res.redirect("/admin");
+  if (isOnlyAuthorizedAdminSession(session)) return res.redirect("/admin");
   const status = await getAdminCredentialStatus();
   const nextPath = sanitizeRedirectPath(req.query.next, "/admin");
   return res.render("manage/login.ejs", {
     needsSetup: !status.configured,
-    adminEmail: status.email || "growwhite786@gmail.com",
+    adminId: status.adminId || getConfiguredAdminId(),
+    passwordSource: status.source,
     nextPath,
   });
 };
 
 export const adminAuthStatus = async (req, res) => {
+  res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, private");
   const session = getAdminSessionFromReq(req);
+  const authorized = isOnlyAuthorizedAdminSession(session);
   const status = await getAdminCredentialStatus();
   return res.status(200).json({
     status: true,
-    authenticated: Boolean(session),
+    authenticated: authorized,
     needsSetup: !status.configured,
     source: status.source,
-    admin: session ? { email: session.email, displayName: session.displayName, role: session.role } : null,
+    admin: authorized
+      ? { adminId: session.adminId, displayName: session.displayName, role: session.role }
+      : null,
   });
 };
 
@@ -110,10 +118,12 @@ export const adminSetupSubmit = async (req, res) => {
   if (!rate.allowed) {
     return res.status(429).json({ status: false, message: `Too many attempts. Try again in ${rate.retryAfterSec}s.` });
   }
-  const { email, displayName, password, confirmPassword } = req.body || {};
-  const cleanEmail = String(email || "growwhite786@gmail.com").trim().toLowerCase();
-  if (!cleanEmail.includes("@") || cleanEmail.length > 191) {
-    return res.status(400).json({ status: false, message: "Enter a valid administrator email address." });
+  const { adminId, displayName, password, confirmPassword } = req.body || {};
+  const submittedId = String(adminId || "").trim();
+  const expectedId = getConfiguredAdminId();
+  if (!submittedId || submittedId !== expectedId) {
+    recordFailedLogin(ip);
+    return res.status(403).json({ status: false, message: "Only the authorized Admin ID can initialize this portal." });
   }
   if (String(password || "").length < 8) {
     return res.status(400).json({ status: false, message: "Password must be at least 8 characters." });
@@ -122,31 +132,35 @@ export const adminSetupSubmit = async (req, res) => {
     return res.status(400).json({ status: false, message: "Passwords do not match." });
   }
 
-  const claimed = await claimFirstRunAdmin({ email: cleanEmail, displayName, password });
+  const claimed = await claimFirstRunAdmin({ adminId: submittedId, displayName, password });
   if (!claimed.ok) {
+    if (claimed.reason === "invalid_admin_id") {
+      return res.status(403).json({ status: false, message: "Only the authorized Admin ID can initialize this portal." });
+    }
     return res.status(409).json({ status: false, message: "Administrator account is already configured. Please sign in." });
   }
 
   clearLoginAttempts(ip);
   const { token, session } = createAdminSession({
-    email: claimed.email,
+    adminId: claimed.adminId,
+    email: claimed.adminId,
     displayName: claimed.displayName,
-    role: claimed.role,
+    role: "super_admin",
     ip,
   });
   setAdminSessionCookie(res, token, req);
   await logAdminAction({
-    actor: session.email,
+    actor: session.adminId,
     actorRole: session.role,
     action: "admin_setup_claimed",
-    target: session.email,
+    target: session.adminId,
     details: "Initial administrator password claimed.",
     ip,
   });
 
   return res.status(200).json({
     status: true,
-    message: "Administrator account created.",
+    message: "Administrator portal initialized.",
     redirect: sanitizeRedirectPath(req.body?.next, "/admin"),
   });
 };
@@ -161,42 +175,44 @@ export const adminLoginSubmit = async (req, res) => {
     return res.status(429).json({ status: false, message: `Too many failed attempts. Retry in ${rate.retryAfterSec}s.` });
   }
 
-  const { email, password } = req.body || {};
-  if (!password) {
-    return res.status(400).json({ status: false, message: "Password is required." });
+  const { adminId, email, password } = req.body || {};
+  const submittedId = String(adminId ?? email ?? "").trim();
+  if (!submittedId || !password) {
+    return res.status(400).json({ status: false, message: "Admin ID and password are required." });
   }
 
-  const result = await verifyAdminLogin({ email, password });
+  const result = await verifyAdminLogin({ adminId: submittedId, password });
   if (result.needsSetup) {
     return res.status(400).json({ status: false, needsSetup: true, message: "Please set your administrator password first." });
   }
   if (!result.ok) {
     recordFailedLogin(ip);
     await logAdminAction({
-      actor: String(email || "unknown"),
+      actor: submittedId.slice(0, 64) || "unknown",
       actorRole: "anonymous",
       action: "admin_login_failed",
       target: "admin_portal",
-      details: "Invalid credentials supplied.",
+      details: "Invalid Admin ID or password supplied.",
       ip,
     });
-    return res.status(401).json({ status: false, message: "Invalid email or password." });
+    return res.status(401).json({ status: false, message: "Invalid Admin ID or password." });
   }
 
   clearLoginAttempts(ip);
   const { token, session } = createAdminSession({
-    email: result.email,
+    adminId: result.adminId,
+    email: result.adminId,
     displayName: result.displayName,
-    role: result.role,
+    role: "super_admin",
     ip,
   });
   setAdminSessionCookie(res, token, req);
   await logAdminAction({
-    actor: session.email,
+    actor: session.adminId,
     actorRole: session.role,
     action: "admin_login",
     target: "admin_portal",
-    details: "Administrator signed in.",
+    details: "Super Admin signed in via dedicated Admin ID.",
     ip,
   });
 
@@ -662,7 +678,7 @@ export const apiAdminTransactions = async (req, res) => {
   const statusFilter = String(req.query.status || "");
   const q = String(req.query.q || "").toLowerCase();
 
-  let filtered = txns;
+  let filtered = txns.sort((a, b) => Number(b.time || 0) - Number(a.time || 0));
   if (kindFilter) filtered = filtered.filter((t) => t.kind === kindFilter);
   if (statusFilter) filtered = filtered.filter((t) => t.status === statusFilter);
   if (q) {
@@ -670,7 +686,13 @@ export const apiAdminTransactions = async (req, res) => {
       `${t.id} ${t.phone} ${t.method}`.toLowerCase().includes(q),
     );
   }
-  return res.status(200).json({ status: true, transactions: filtered.slice(0, 200), total: filtered.length });
+  const summary = {
+    totalDeposits: txns.filter((t) => t.kind === "deposit" && t.status === "completed").reduce((s, t) => s + t.amount, 0),
+    totalWithdrawals: txns.filter((t) => t.kind === "withdrawal" && t.status === "completed").reduce((s, t) => s + t.amount, 0),
+    pendingDeposits: txns.filter((t) => t.kind === "deposit" && t.status === "pending").length,
+    pendingWithdrawals: txns.filter((t) => t.kind === "withdrawal" && t.status === "pending").length,
+  };
+  return res.status(200).json({ status: true, transactions: filtered.slice(0, 200), total: filtered.length, summary });
 };
 
 export const apiAdminReferrals = async (req, res) => {
@@ -738,19 +760,68 @@ export const apiAdminGamesOverview = async (req, res) => {
 };
 
 export const apiAdminDashboardSummary = async (req, res) => {
-  const [notifications, tickets, logs, promotions] = await Promise.all([
-    listAdminNotifications({ limit: 6 }),
+  const safeQuery = async (sql, params = []) => {
+    try {
+      const [rows] = await connection.query(sql, params);
+      return Array.isArray(rows) ? rows : [];
+    } catch {
+      return [];
+    }
+  };
+  const [notifications, tickets, logs, promotions, users, recharges, withdraws, wingoRows, k3Rows, d5Rows] = await Promise.all([
+    listAdminNotifications({ limit: 8 }),
     listSupportTickets({}),
-    listAuditLogs({ limit: 6 }),
+    listAuditLogs({ limit: 10 }),
     listPromotions({}),
+    safeQuery("SELECT id, status, money, veri, level FROM users"),
+    safeQuery("SELECT id, money, status FROM recharge"),
+    safeQuery("SELECT id, money, status FROM withdraw"),
+    safeQuery("SELECT COUNT(*) AS total FROM minutes_1"),
+    safeQuery("SELECT COUNT(*) AS total FROM result_k3"),
+    safeQuery("SELECT COUNT(*) AS total FROM result_5d"),
   ]);
+
+  const totalUsers = users.length;
+  const activeUsers = users.filter((u) => Number(u.status) === 1).length;
+  const suspendedUsers = users.filter((u) => Number(u.status) === 0 || Number(u.status) === 2).length;
+  const totalWalletBalance = users.reduce((sum, u) => sum + Number(u.money || 0), 0);
+
+  const depositsCompleted = recharges.filter((r) => Number(r.status) === 1).reduce((s, r) => s + Number(r.money || 0), 0);
+  const depositsPending = recharges.filter((r) => Number(r.status) === 0);
+  const withdrawsCompleted = withdraws.filter((w) => Number(w.status) === 1).reduce((s, w) => s + Number(w.money || 0), 0);
+  const withdrawsPending = withdraws.filter((w) => Number(w.status) === 0);
+
+  const wingoCount = Number(wingoRows?.[0]?.total || 0);
+  const k3Count = Number(k3Rows?.[0]?.total || 0);
+  const d5Count = Number(d5Rows?.[0]?.total || 0);
+
   return res.status(200).json({
     status: true,
     notifications,
     unreadTickets: tickets.filter((t) => t.status === "open" || t.status === "pending").length,
     totalTickets: tickets.length,
     activePromotions: promotions.filter((p) => p.status === "active").length,
+    totalPromotions: promotions.length,
     recentLogs: logs,
+    analytics: {
+      totalUsers,
+      activeUsers,
+      suspendedUsers,
+      totalWalletBalance,
+      depositsCompleted,
+      depositsPendingCount: depositsPending.length,
+      depositsPendingAmount: depositsPending.reduce((s, r) => s + Number(r.money || 0), 0),
+      withdrawsCompleted,
+      withdrawsPendingCount: withdrawsPending.length,
+      withdrawsPendingAmount: withdrawsPending.reduce((s, w) => s + Number(w.money || 0), 0),
+      netCashFlow: depositsCompleted - withdrawsCompleted,
+      rounds: {
+        wingo: wingoCount,
+        k3: k3Count,
+        d5: d5Count,
+        total: wingoCount + k3Count + d5Count,
+      },
+    },
   });
 };
 
@@ -792,98 +863,19 @@ export const adminFirebaseLoginSubmit = async (req, res) => {
     return res.status(403).json({ status: false, message: "Invalid request origin." });
   }
   const ip = getClientIp(req);
-  const rate = checkLoginRateLimit(ip);
-  if (!rate.allowed) {
-    return res.status(429).json({ status: false, message: `Too many attempts. Retry in ${rate.retryAfterSec}s.` });
-  }
-
-  const idToken = String(req.body?.idToken || "").trim();
-  if (!idToken || idToken.length > 4096) {
-    return res.status(400).json({ status: false, message: "Valid Firebase ID token is required." });
-  }
-
-  const cfg = readPublicFirebaseConfig();
-  if (!cfg?.apiKey) {
-    return res.status(503).json({ status: false, message: "Firebase authentication is not configured." });
-  }
-
-  try {
-    const verifyRes = await fetch(
-      `https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=${encodeURIComponent(cfg.apiKey)}`,
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ idToken }),
-      },
-    );
-    if (!verifyRes.ok) {
-      recordFailedLogin(ip);
-      return res.status(401).json({ status: false, message: "Google sign-in token could not be verified." });
-    }
-    const payload = await verifyRes.json();
-    const account = payload?.users?.[0];
-    const verifiedEmail = String(account?.email || "").trim().toLowerCase();
-    const emailVerified = account?.emailVerified === true;
-
-    if (!verifiedEmail || !emailVerified) {
-      recordFailedLogin(ip);
-      return res.status(403).json({ status: false, message: "A verified Google email address is required." });
-    }
-
-    if (!ALLOWED_ADMIN_EMAILS.has(verifiedEmail)) {
-      recordFailedLogin(ip);
-      await logAdminAction({
-        actor: verifiedEmail,
-        actorRole: "unauthorized",
-        action: "admin_google_login_denied",
-        target: "admin_portal",
-        details: "Unauthorized Google account attempted Admin Portal access.",
-        ip,
-      });
-      return res.status(403).json({
-        status: false,
-        message: "This Google account is not authorized for administrator access.",
-      });
-    }
-
-    clearLoginAttempts(ip);
-    const displayName = String(account?.displayName || verifiedEmail.split("@")[0] || "Administrator").slice(0, 120);
-    const { token, session } = createAdminSession({
-      email: verifiedEmail,
-      displayName,
-      role: "super_admin",
-      ip,
-    });
-    setAdminSessionCookie(res, token, req);
-
-    recordPortalActivity({
-      category: "login",
-      action: "admin_google_login",
-      actor: verifiedEmail,
-      actorRole: "super_admin",
-      target: "admin_portal",
-      details: "Administrator signed in using verified Google account.",
-      ipAddress: ip,
-    });
-    await logAdminAction({
-      actor: session.email,
-      actorRole: session.role,
-      action: "admin_google_login",
-      target: "admin_portal",
-      details: "Administrator signed in via Firebase Google Auth.",
-      ip,
-    });
-
-    return res.status(200).json({
-      status: true,
-      message: "Signed in to Admin Portal.",
-      redirect: sanitizeRedirectPath(req.body?.next, "/admin"),
-      admin: { email: session.email, displayName: session.displayName, role: session.role },
-    });
-  } catch (err) {
-    console.error("Firebase token verification error:", err?.message || err);
-    return res.status(502).json({ status: false, message: "Unable to verify Google account right now." });
-  }
+  recordFailedLogin(ip);
+  await logAdminAction({
+    actor: "google_auth_blocked",
+    actorRole: "unauthorized",
+    action: "admin_google_login_blocked",
+    target: "admin_portal",
+    details: "Third-party Google sign-in rejected; portal is restricted to the dedicated Admin ID.",
+    ip,
+  });
+  return res.status(403).json({
+    status: false,
+    message: "This admin portal is restricted to the dedicated Admin ID.",
+  });
 };
 
 // ---------------- Firestore Sync & Email Reports ----------------

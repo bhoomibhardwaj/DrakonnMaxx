@@ -18,13 +18,14 @@
     integrity="sha384-fKnu0iswBIqkjxrhQCTZ7qlLHOFEgNkRmK2vaO/LbTZSXdJfAu6ewRBdwHPhBo/H"
     crossorigin="anonymous"></script>
   <link rel="stylesheet" href="/css/admin.css">
+  <link rel="stylesheet" href="/css/admin-modern.css">
 
   <style>
     .active {
-      background-color: #2563eb !important;
+      background-color: rgba(212, 166, 70, 0.22) !important;
+      border-color: rgba(212, 166, 70, 0.55) !important;
+      color: #f3ce74 !important;
     }
-
-    /* Chrome, Safari, Edge, Opera */
 
     input::-webkit-outer-spin-button,
     input::-webkit-inner-spin-button {
@@ -32,19 +33,18 @@
       margin: 0;
     }
 
-    /* Firefox */
-
     input[type=number] {
       -moz-appearance: textfield;
     }
 
     #list-orders .item {
-      padding: 8px 0;
+      padding: 9px 0;
       text-align: center;
-      border-bottom: 1px solid #f1f5f9;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
       font-family: "JetBrains Mono", monospace;
       font-variant-numeric: tabular-nums;
       font-size: 13px;
+      color: #e5e7eb;
     }
 
     .box .li[data-v-a9660e98] {
@@ -55,29 +55,12 @@
       margin: 0 0.13333rem;
     }
 
-    .van-col .goItem .c-tc .green {
-      background-color: #16a34a;
-    }
-
-    .van-col .goItem .c-tc .red {
-      background-color: #dc2626;
-    }
-
-    .van-col .goItem .c-tc .violet {
-      background-color: #7c3aed;
-    }
-
-    .van-col .c-tc .green {
-      color: #16a34a;
-    }
-
-    .van-col .c-tc .red {
-      color: #dc2626;
-    }
-
-    .van-col .c-tc .violet {
-      color: #7c3aed;
-    }
+    .van-col .goItem .c-tc .green { background-color: #10b981; }
+    .van-col .goItem .c-tc .red { background-color: #ef4444; }
+    .van-col .goItem .c-tc .violet { background-color: #8b5cf6; }
+    .van-col .c-tc .green { color: #34d399; }
+    .van-col .c-tc .red { color: #f87171; }
+    .van-col .c-tc .violet { color: #a78bfa; }
 
     .goItem .c-row-center {
       display: flex;
@@ -85,8 +68,10 @@
     }
 
     .game {
-      background-color: #eff6ff !important;
-      color: #2563eb !important;
+      background: linear-gradient(135deg, rgba(212, 166, 70, 0.24), rgba(212, 166, 70, 0.10)) !important;
+      color: #f3ce74 !important;
+      border: 1px solid rgba(212, 166, 70, 0.36);
+      font-weight: 700;
       cursor: pointer;
     }
   </style>

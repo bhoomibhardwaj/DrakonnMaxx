@@ -4,179 +4,171 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title><%= needsSetup ? 'Setup Admin Portal' : 'Admin Sign In' %> | Drakon Maxx</title>
+  <title><%= needsSetup ? 'Initialize Admin Portal' : 'Admin Sign In' %> | Drakon Maxx</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #0f0828;
-      --surface: rgba(255, 255, 255, 0.12);
-      --border: rgba(255, 255, 255, 0.30);
-      --border-subtle: rgba(255, 255, 255, 0.18);
-      --primary: #facc15;
-      --primary-light: #fef08a;
-      --accent-cyan: #67e8f9;
-      --accent-pink: #f472b6;
-      --accent-violet: #c084fc;
-      --text: #f8fafc;
-      --text-secondary: rgba(241, 245, 249, 0.92);
-      --text-muted: rgba(226, 232, 240, 0.78);
-      --danger: #fecaca;
-      --success: #6ee7b7;
+      --bg: #07080d;
+      --gold: #d4a646;
+      --gold-bright: #f4d382;
+      --gold-dim: rgba(212, 166, 70, 0.14);
+      --gold-border: rgba(212, 166, 70, 0.34);
+      --glass-bg: rgba(13, 17, 26, 0.72);
+      --border: rgba(255, 255, 255, 0.09);
+      --text: #f5f3ee;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --danger: #fca5a5;
+      --danger-bg: rgba(127, 29, 29, 0.28);
+      --danger-border: rgba(248, 113, 113, 0.36);
+      --warn-bg: rgba(212, 166, 70, 0.10);
     }
+
     * { box-sizing: border-box; }
+
     html, body {
       margin: 0;
       min-height: 100%;
       background-color: var(--bg);
       background-image:
-        radial-gradient(circle at 14% 18%, rgba(236, 72, 153, 0.58) 0%, transparent 44%),
-        radial-gradient(circle at 86% 20%, rgba(34, 211, 238, 0.50) 0%, transparent 42%),
-        radial-gradient(circle at 76% 84%, rgba(168, 85, 247, 0.55) 0%, transparent 46%),
-        radial-gradient(circle at 22% 82%, rgba(250, 204, 21, 0.32) 0%, transparent 42%),
-        linear-gradient(135deg, #1b0a3c 0%, #111548 52%, #24093d 100%);
+        radial-gradient(circle at 18% 12%, rgba(212, 166, 70, 0.18) 0%, transparent 42%),
+        radial-gradient(circle at 84% 88%, rgba(180, 126, 36, 0.13) 0%, transparent 46%),
+        radial-gradient(circle at 50% 50%, rgba(24, 30, 46, 0.55) 0%, transparent 70%),
+        linear-gradient(155deg, #05060a 0%, #0b0e16 52%, #09070b 100%);
       background-attachment: fixed;
       color: var(--text);
       font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 24px 16px;
-      position: relative;
-      overflow-x: hidden;
+      padding: 28px 16px;
+      -webkit-font-smoothing: antialiased;
     }
+
     .auth-shell {
-      width: min(440px, 100%);
+      width: min(432px, 100%);
       position: relative;
       z-index: 1;
     }
+
     .auth-brand {
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 12px;
+      gap: 14px;
       margin-bottom: 24px;
     }
-    .auth-mark {
-      width: 42px;
-      height: 42px;
-      border-radius: 12px;
-      background: linear-gradient(135deg, #f3ce74 0%, #c89635 100%);
-      color: #140f05;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      font-size: 20px;
-      font-weight: 800;
-      box-shadow: 0 8px 24px rgba(212, 166, 70, 0.25);
+
+    .auth-logo {
+      width: 62px;
+      height: 46px;
+      object-fit: contain;
+      display: block;
+      filter: drop-shadow(0 6px 18px rgba(212, 166, 70, 0.34));
     }
+
     .auth-brand-title {
+      display: block;
       font-family: 'Plus Jakarta Sans', sans-serif;
-      font-size: 21px;
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      background: linear-gradient(180deg, #fff6dc 0%, #e7be62 55%, #b88424 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      line-height: 1.1;
+    }
+
+    .auth-brand-sub {
+      display: block;
+      margin-top: 3px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .auth-card {
+      position: relative;
+      background: linear-gradient(160deg, rgba(20, 25, 38, 0.78) 0%, rgba(10, 13, 21, 0.86) 100%);
+      backdrop-filter: blur(22px) saturate(145%);
+      -webkit-backdrop-filter: blur(22px) saturate(145%);
+      border: 1px solid var(--gold-border);
+      border-radius: 20px;
+      padding: 32px 28px;
+      box-shadow:
+        inset 0 1px 0 rgba(244, 211, 130, 0.22),
+        0 28px 72px rgba(0, 0, 0, 0.62),
+        0 0 48px rgba(212, 166, 70, 0.08);
+    }
+
+    .auth-heading {
+      margin: 0 0 8px;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 22px;
       font-weight: 700;
       letter-spacing: -0.02em;
       color: var(--text);
     }
-    .auth-brand-sub {
-      display: block;
-      font-size: 11px;
-      color: var(--primary-light);
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      font-weight: 600;
-    }
-    .auth-card {
-      position: relative;
-      overflow: hidden;
-      background:
-        linear-gradient(145deg, rgba(255, 255, 255, 0.20) 0%, rgba(192, 132, 252, 0.16) 34%, rgba(244, 114, 182, 0.14) 68%, rgba(56, 189, 248, 0.18) 100%);
-      backdrop-filter: blur(26px) saturate(170%);
-      -webkit-backdrop-filter: blur(26px) saturate(170%);
-      border: 1.5px solid rgba(255, 255, 255, 0.36);
-      border-radius: 22px;
-      padding: 32px 28px;
-      box-shadow:
-        inset 0 1.5px 1px rgba(255, 255, 255, 0.52),
-        inset 0 -18px 36px rgba(15, 8, 40, 0.28),
-        0 26px 64px rgba(7, 4, 24, 0.52),
-        0 0 42px rgba(168, 85, 247, 0.32),
-        0 0 26px rgba(34, 211, 238, 0.20);
-    }
-    .auth-card::before {
-      content: '';
-      position: absolute;
-      inset: 0 0 58% 0;
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0) 100%);
-      pointer-events: none;
-      border-radius: 22px 22px 60% 60% / 22px 22px 28% 28%;
-    }
-    .auth-card::after {
-      content: '';
-      position: absolute;
-      top: -40%;
-      left: -60%;
-      width: 55%;
-      height: 180%;
-      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.18), transparent);
-      transform: skewX(-22deg);
-      pointer-events: none;
-      animation: authGlassSheen 7s ease-in-out infinite;
-    }
-    @keyframes authGlassSheen {
-      0% { transform: translateX(0) skewX(-22deg); opacity: 0; }
-      18% { opacity: 0.9; }
-      46% { transform: translateX(460%) skewX(-22deg); opacity: 0; }
-      100% { transform: translateX(460%) skewX(-22deg); opacity: 0; }
-    }
-    .auth-card > * {
-      position: relative;
-      z-index: 1;
-    }
-    .auth-heading {
-      margin: 0 0 8px;
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      font-size: 24px;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-      background: linear-gradient(90deg, #ffffff 0%, #fde68a 38%, #f9a8d4 72%, #67e8f9 100%);
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
-      filter: drop-shadow(0 2px 10px rgba(0, 0, 0, 0.25));
-    }
+
     .auth-desc {
       margin: 0 0 22px;
       font-size: 13.5px;
-      color: var(--text-muted);
       line-height: 1.55;
+      color: var(--text-muted);
     }
+
+    .auth-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 18px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--text-secondary);
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .auth-meta-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--gold-bright);
+      box-shadow: 0 0 10px rgba(244, 211, 130, 0.7);
+      flex-shrink: 0;
+    }
+
     .auth-notice {
       padding: 12px 14px;
-      border-radius: 12px;
-      border: 1px solid rgba(253, 224, 71, 0.45);
-      background: linear-gradient(135deg, rgba(250, 204, 21, 0.18), rgba(244, 114, 182, 0.14));
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
+      border-radius: 11px;
+      border: 1px solid rgba(212, 166, 70, 0.34);
+      background: var(--warn-bg);
       font-size: 12.5px;
-      color: #fef9c3;
+      color: #f6e3b0;
       margin-bottom: 18px;
-      line-height: 1.45;
+      line-height: 1.5;
     }
+
     .auth-error {
       padding: 11px 13px;
-      border-radius: 12px;
-      border: 1px solid rgba(252, 165, 165, 0.50);
-      background: rgba(225, 29, 72, 0.24);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
+      border-radius: 11px;
+      border: 1px solid var(--danger-border);
+      background: var(--danger-bg);
       font-size: 12.5px;
       color: var(--danger);
       margin-bottom: 16px;
+      line-height: 1.45;
     }
+
     .auth-error[hidden] { display: none; }
+
     .field { margin-bottom: 16px; }
+
     label {
       display: block;
       font-size: 12px;
@@ -185,114 +177,125 @@
       margin-bottom: 6px;
       letter-spacing: 0.01em;
     }
+
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
     input {
       width: 100%;
       padding: 12px 14px;
-      border-radius: 12px;
-      border: 1px solid rgba(255, 255, 255, 0.28);
-      background: rgba(15, 10, 42, 0.42);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      color: #ffffff;
+      border-radius: 11px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(5, 7, 12, 0.65);
+      color: var(--text);
       font-family: inherit;
       font-size: 14px;
       outline: none;
-      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.22);
-      transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
     }
-    input::placeholder {
-      color: rgba(226, 232, 240, 0.52);
+
+    input.mono {
+      font-family: 'JetBrains Mono', monospace;
+      letter-spacing: 0.04em;
     }
+
+    input::placeholder { color: rgba(148, 163, 184, 0.55); }
+
     input:focus {
-      background: rgba(15, 10, 42, 0.58);
-      border-color: rgba(103, 232, 249, 0.85);
-      box-shadow:
-        0 0 0 3px rgba(34, 211, 238, 0.26),
-        0 0 18px rgba(192, 132, 252, 0.28);
+      background: rgba(5, 7, 12, 0.85);
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px rgba(212, 166, 70, 0.2);
     }
+
+    input[readonly] {
+      color: var(--gold-bright);
+      background: rgba(212, 166, 70, 0.06);
+      border-color: rgba(212, 166, 70, 0.22);
+    }
+
+    .toggle-pw {
+      position: absolute;
+      right: 10px;
+      background: transparent;
+      border: 0;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 4px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: color 0.15s ease;
+    }
+
+    .toggle-pw:hover { color: var(--gold-bright); }
+
+    .has-toggle { padding-right: 64px; }
+
     .submit-btn {
       width: 100%;
-      margin-top: 10px;
+      margin-top: 8px;
       padding: 13px 18px;
-      border-radius: 13px;
-      border: 1px solid rgba(255, 255, 255, 0.42);
-      background: linear-gradient(125deg, #06b6d4 0%, #8b5cf6 48%, #ec4899 100%);
-      color: #ffffff;
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      font-size: 14.5px;
-      font-weight: 700;
-      letter-spacing: 0.01em;
-      cursor: pointer;
-      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
-      box-shadow:
-        inset 0 1.5px 1px rgba(255, 255, 255, 0.45),
-        0 10px 26px rgba(139, 92, 246, 0.45),
-        0 6px 18px rgba(236, 72, 153, 0.28);
-      transition: transform 0.16s ease, filter 0.16s ease, box-shadow 0.16s ease;
-    }
-    .submit-btn:hover {
-      transform: translateY(-2px);
-      filter: brightness(1.08);
-      box-shadow:
-        inset 0 1.5px 1px rgba(255, 255, 255, 0.55),
-        0 14px 32px rgba(139, 92, 246, 0.56),
-        0 8px 22px rgba(236, 72, 153, 0.36);
-    }
-    .submit-btn:active {
-      transform: translateY(0);
-    }
-    .submit-btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
-    .auth-foot {
-      margin-top: 20px;
-      text-align: center;
-      font-size: 13px;
-      color: var(--text-muted);
-    }
-    .auth-foot a {
-      color: var(--primary-light);
-      text-decoration: none;
-      font-weight: 600;
-    }
-    .auth-foot a:hover { text-decoration: underline; }
-    .auth-divider {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      margin: 18px 0 14px;
-      font-size: 12px;
-      color: var(--text-muted);
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-    }
-    .auth-divider::before,
-    .auth-divider::after {
-      content: '';
-      flex: 1;
-      height: 1px;
-      background: rgba(255, 255, 255, 0.22);
-    }
-    .google-btn {
-      width: 100%;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-      padding: 12px 16px;
-      border-radius: 13px;
-      border: 1px solid rgba(255, 255, 255, 0.36);
-      background: rgba(255, 255, 255, 0.94);
-      color: #111827;
+      border-radius: 12px;
+      border: 1px solid rgba(244, 211, 130, 0.48);
+      background: linear-gradient(135deg, #f1cd77 0%, #c9942c 100%);
+      color: #151006;
       font-family: 'Plus Jakarta Sans', sans-serif;
       font-size: 14px;
       font-weight: 700;
+      letter-spacing: 0.01em;
       cursor: pointer;
-      transition: transform 0.16s ease, filter 0.16s ease;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 250, 230, 0.55),
+        0 10px 28px rgba(212, 166, 70, 0.24);
+      transition: transform 0.14s ease, filter 0.14s ease, box-shadow 0.14s ease;
     }
-    .google-btn:hover { transform: translateY(-1px); filter: brightness(0.98); }
-    .google-btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
-    .auth-foot-links { display: flex; justify-content: center; gap: 18px; flex-wrap: wrap; }
+
+    .submit-btn:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.05);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 250, 230, 0.65),
+        0 14px 34px rgba(212, 166, 70, 0.34);
+    }
+
+    .submit-btn:active { transform: translateY(0); }
+    .submit-btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+
+    .auth-foot {
+      margin-top: 20px;
+      text-align: center;
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    .auth-foot a {
+      color: var(--gold-bright);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .auth-foot a:hover { text-decoration: underline; }
+
+    .auth-note {
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      font-size: 11.5px;
+      color: var(--text-muted);
+      text-align: center;
+      line-height: 1.5;
+    }
+
+    @media (max-width: 480px) {
+      .auth-card { padding: 26px 20px; }
+    }
+
     @media (prefers-reduced-motion: reduce) {
-      .auth-card::after { animation: none; opacity: 0; }
+      * { transition: none !important; }
     }
   </style>
 </head>
@@ -300,83 +303,96 @@
 <body>
   <main class="auth-shell">
     <div class="auth-brand">
-      <span class="auth-mark" style="width: 58px; height: 42px; background: transparent; box-shadow: none; padding: 0;"><img src="/images/drakon-max-logo.png" alt="Drakon Max" style="width: 100%; height: 100%; object-fit: contain; display: block; filter: drop-shadow(0 4px 10px rgba(255, 196, 61, 0.35));"></span>
+      <img src="/images/drakon-max-logo.png" alt="Drakon Maxx" class="auth-logo">
       <div>
         <span class="auth-brand-title">Drakon Maxx</span>
-        <span class="auth-brand-sub">Admin Console</span>
+        <span class="auth-brand-sub">Admin Portal</span>
       </div>
     </div>
 
-    <section class="auth-card">
-      <h1 class="auth-heading"><%= needsSetup ? 'Claim administrator access' : 'Administrator sign in' %></h1>
+    <section class="auth-card" aria-label="Administrator authentication">
+      <h1 class="auth-heading"><%= needsSetup ? 'Initialize Super Admin' : 'Administrator Sign In' %></h1>
       <p class="auth-desc">
         <% if (needsSetup) { %>
-          Create the primary administrator credentials for this workspace. Once saved, this setup form locks automatically.
+          Set the initial password for the authorized Super Admin account. Once configured, public setup is permanently locked.
         <% } else { %>
-          Sign in with your administrator credentials to manage users, approvals, games, notifications, and support.
+          Restricted executive console. Sign in with the authorized Admin ID and server-verified password.
         <% } %>
       </p>
 
+      <div class="auth-meta">
+        <span class="auth-meta-dot" aria-hidden="true"></span>
+        <span>Single-Account Access · Role: super_admin</span>
+      </div>
+
       <% if (needsSetup) { %>
         <div class="auth-notice">
-          First-run security setup: choose a strong password (8+ characters). You can also manage this later via Platform Settings.
+          First-run setup: create a strong password (8+ characters) for Admin ID <strong><%= adminId %></strong>, or set the <code>ADMIN_PASSWORD</code> secret in your server environment.
         </div>
       <% } %>
 
       <div class="auth-error" id="authError" hidden role="alert"></div>
 
-      <form id="adminAuthForm" data-mode="<%= needsSetup ? 'setup' : 'login' %>" data-next="<%= nextPath || '/admin' %>">
+      <form id="adminAuthForm" data-mode="<%= needsSetup ? 'setup' : 'login' %>" data-next="<%= nextPath || '/admin' %>" autocomplete="off">
         <% if (needsSetup) { %>
           <div class="field">
             <label for="displayName">Display name</label>
-            <input id="displayName" name="displayName" type="text" placeholder="Platform Owner" value="Drakon Administrator" autocomplete="name" required>
+            <input id="displayName" name="displayName" type="text" value="Drakon Super Admin" placeholder="Drakon Super Admin" autocomplete="name" required>
           </div>
         <% } %>
 
         <div class="field">
-          <label for="email">Administrator email</label>
-          <input id="email" name="email" type="email" value="<%= adminEmail || 'growwhite786@gmail.com' %>" placeholder="growwhite786@gmail.com" autocomplete="username" required>
+          <label for="adminId">Admin ID</label>
+          <input id="adminId" name="adminId" type="text" inputmode="numeric" class="mono" placeholder="Enter Admin ID" value="<%= needsSetup ? adminId : '' %>" <%= needsSetup ? 'readonly' : '' %> autocomplete="username" required>
         </div>
 
         <div class="field">
           <label for="password"><%= needsSetup ? 'Create password' : 'Password' %></label>
-          <input id="password" name="password" type="password" placeholder="Enter password" autocomplete="<%= needsSetup ? 'new-password' : 'current-password' %>" minlength="<%= needsSetup ? 8 : 1 %>" required>
+          <div class="input-wrap">
+            <input id="password" name="password" type="password" class="has-toggle" placeholder="<%= needsSetup ? 'Minimum 8 characters' : 'Enter administrator password' %>" autocomplete="<%= needsSetup ? 'new-password' : 'current-password' %>" minlength="<%= needsSetup ? 8 : 1 %>" required>
+            <button type="button" class="toggle-pw" data-target="password" aria-label="Show password">Show</button>
+          </div>
         </div>
 
         <% if (needsSetup) { %>
           <div class="field">
             <label for="confirmPassword">Confirm password</label>
-            <input id="confirmPassword" name="confirmPassword" type="password" placeholder="Re-enter password" autocomplete="new-password" minlength="8" required>
+            <div class="input-wrap">
+              <input id="confirmPassword" name="confirmPassword" type="password" class="has-toggle" placeholder="Re-enter password" autocomplete="new-password" minlength="8" required>
+              <button type="button" class="toggle-pw" data-target="confirmPassword" aria-label="Show confirm password">Show</button>
+            </div>
           </div>
         <% } %>
 
         <button type="submit" class="submit-btn" id="submitBtn">
-          <%= needsSetup ? 'Create Admin Account & Enter Portal' : 'Sign In to Admin Portal' %>
+          <%= needsSetup ? 'Initialize & Enter Admin Portal' : 'Sign In to Admin Portal' %>
         </button>
       </form>
 
-      <div class="auth-divider"><span>Or sign in with Firebase</span></div>
-      <button type="button" class="google-btn" id="googleAdminBtn">
-        <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
-          <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"/>
-          <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z"/>
-          <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z"/>
-          <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z"/>
-        </svg>
-        <span id="googleAdminBtnText">Continue with Google</span>
-      </button>
+      <p class="auth-note">
+        Protected by rate limiting, encrypted HMAC sessions, and strict Admin ID verification. Public registration is disabled.
+      </p>
     </section>
 
     <div class="auth-foot">
-      <div class="auth-foot-links">
-        <a href="/">&larr; Portal Selection</a>
-        <a href="/home">User Portal</a>
-      </div>
+      <a href="/">&larr; Return to Drakon Maxx</a>
     </div>
   </main>
 
   <script>
     (function () {
+      document.querySelectorAll('.toggle-pw').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var targetId = btn.getAttribute('data-target');
+          var input = document.getElementById(targetId);
+          if (!input) return;
+          var showing = input.type === 'text';
+          input.type = showing ? 'password' : 'text';
+          btn.textContent = showing ? 'Show' : 'Hide';
+          btn.setAttribute('aria-label', showing ? 'Show password' : 'Hide password');
+        });
+      });
+
       var form = document.getElementById('adminAuthForm');
       var errEl = document.getElementById('authError');
       var btn = document.getElementById('submitBtn');
@@ -391,13 +407,20 @@
       form.addEventListener('submit', async function (e) {
         e.preventDefault();
         errEl.hidden = true;
-        var email = document.getElementById('email').value.trim();
+        var adminId = document.getElementById('adminId').value.trim();
         var password = document.getElementById('password').value;
-        var payload = { email: email, password: password, next: nextPath };
+        var payload = { adminId: adminId, password: password, next: nextPath };
         var endpoint = '/api/admin/auth/login';
+
+        if (!adminId || !password) {
+          return showError('Admin ID and password are required.');
+        }
 
         if (mode === 'setup') {
           var confirmPassword = document.getElementById('confirmPassword').value;
+          if (password.length < 8) {
+            return showError('Password must be at least 8 characters.');
+          }
           if (password !== confirmPassword) {
             return showError('Passwords do not match.');
           }
@@ -408,12 +431,16 @@
 
         btn.disabled = true;
         var prevText = btn.textContent;
-        btn.textContent = mode === 'setup' ? 'Securing account…' : 'Signing in…';
+        btn.textContent = mode === 'setup' ? 'Initializing…' : 'Verifying…';
 
         try {
           var res = await fetch(endpoint, {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+            headers: {
+              'Content-Type': 'application/json',
+              'Accept': 'application/json',
+              'X-Requested-With': 'XMLHttpRequest',
+            },
             credentials: 'same-origin',
             body: JSON.stringify(payload),
           });
@@ -432,33 +459,6 @@
         }
       });
     })();
-  </script>
-  <script type="module">
-    import { signInAdminWithGoogle } from '/js/firebase-client.js';
-    const gBtn = document.getElementById('googleAdminBtn');
-    const gText = document.getElementById('googleAdminBtnText');
-    const errEl = document.getElementById('authError');
-    const form = document.getElementById('adminAuthForm');
-    const nextPath = form?.getAttribute('data-next') || '/admin';
-
-    if (gBtn) {
-      gBtn.addEventListener('click', async () => {
-        if (errEl) errEl.hidden = true;
-        gBtn.disabled = true;
-        gText.textContent = 'Verifying Google account…';
-        try {
-          const { serverResult } = await signInAdminWithGoogle();
-          window.location.href = serverResult?.redirect || nextPath || '/admin';
-        } catch (err) {
-          if (errEl) {
-            errEl.textContent = err?.message || 'Google sign-in failed.';
-            errEl.hidden = false;
-          }
-          gBtn.disabled = false;
-          gText.textContent = 'Continue with Google';
-        }
-      });
-    }
   </script>
 </body>
 
