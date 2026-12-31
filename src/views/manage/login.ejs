@@ -9,14 +9,51 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
   <style>
-    :root {
+    :root,
+    html[data-admin-theme="light"] {
+      --bg: #f6f4ef;
+      --bg-grad:
+        radial-gradient(circle at 18% 12%, rgba(212, 166, 70, 0.22) 0%, transparent 44%),
+        radial-gradient(circle at 84% 88%, rgba(184, 132, 28, 0.14) 0%, transparent 48%),
+        linear-gradient(155deg, #fbfaf7 0%, #f4f1ea 55%, #f8f5ed 100%);
+      --gold: #b8841c;
+      --gold-bright: #8f6210;
+      --gold-dim: rgba(184, 132, 28, 0.12);
+      --gold-border: rgba(180, 128, 28, 0.34);
+      --card-bg: linear-gradient(160deg, rgba(255, 255, 255, 0.90) 0%, rgba(252, 249, 243, 0.88) 100%);
+      --card-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 22px 52px rgba(24, 24, 27, 0.09);
+      --border: rgba(24, 24, 27, 0.10);
+      --input-bg: #ffffff;
+      --input-border: rgba(24, 24, 27, 0.16);
+      --text: #18181b;
+      --text-secondary: #3f3f46;
+      --text-muted: #52525b;
+      --danger: #991b1b;
+      --danger-bg: rgba(220, 38, 38, 0.09);
+      --danger-border: rgba(220, 38, 38, 0.30);
+      --warn-bg: rgba(184, 132, 28, 0.10);
+      --warn-text: #7c540b;
+      --title-grad: linear-gradient(180deg, #9c6e14 0%, #b8841c 55%, #7c540b 100%);
+      --btn-bg: linear-gradient(135deg, #d8a63c 0%, #b37e16 100%);
+      --btn-text: #ffffff;
+    }
+
+    html[data-admin-theme="dark"] {
       --bg: #07080d;
+      --bg-grad:
+        radial-gradient(circle at 18% 12%, rgba(212, 166, 70, 0.18) 0%, transparent 42%),
+        radial-gradient(circle at 84% 88%, rgba(180, 126, 36, 0.13) 0%, transparent 46%),
+        radial-gradient(circle at 50% 50%, rgba(24, 30, 46, 0.55) 0%, transparent 70%),
+        linear-gradient(155deg, #05060a 0%, #0b0e16 52%, #09070b 100%);
       --gold: #d4a646;
       --gold-bright: #f4d382;
       --gold-dim: rgba(212, 166, 70, 0.14);
       --gold-border: rgba(212, 166, 70, 0.34);
-      --glass-bg: rgba(13, 17, 26, 0.72);
+      --card-bg: linear-gradient(160deg, rgba(20, 25, 38, 0.78) 0%, rgba(10, 13, 21, 0.86) 100%);
+      --card-shadow: inset 0 1px 0 rgba(244, 211, 130, 0.22), 0 28px 72px rgba(0, 0, 0, 0.62), 0 0 48px rgba(212, 166, 70, 0.08);
       --border: rgba(255, 255, 255, 0.09);
+      --input-bg: rgba(5, 7, 12, 0.65);
+      --input-border: rgba(255, 255, 255, 0.12);
       --text: #f5f3ee;
       --text-secondary: #cbd5e1;
       --text-muted: #94a3b8;
@@ -24,6 +61,10 @@
       --danger-bg: rgba(127, 29, 29, 0.28);
       --danger-border: rgba(248, 113, 113, 0.36);
       --warn-bg: rgba(212, 166, 70, 0.10);
+      --warn-text: #f6e3b0;
+      --title-grad: linear-gradient(180deg, #fff6dc 0%, #e7be62 55%, #b88424 100%);
+      --btn-bg: linear-gradient(135deg, #f1cd77 0%, #c9942c 100%);
+      --btn-text: #151006;
     }
 
     * { box-sizing: border-box; }
@@ -32,11 +73,7 @@
       margin: 0;
       min-height: 100%;
       background-color: var(--bg);
-      background-image:
-        radial-gradient(circle at 18% 12%, rgba(212, 166, 70, 0.18) 0%, transparent 42%),
-        radial-gradient(circle at 84% 88%, rgba(180, 126, 36, 0.13) 0%, transparent 46%),
-        radial-gradient(circle at 50% 50%, rgba(24, 30, 46, 0.55) 0%, transparent 70%),
-        linear-gradient(155deg, #05060a 0%, #0b0e16 52%, #09070b 100%);
+      background-image: var(--bg-grad);
       background-attachment: fixed;
       color: var(--text);
       font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
@@ -45,6 +82,34 @@
       justify-content: center;
       padding: 28px 16px;
       -webkit-font-smoothing: antialiased;
+    }
+
+    .login-theme-btn {
+      position: fixed;
+      top: 18px;
+      right: 18px;
+      z-index: 20;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 13px;
+      border-radius: 10px;
+      border: 1px solid var(--gold-border);
+      background: var(--card-bg);
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+      transition: all 0.15s ease;
+    }
+
+    .login-theme-btn:hover {
+      color: var(--gold-bright);
+      border-color: var(--gold);
     }
 
     .auth-shell {
@@ -75,7 +140,7 @@
       font-size: 22px;
       font-weight: 800;
       letter-spacing: -0.02em;
-      background: linear-gradient(180deg, #fff6dc 0%, #e7be62 55%, #b88424 100%);
+      background: var(--title-grad);
       -webkit-background-clip: text;
       background-clip: text;
       color: transparent;
@@ -94,16 +159,13 @@
 
     .auth-card {
       position: relative;
-      background: linear-gradient(160deg, rgba(20, 25, 38, 0.78) 0%, rgba(10, 13, 21, 0.86) 100%);
+      background: var(--card-bg);
       backdrop-filter: blur(22px) saturate(145%);
       -webkit-backdrop-filter: blur(22px) saturate(145%);
       border: 1px solid var(--gold-border);
       border-radius: 20px;
       padding: 32px 28px;
-      box-shadow:
-        inset 0 1px 0 rgba(244, 211, 130, 0.22),
-        0 28px 72px rgba(0, 0, 0, 0.62),
-        0 0 48px rgba(212, 166, 70, 0.08);
+      box-shadow: var(--card-shadow);
     }
 
     .auth-heading {
@@ -149,7 +211,7 @@
       border: 1px solid rgba(212, 166, 70, 0.34);
       background: var(--warn-bg);
       font-size: 12.5px;
-      color: #f6e3b0;
+      color: var(--warn-text);
       margin-bottom: 18px;
       line-height: 1.5;
     }
@@ -188,8 +250,8 @@
       width: 100%;
       padding: 12px 14px;
       border-radius: 11px;
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      background: rgba(5, 7, 12, 0.65);
+      border: 1px solid var(--input-border);
+      background: var(--input-bg);
       color: var(--text);
       font-family: inherit;
       font-size: 14px;
@@ -202,18 +264,18 @@
       letter-spacing: 0.04em;
     }
 
-    input::placeholder { color: rgba(148, 163, 184, 0.55); }
+    input::placeholder { color: rgba(113, 113, 122, 0.65); }
 
     input:focus {
-      background: rgba(5, 7, 12, 0.85);
+      background: var(--input-bg);
       border-color: var(--gold);
-      box-shadow: 0 0 0 3px rgba(212, 166, 70, 0.2);
+      box-shadow: 0 0 0 3px rgba(184, 132, 28, 0.20);
     }
 
     input[readonly] {
       color: var(--gold-bright);
-      background: rgba(212, 166, 70, 0.06);
-      border-color: rgba(212, 166, 70, 0.22);
+      background: var(--gold-dim);
+      border-color: var(--gold-border);
     }
 
     .toggle-pw {
@@ -240,17 +302,15 @@
       margin-top: 8px;
       padding: 13px 18px;
       border-radius: 12px;
-      border: 1px solid rgba(244, 211, 130, 0.48);
-      background: linear-gradient(135deg, #f1cd77 0%, #c9942c 100%);
-      color: #151006;
+      border: 1px solid var(--gold-border);
+      background: var(--btn-bg);
+      color: var(--btn-text);
       font-family: 'Plus Jakarta Sans', sans-serif;
       font-size: 14px;
       font-weight: 700;
       letter-spacing: 0.01em;
       cursor: pointer;
-      box-shadow:
-        inset 0 1px 0 rgba(255, 250, 230, 0.55),
-        0 10px 28px rgba(212, 166, 70, 0.24);
+      box-shadow: 0 10px 26px rgba(184, 132, 28, 0.24);
       transition: transform 0.14s ease, filter 0.14s ease, box-shadow 0.14s ease;
     }
 
@@ -301,6 +361,19 @@
 </head>
 
 <body>
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('drakon_admin_theme');
+        document.documentElement.setAttribute('data-admin-theme', t === 'dark' ? 'dark' : 'light');
+      } catch (e) {
+        document.documentElement.setAttribute('data-admin-theme', 'light');
+      }
+    })();
+  </script>
+  <button type="button" class="login-theme-btn" id="loginThemeToggle" aria-label="Switch theme">
+    <span id="loginThemeText">Dark mode</span>
+  </button>
   <main class="auth-shell">
     <div class="auth-brand">
       <img src="/images/drakon-max-logo.png" alt="Drakon Maxx" class="auth-logo">
@@ -381,6 +454,27 @@
 
   <script>
     (function () {
+      var loginThemeBtn = document.getElementById('loginThemeToggle');
+      var loginThemeText = document.getElementById('loginThemeText');
+      function syncLoginTheme(theme) {
+        var isDark = theme === 'dark';
+        document.documentElement.setAttribute('data-admin-theme', isDark ? 'dark' : 'light');
+        if (loginThemeText) loginThemeText.textContent = isDark ? 'Light mode' : 'Dark mode';
+      }
+      try {
+        syncLoginTheme(localStorage.getItem('drakon_admin_theme') === 'dark' ? 'dark' : 'light');
+      } catch (e) {
+        syncLoginTheme('light');
+      }
+      if (loginThemeBtn) {
+        loginThemeBtn.addEventListener('click', function () {
+          var active = document.documentElement.getAttribute('data-admin-theme') === 'dark' ? 'dark' : 'light';
+          var next = active === 'dark' ? 'light' : 'dark';
+          try { localStorage.setItem('drakon_admin_theme', next); } catch (e) {}
+          syncLoginTheme(next);
+        });
+      }
+
       document.querySelectorAll('.toggle-pw').forEach(function (btn) {
         btn.addEventListener('click', function () {
           var targetId = btn.getAttribute('data-target');

@@ -9,13 +9,29 @@ const LOGIN_MAX_ATTEMPTS = 12;
 export const getConfiguredAdminId = () =>
   String(process.env.ADMIN_ID || DEFAULT_ADMIN_ID).trim();
 
-const SESSION_SECRET =
-  process.env.ADMIN_SESSION_SECRET ||
-  process.env.JWT_ACCESS_TOKEN ||
-  crypto.randomBytes(32).toString("hex");
+const resolveSessionSecret = () => {
+  const explicit =
+    process.env.ADMIN_SESSION_SECRET ||
+    process.env.JWT_ACCESS_TOKEN ||
+    "";
+  if (explicit) {
+    return crypto.createHmac("sha256", explicit).update("drakon-admin-session-v1").digest("hex");
+  }
+  const envPw = process.env.ADMIN_PASSWORD || process.env.ADMIN_PASSCODE || "";
+  if (envPw) {
+    return crypto
+      .createHmac("sha256", envPw)
+      .update(`drakon-admin-session-v1:${getConfiguredAdminId()}`)
+      .digest("hex");
+  }
+  return crypto.randomBytes(32).toString("hex");
+};
 
-// In-memory active session registry & login rate limiter
+const SESSION_SECRET = resolveSessionSecret();
+
+// In-memory active session registry, revoked token IDs & login rate limiter
 const activeSessions = new Map();
+const revokedSessionIds = new Set();
 const loginAttempts = new Map();
 
 export const hashPassword = (password) => {
@@ -106,25 +122,54 @@ export const clearLoginAttempts = (ip) => {
   loginAttempts.delete(ip);
 };
 
-const signToken = (sessionId) => {
+const signTokenPayload = (session) => {
+  const payload = Buffer.from(
+    JSON.stringify({
+      id: session.id,
+      adminId: session.adminId,
+      email: session.email,
+      displayName: session.displayName,
+      role: session.role,
+      iat: session.createdAt,
+      exp: session.expiresAt,
+    }),
+    "utf8",
+  ).toString("base64url");
   const sig = crypto
     .createHmac("sha256", SESSION_SECRET)
-    .update(sessionId)
-    .digest("hex");
-  return `${sessionId}.${sig}`;
+    .update(payload)
+    .digest("base64url");
+  return `${payload}.${sig}`;
 };
 
-const verifyTokenSignature = (token) => {
+const verifySignedToken = (token) => {
   if (!token || typeof token !== "string") return null;
   const dotIdx = token.lastIndexOf(".");
   if (dotIdx <= 0) return null;
-  const sessionId = token.slice(0, dotIdx);
+  const payload = token.slice(0, dotIdx);
   const sig = token.slice(dotIdx + 1);
   const expected = crypto
     .createHmac("sha256", SESSION_SECRET)
-    .update(sessionId)
-    .digest("hex");
-  return safeEqualString(sig, expected) ? sessionId : null;
+    .update(payload)
+    .digest("base64url");
+  if (!safeEqualString(sig, expected)) return null;
+  try {
+    const parsed = JSON.parse(Buffer.from(payload, "base64url").toString("utf8"));
+    if (!parsed || typeof parsed.id !== "string" || typeof parsed.exp !== "number") return null;
+    if (Date.now() > parsed.exp) return null;
+    if (revokedSessionIds.has(parsed.id)) return null;
+    return {
+      id: parsed.id,
+      adminId: String(parsed.adminId || ""),
+      email: String(parsed.email || parsed.adminId || ""),
+      displayName: String(parsed.displayName || "Super Admin"),
+      role: String(parsed.role || ""),
+      createdAt: Number(parsed.iat || Date.now()),
+      expiresAt: parsed.exp,
+    };
+  } catch {
+    return null;
+  }
 };
 
 export const createAdminSession = ({ adminId, email, displayName, role = "super_admin", ip = "" }) => {
@@ -142,28 +187,32 @@ export const createAdminSession = ({ adminId, email, displayName, role = "super_
     expiresAt: now + SESSION_TTL_MS,
   };
   activeSessions.set(sessionId, session);
-  return { token: signToken(sessionId), session };
+  if (activeSessions.size > 200) {
+    const oldestKey = activeSessions.keys().next().value;
+    if (oldestKey) activeSessions.delete(oldestKey);
+  }
+  return { token: signTokenPayload(session), session };
 };
 
 export const getAdminSessionFromReq = (req) => {
   const cookieToken = req.cookies?.[ADMIN_COOKIE_NAME];
   const bearer = String(req.headers.authorization || "");
   const rawToken = cookieToken || (bearer.startsWith("Bearer ") ? bearer.slice(7).trim() : "");
-  const sessionId = verifyTokenSignature(rawToken);
-  if (!sessionId) return null;
-  const session = activeSessions.get(sessionId);
-  if (!session) return null;
-  if (Date.now() > session.expiresAt) {
-    activeSessions.delete(sessionId);
-    return null;
-  }
-  return session;
+  const verified = verifySignedToken(rawToken);
+  if (!verified) return null;
+  if (revokedSessionIds.has(verified.id)) return null;
+  return activeSessions.get(verified.id) || verified;
 };
 
 export const destroyAdminSession = (req) => {
   const session = getAdminSessionFromReq(req);
   if (session) {
     activeSessions.delete(session.id);
+    revokedSessionIds.add(session.id);
+    if (revokedSessionIds.size > 500) {
+      const oldestKey = revokedSessionIds.values().next().value;
+      if (oldestKey) revokedSessionIds.delete(oldestKey);
+    }
   }
 };
 

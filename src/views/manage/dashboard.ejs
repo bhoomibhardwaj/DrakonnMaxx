@@ -348,16 +348,16 @@
           return `
             <g>
               <rect x="${x}" y="${y}" width="64" height="${barHeight}" rx="8" fill="${item.color}"></rect>
-              <text x="${x + 32}" y="${y - 8}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="600" fill="#f3f4f6">${fmtMoney(item.value)}</text>
-              <text x="${x + 32}" y="204" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="12.5" font-weight="500" fill="#9ca3af">${item.label}</text>
+              <text x="${x + 32}" y="${y - 8}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="600" style="fill: var(--adm-text);">${fmtMoney(item.value)}</text>
+              <text x="${x + 32}" y="204" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="12.5" font-weight="500" style="fill: var(--adm-text-muted);">${item.label}</text>
             </g>`;
         }).join('');
 
         container.innerHTML = `
           <svg viewBox="0 0 560 220" width="100%" height="210" role="img" aria-label="Financial and game volume chart">
-            <line x1="20" y1="180" x2="540" y2="180" stroke="rgba(255,255,255,0.12)" stroke-width="1"></line>
-            <line x1="20" y1="102" x2="540" y2="102" stroke="rgba(255,255,255,0.06)" stroke-width="1" stroke-dasharray="4 4"></line>
-            <line x1="20" y1="24" x2="540" y2="24" stroke="rgba(255,255,255,0.06)" stroke-width="1" stroke-dasharray="4 4"></line>
+            <line x1="20" y1="180" x2="540" y2="180" style="stroke: var(--adm-border);" stroke-width="1"></line>
+            <line x1="20" y1="102" x2="540" y2="102" style="stroke: var(--adm-border);" stroke-width="1" stroke-dasharray="4 4" opacity="0.65"></line>
+            <line x1="20" y1="24" x2="540" y2="24" style="stroke: var(--adm-border);" stroke-width="1" stroke-dasharray="4 4" opacity="0.65"></line>
             ${bars}
           </svg>`;
       };
